@@ -1,17 +1,19 @@
 # Cas d'utilisation — vue d'ensemble
 
-Application **Kinetik**. Acteurs et cas issus du cahier des charges. **Payer** inclut le service de paiement. **Analyse IA** (MVP etape 2) etend **Suivre son activite sportive** et inclut le service IA.
+Application **Kinetik**. Acteurs et cas issus du cahier des charges. **Payer** inclut le service de paiement. **Analyse IA** (MVP etape 2) etend **Suivre son activite sportive** et inclut le service IA. Les services sont hors du perimetre **Kinetik**.
 
 ```mermaid
-flowchart LR
-    patron((Patron))
-    gerant((Gerant))
-    professeur((Professeur))
-    membre((Membre))
-    servicePaiement[[Service de paiement]]
-    serviceIA[[Service IA]]
+flowchart TB
+    subgraph acteurs [Acteurs]
+        direction LR
+        patron((Patron))
+        gerant((Gerant))
+        professeur((Professeur))
+        membre((Membre))
+    end
 
     subgraph kinetik [Kinetik]
+        direction TB
         users[Gerer les utilisateurs]
         fiches[Gerer les fiches membres]
         materiel[Gerer le materiel]
@@ -24,9 +26,13 @@ flowchart LR
         suivi[Suivre son activite sportive]
         analyseIA[Analyse IA]
         users -.->|include| fiches
-        payer -.->|include| servicePaiement
         analyseIA -.->|extend| suivi
-        analyseIA -.->|include| serviceIA
+    end
+
+    subgraph services [Services externes]
+        direction LR
+        servicePaiement((Service de paiement))
+        serviceIA((Service IA))
     end
 
     patron --> users
@@ -47,4 +53,7 @@ flowchart LR
     membre --> reserver
     membre --> payer
     membre --> suivi
+
+    payer -.->|include| servicePaiement
+    analyseIA -.->|include| serviceIA
 ```
