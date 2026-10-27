@@ -1,0 +1,18 @@
+flowchart LR
+    membre((Membre))
+    servicePaiement[[Service de paiement]]
+    serviceIA[[Service IA]]
+
+    subgraph kinetik [Kinetik]
+        reserver[Choisir et reserver un cours]
+        payer[Payer]
+        suivi[Suivre son activite sportive]
+        analyseIA[Analyse IA]
+        payer -.->|include| servicePaiement
+        analyseIA -.->|extend| suivi
+        analyseIA -.->|include| serviceIA
+    end
+
+    membre --> reserver
+    membre --> payer
+    membre --> suivi
