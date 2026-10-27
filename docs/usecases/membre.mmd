@@ -1,0 +1,26 @@
+flowchart TB
+    subgraph acteurs [Acteurs]
+        membre((Membre))
+    end
+
+    subgraph kinetik [Kinetik]
+        direction TB
+        reserver[Choisir et reserver un cours]
+        payer[Payer]
+        suivi[Suivre son activite sportive]
+        analyseIA[Analyse IA]
+        analyseIA -.->|extend| suivi
+    end
+
+    subgraph services [Services externes]
+        direction TB
+        servicePaiement((Service de paiement))
+        serviceIA((Service IA))
+    end
+
+    membre --> reserver
+    membre --> payer
+    membre --> suivi
+
+    payer -.->|include| servicePaiement
+    analyseIA -.->|include| serviceIA

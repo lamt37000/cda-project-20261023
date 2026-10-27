@@ -1,0 +1,10 @@
+flowchart LR
+    professeur((Professeur))
+
+    subgraph kinetik [Kinetik]
+        salles[Gerer les salles]
+        cours[Gerer les cours et le planning]
+    end
+
+    professeur --> salles
+    professeur --> cours
