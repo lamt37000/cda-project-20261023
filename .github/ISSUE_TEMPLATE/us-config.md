@@ -11,12 +11,9 @@ title: \[US\]
 
 ## Étapes
 
--   [ ] Maquettes
--   [ ] Données
--   [ ] Écrans
--   [ ] Serveur
--   [ ] Tests
--   [ ] Mise en ligne
+-   [ ] MVP 1
+-   [ ] MVP 2
+-   [ ] Autre
 
 ## Critères d'acceptation
 
@@ -26,5 +23,5 @@ title: \[US\]
 
 ## Référence au cas d'utilisation
 
--   **Cas d'utilisation :** \[Nom du cas d'utilisation\]
+-   **Module concerné :** \[Module \]
 -   **Rôle concerné :** \[Patron / Gérant / Professeur / Membre\]
