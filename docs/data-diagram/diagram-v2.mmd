@@ -1,0 +1,271 @@
+erDiagram
+    CIVILITE {
+        int ID PK
+        string Code UK
+        string Libelle
+    }
+
+    PERSONNE {
+        int ID PK
+        int Civilite_ID FK
+        string Nom
+        string Prenom
+        date DateNaissance
+        string EmailContact
+        string Telephone
+        int Statut_ID FK
+        datetime DateCreation
+        datetime DateModification
+    }
+
+    COMPTE {
+        int ID PK
+        int Personne_ID FK
+        string EmailConnexion UK
+        string MotDePasseHash
+        boolean EmailVerifie
+        int Statut_ID FK
+        datetime DateCreation
+        datetime DerniereConnexion
+    }
+
+    ADRESSE {
+        int ID PK
+        int Personne_ID FK
+        string Ligne1
+        string Ligne2
+        string CodePostal
+        string Ville
+        string Pays
+        string TypeAdresse
+        boolean AdressePrincipale
+    }
+
+    ROLE {
+        int ID PK
+        string Code UK
+        string Nom
+        string Description
+        boolean Actif
+    }
+
+      PERSONNE_ROLE {
+          int ID PK
+          int Personne_ID FK
+          int Role_ID FK
+          date DateAttribution
+          date DateFinAttribution
+          int AttribuePar_ID FK
+      }
+
+      STATUT {
+          int ID PK
+          string Domaine
+          string Code
+          string Nom
+          string Description
+          boolean Actif
+      }
+
+    SALLE {
+        int ID PK
+        string Code UK
+        string Libelle
+        string Description
+        int Capacite
+        boolean Actif
+    }
+
+    COURS {
+        int ID PK
+        string Code UK
+        string Nom
+        string Description
+        int CapaciteMax
+        int DureeMinutes
+        string Tag
+        boolean Actif
+    }
+
+    SEANCE {
+        int ID PK
+        int Cours_ID FK
+        int Salle_ID FK
+        int Professeur_ID FK
+        datetime DateHeureDebut
+        datetime DateHeureFin
+        int Capacite
+        int Statut_ID FK
+    }
+
+    RESERVATION {
+        int ID PK
+        int Personne_ID FK
+        int Seance_ID FK
+        int Statut_ID FK
+        datetime DateCreation
+        datetime DateAnnulation
+    }
+
+    FORMULE_ABONNEMENT {
+        int ID PK
+        string Code UK
+        string Nom
+        string Description
+        int DureeJours
+        decimal Prix
+        string Devise
+        boolean Actif
+    }
+
+    PERSONNE_ABONNEMENT {
+        int ID PK
+        int Personne_ID FK
+        int Formule_ID FK
+        date DateDebut
+        date DateFin
+        decimal PrixApplique
+        string Devise
+        int Statut_ID FK
+    }
+
+    MODE_PAIEMENT {
+        int ID PK
+        string Code UK
+        string Libelle
+        string Description
+        boolean Actif
+    }
+
+    PAIEMENT {
+        int ID PK
+        int PersonneAbonnement_ID FK
+        int ModePaiement_ID FK
+        int Statut_ID FK
+        decimal Montant
+        string Devise
+        string ReferenceExterne
+        datetime DatePaiement
+        datetime DateCreation
+    }
+
+    TYPE_MATERIEL {
+        int ID PK
+        string Code UK
+        string Nom
+        string Description
+        boolean Actif
+    }
+
+    ETAT_MATERIEL {
+        int ID PK
+        string Code UK
+        string Libelle
+        string Description
+        boolean Actif
+    }
+
+    MATERIEL {
+        int ID PK
+        string Code UK
+        string Nom
+        string Description
+        string Reference
+        string Tag
+        int Type_ID FK
+        int Etat_ID FK
+        int NombreExemplaire
+        date DateAchat
+        date DateMiseEnService
+        date DateProchainEntretien
+        datetime DateCreation
+    }
+
+    AFFECTATION_MATERIEL {
+        int ID PK
+        int Materiel_ID FK
+        int Salle_ID FK
+        int Quantite
+        date DateDebut
+        date DateFin
+        datetime DateCreation
+    }
+
+    ENTRETIEN_MATERIEL {
+        int ID PK
+        int Materiel_ID FK
+        int Personne_ID FK
+        date DateEntretien
+        string Description
+        decimal Cout
+        string Devise
+        datetime DateCreation
+    }
+
+    TYPE_OBJECTIF {
+        int ID PK
+        string Code UK
+        string Libelle
+        string Unite
+    }
+
+    OBJECTIF {
+        int ID PK
+        int Personne_ID FK
+        int TypeObjectif_ID FK
+        int Materiel_ID FK
+        decimal ValeurCible
+        date DateDebut
+        date DateFin
+        int Statut_ID FK
+    }
+
+    HISTORIQUE_SEANCE {
+        int ID PK
+        int Personne_ID FK
+        int Seance_ID FK
+        int Materiel_ID FK
+        datetime DateActivite
+        int DureeMinutes
+        decimal FrequenceCardiaque
+        decimal Calories
+    }
+
+    CIVILITE ||--o{ PERSONNE : definit
+    STATUT ||--o{ PERSONNE : caracterise
+    PERSONNE ||--o| COMPTE : possede
+    STATUT ||--o{ COMPTE : caracterise
+    PERSONNE ||--o{ ADRESSE : possede
+    PERSONNE ||--o{ PERSONNE_ROLE : recoit
+    ROLE ||--o{ PERSONNE_ROLE : attribue
+    PERSONNE o|--o{ PERSONNE_ROLE : attribue_par
+
+    COURS ||--o{ SEANCE : programme
+    SALLE ||--o{ SEANCE : accueille
+    PERSONNE ||--o{ SEANCE : enseigne
+    STATUT ||--o{ SEANCE : caracterise
+    PERSONNE ||--o{ RESERVATION : effectue
+    SEANCE ||--o{ RESERVATION : concerne
+    STATUT ||--o{ RESERVATION : caracterise
+
+    PERSONNE ||--o{ PERSONNE_ABONNEMENT : souscrit
+    FORMULE_ABONNEMENT ||--o{ PERSONNE_ABONNEMENT : definit
+    STATUT ||--o{ PERSONNE_ABONNEMENT : caracterise
+    PERSONNE_ABONNEMENT ||--o{ PAIEMENT : regle
+    MODE_PAIEMENT ||--o{ PAIEMENT : utilise
+    STATUT ||--o{ PAIEMENT : caracterise
+
+    TYPE_MATERIEL ||--o{ MATERIEL : categorise
+    ETAT_MATERIEL ||--o{ MATERIEL : caracterise
+    MATERIEL ||--o{ AFFECTATION_MATERIEL : affecte
+    SALLE ||--o{ AFFECTATION_MATERIEL : accueille
+    MATERIEL ||--o{ ENTRETIEN_MATERIEL : concerne
+    PERSONNE o|--o{ ENTRETIEN_MATERIEL : effectue
+
+    PERSONNE ||--o{ OBJECTIF : possede
+    TYPE_OBJECTIF ||--o{ OBJECTIF : categorise
+    MATERIEL o|--o{ OBJECTIF : associe
+    STATUT ||--o{ OBJECTIF : caracterise
+    PERSONNE ||--o{ HISTORIQUE_SEANCE : realise
+    SEANCE o|--o{ HISTORIQUE_SEANCE : concerne
+    MATERIEL o|--o{ HISTORIQUE_SEANCE : utilise
