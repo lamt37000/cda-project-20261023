@@ -1,0 +1,103 @@
+
+flowchart TB
+
+    %% TIER 1
+    subgraph T1["TIER 1 - PRESENTATION / FRONT-END"]
+        direction TB
+        UI["Interface utilisateur"]
+        P["Espace Patron"]
+        G["Espace Gerant"]
+        PR["Espace Professeur"]
+        M["Espace Membre"]
+        COMP["Composants communs<br/>Navigation - Formulaires - Tableaux"]
+        UI --> P
+        UI --> G
+        UI --> PR
+        UI --> M
+        P --> COMP
+        G --> COMP
+        PR --> COMP
+        M --> COMP
+    end
+
+    %% API
+    subgraph API["COUCHE PRESENTATION API"]
+        direction TB
+        REST["API REST"]
+        AUTH["Authentification API"]
+        CTRL["Controleurs REST"]
+        DTO["DTO / Validation des donnees"]
+        REST --> AUTH
+        REST --> CTRL
+        CTRL --> DTO
+    end
+
+    %% APPLICATION
+    subgraph APP["COUCHE APPLICATION"]
+        direction TB
+        SERVICES["Services applicatifs"]
+        USECASES["Cas d'utilisation"]
+        TRANS["Gestion des transactions"]
+        SERVICES --> USECASES
+        SERVICES --> TRANS
+    end
+
+    %% DOMAIN
+    subgraph DOMAIN["COUCHE METIER / DOMAINE"]
+        direction TB
+        ENT["Entites metier"]
+        RULES["Regles de gestion"]
+        ROLES["Gestion des roles et autorisations"]
+        INVARIANTS["Invariants metier"]
+        ENT --> RULES
+        RULES --> INVARIANTS
+    end
+
+    %% INFRASTRUCTURE
+    subgraph INFRA["COUCHE INFRASTRUCTURE"]
+        direction TB
+        REPO["Repositories"]
+        ORM["ORM / JPA / Hibernate"]
+        TECH["Services techniques"]
+        FILES["Gestion des fichiers"]
+        REPO --> ORM
+    end
+
+    %% DATABASE
+    subgraph DATA["TIER 3 - STOCKAGE DES DONNEES"]
+        direction TB
+        DB[("Base de donnees KINETIK")]
+        PERSONNES["PERSONNES / ADRESSES"]
+        SPORT["COURS / SEANCES / SALLE"]
+        ABOS["ABONNEMENT / PAIEMENT"]
+        RESA["RESERVATION"]
+        EQUIP["MATERIELS / AFFECTATION_MATERIEL"]
+        OBJECTIFS["OBJECTIF"]
+        DB --- PERSONNES
+        DB --- SPORT
+        DB --- ABOS
+        DB --- RESA
+        DB --- EQUIP
+        DB --- OBJECTIFS
+    end
+
+    %% EXTERNAL
+    subgraph EXT["SERVICES EXTERNES"]
+        PAY["Prestataire de paiement"]
+        MAIL["Service de messagerie"]
+    end
+
+    %% FLOWS
+    T1 -->|"HTTPS / JSON"| API
+    DTO --> SERVICES
+    USECASES --> ENT
+    RULES --> REPO
+    ORM --> DB
+    TECH --> PAY
+    TECH --> MAIL
+
+    %% SECURITY
+    SEC["SECURITE TRANSVERSALE<br/>Authentification - Autorisations<br/>Validation - Journalisation"]
+    SEC -.-> API
+    SEC -.-> APP
+    SEC -.-> DOMAIN

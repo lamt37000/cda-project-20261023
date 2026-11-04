@@ -1,0 +1,32 @@
+
+sequenceDiagram
+    actor M as Membre
+    participant UI as Interface Web
+    participant API as ReservationController
+    participant S as ReservationService
+    participant D as Regles metier
+    participant R as ReservationRepository
+    participant DB as Base SQL
+
+    M->>UI: Cliquer sur Reserver
+    UI->>API: POST /api/reservations
+    API->>S: reserver(request)
+    S->>D: verifierConditions(membre, seance)
+    D->>R: rechercherAbonnementActif(membre)
+    R->>DB: SELECT abonnement
+    DB-->>R: Resultat
+    R-->>D: Abonnement actif
+
+    D->>R: verifierPlacesDisponibles(seance)
+    R->>DB: SELECT reservations
+    DB-->>R: Nombre de reservations
+    R-->>D: Places disponibles
+
+    D-->>S: Reservation autorisee
+    S->>R: enregistrer(reservation)
+    R->>DB: INSERT RESERVATION
+    DB-->>R: Confirmation
+    R-->>S: Reservation enregistree
+    S-->>API: Resultat
+    API-->>UI: HTTP 201 Created
+    UI-->>M: Afficher confirmation
