@@ -1,0 +1,307 @@
+erDiagram
+
+    PERSONS {
+        INT id PK "NOT NULL"
+        INT title_id FK "À définir"
+        VARCHAR(30) last_name "À définir"
+        VARCHAR(30) first_name "À définir"
+        DATE date_of_birth "À définir"
+        VARCHAR(128) email "À définir"
+        VARCHAR(16) phone "À définir"
+        INT status_id FK "À définir"
+        BOOLEAN is_active "À définir"
+        DATETIME created_at "À définir"
+        DATETIME updated_at "À définir"
+    }
+
+    ADDRESSES {
+        INT id PK "NOT NULL"
+        INT person_id FK "À définir"
+        INT address_type_id FK "À définir"
+        VARCHAR(38) address_line_2 "À définir"
+        VARCHAR(38) address_line_3 "À définir"
+        VARCHAR(38) address_line_4 "À définir"
+        VARCHAR(38) address_line_5 "À définir"
+        VARCHAR(15) postal_code "À définir"
+        VARCHAR(5) city "À définir"
+        VARCHAR(38) country "À définir"
+    }
+
+    ROOMS {
+        INT id PK "NOT NULL"
+        VARCHAR(10) code "À définir"
+        VARCHAR(50) label "À définir"
+        TEXT description "À définir"
+        INT capacity "À définir"
+        BOOLEAN is_active "À définir"
+        DATETIME created_at "À définir"
+        DATETIME updated_at "À définir"
+    }
+
+    COURSES {
+        INT id PK "NOT NULL"
+        VARCHAR(10) code "À définir"
+        VARCHAR(50) name "À définir"
+        TEXT description "À définir"
+        INT max_capacity "À définir"
+        INT duration_minutes "À définir"
+        JSON tags "À définir"
+        BOOLEAN is_active "À définir"
+        DATETIME created_at "À définir"
+        DATETIME updated_at "À définir"
+    }
+
+    SESSIONS {
+        INT id PK "NOT NULL"
+        INT course_id FK "À définir"
+        INT room_id FK "À définir"
+        INT professor_id FK "À définir"
+        DATETIME start_datetime "À définir"
+        DATETIME end_datetime "À définir"
+        INT capacity "À définir"
+        VARCHAR(50) status "À définir"
+        DATETIME created_at "À définir"
+    }
+
+    SUBSCRIPTIONS {
+        INT id PK "NOT NULL"
+        VARCHAR(10) code "À définir"
+        VARCHAR(50) name "À définir"
+        TEXT description "À définir"
+        INT duration "À définir"
+        DECIMAL price "À définir"
+        BOOLEAN is_active "À définir"
+        DATETIME created_at "À définir"
+    }
+
+    EQUIPMENT {
+        INT id PK "NOT NULL"
+        VARCHAR(10) code "À définir"
+        VARCHAR(50) name "À définir"
+        TEXT description "À définir"
+        VARCHAR(50) reference "À définir"
+        JSON tags "À définir"
+        INT equipment_status_id FK "À définir"
+        INT equipment_type_id FK "À définir"
+        INT quantity "À définir"
+        DATE purchase_date "À définir"
+        DATETIME created_at "À définir"
+    }
+
+    BOOKINGS {
+        INT id PK "NOT NULL"
+        INT person_id FK "À définir"
+        INT session_id FK "À définir"
+        INT status_id FK "À définir"
+        DATETIME cancellation_date "À définir"
+        DATETIME created_at "À définir"
+    }
+
+    GOALS {
+        INT id PK "NOT NULL"
+        INT person_id FK "À définir"
+        INT equipment_id FK "NULL"
+        INT goal_type_id FK "À définir"
+        DECIMAL value "À définir"
+    }
+
+    PAYMENTS {
+        INT id PK "NOT NULL"
+        INT person_id FK "À définir"
+        INT person_subscription_id FK "À définir"
+        DECIMAL amount "À définir"
+        VARCHAR(3) device "À définir"
+        INT payment_method_id FK "À définir"
+        DATE deposit_date "À définir"
+        DATE payment_date "À définir"
+        VARCHAR(50) status "À définir"
+        VARCHAR(50) external_reference "À définir"
+        DATETIME created_at "À définir"
+    }
+
+    ROOM_EQUIPMENT {
+        INT id PK "NOT NULL"
+        INT room_id FK "À définir"
+        INT equipment_id FK "À définir"
+        INT quantity "À définir"
+        DATE start_date "À définir"
+        DATE end_date "À définir"
+        DATETIME created_at "À définir"
+    }
+
+    BUSINESS_ROLES {
+        INT id PK "NOT NULL"
+        VARCHAR(10) code "À définir"
+        VARCHAR(50) name "À définir"
+        TEXT description "À définir"
+        BOOLEAN is_active "À définir"
+    }
+
+    STATUSES {
+        INT id PK "NOT NULL"
+        VARCHAR(10) code "À définir"
+        VARCHAR(50) name "À définir"
+        TEXT description "À définir"
+        VARCHAR(50) domain "À définir"
+        BOOLEAN is_active "À définir"
+    }
+
+    PERSON_BUSINESS_ROLES {
+        INT id PK "NOT NULL"
+        INT person_id FK "À définir"
+        INT role_id FK "À définir"
+        DATE assigned_at "À définir"
+        INT assigned_by_id FK "À définir"
+    }
+
+    EQUIPMENT_TYPES {
+        INT id PK "NOT NULL"
+        VARCHAR(10) code "À définir"
+        VARCHAR(50) name "À définir"
+        TEXT description "À définir"
+        BOOLEAN is_active "À définir"
+    }
+
+    EQUIPMENT_STATUSES {
+        INT id PK "NOT NULL"
+        VARCHAR(10) code "À définir"
+        VARCHAR(50) label "À définir"
+        TEXT description "À définir"
+        BOOLEAN is_active "À définir"
+    }
+
+    PERSON_SUBSCRIPTIONS {
+        INT id PK "NOT NULL"
+        INT person_id FK "À définir"
+        INT subscription_id FK "À définir"
+        DATE start_date "À définir"
+        DATE end_date "À définir"
+        DECIMAL applied_price "À définir"
+        VARCHAR(50) status "À définir"
+        DATETIME created_at "À définir"
+    }
+
+    EQUIPMENT_MAINTENANCE {
+        INT id PK "NOT NULL"
+        INT equipment_id FK "À définir"
+        DATE maintenance_date "À définir"
+        VARCHAR(50) machine_serial_number "À définir"
+        TEXT description "À définir"
+        INT person_id FK "À définir"
+        DECIMAL cost "À définir"
+        DATETIME created_at "À définir"
+    }
+
+    SESSION_HISTORY {
+        INT id PK "NOT NULL"
+        INT person_id FK "À définir"
+        INT session_id FK "À définir"
+        INT equipment_id FK "À définir"
+        INT duration "À définir"
+        INT heart_rate "À définir"
+        INT calories_burned "À définir"
+    }
+
+    PAYMENT_METHODS {
+        INT id PK "NOT NULL"
+        VARCHAR(3) code "À définir"
+        TEXT description "À définir"
+    }
+
+    GOAL_TYPES {
+        INT id PK "NOT NULL"
+        VARCHAR(50) label "À définir"
+        VARCHAR(10) unit "À définir"
+    }
+
+    TITLES {
+        INT id PK "NOT NULL"
+        VARCHAR(10) code "À définir"
+        VARCHAR(50) label "À définir"
+    }
+
+    ADDRESS_TYPES {
+        INT id PK "NOT NULL"
+        VARCHAR(10) code "À définir"
+        VARCHAR(50) label "À définir"
+    }
+
+    USERS {
+        INT id PK "NOT NULL"
+        INT person_id FK "NOT NULL UNIQUE"
+        VARCHAR(255) password_hash "NOT NULL"
+        BOOLEAN is_active "NOT NULL"
+        BOOLEAN email_verified "NOT NULL"
+        DATETIME last_login_at "NULL"
+        INT failed_login_attempts "NOT NULL"
+        DATETIME locked_until "NULL"
+        DATETIME password_changed_at "NULL"
+        DATETIME created_at "NOT NULL"
+        DATETIME updated_at "NULL"
+    }
+
+    SECURITY_ROLES {
+        INT id PK "NOT NULL"
+        VARCHAR(50) code "NOT NULL UNIQUE"
+        VARCHAR(100) name "NOT NULL"
+        TEXT description "NULL"
+        BOOLEAN is_system "NOT NULL"
+        BOOLEAN is_active "NOT NULL"
+        DATETIME created_at "NOT NULL"
+        DATETIME updated_at "NULL"
+    }
+
+    USER_SECURITY_ROLES {
+        INT id PK "NOT NULL"
+        INT user_id FK "NOT NULL"
+        INT security_role_id FK "NOT NULL"
+        DATETIME assigned_at "NOT NULL"
+        INT assigned_by_id FK "NULL"
+    }
+
+    %% RELATIONS
+
+    TITLES ||--o{ PERSONS : "defines"
+    STATUSES ||--o{ PERSONS : "defines"
+    PERSONS ||--o{ ADDRESSES : "has"
+    ADDRESS_TYPES ||--o{ ADDRESSES : "classifies"
+
+    COURSES ||--o{ SESSIONS : "contains"
+    ROOMS ||--o{ SESSIONS : "hosts"
+    PERSONS ||--o{ SESSIONS : "teaches"
+
+    PERSONS ||--o{ BOOKINGS : "makes"
+    SESSIONS ||--o{ BOOKINGS : "receives"
+    STATUSES ||--o{ BOOKINGS : "defines"
+
+    PERSONS ||--o{ GOALS : "sets"
+    EQUIPMENT o|--o{ GOALS : "may support"
+    GOAL_TYPES ||--o{ GOALS : "classifies"
+
+    PERSONS ||--o{ PERSON_SUBSCRIPTIONS : "subscribes"
+    SUBSCRIPTIONS ||--o{ PERSON_SUBSCRIPTIONS : "is selected"
+    PERSON_SUBSCRIPTIONS ||--o{ PAYMENTS : "is paid by"
+    PERSONS ||--o{ PAYMENTS : "makes"
+    PAYMENT_METHODS ||--o{ PAYMENTS : "is used for"
+
+    ROOMS ||--o{ ROOM_EQUIPMENT : "contains"
+    EQUIPMENT ||--o{ ROOM_EQUIPMENT : "is assigned"
+
+    BUSINESS_ROLES ||--o{ PERSON_BUSINESS_ROLES : "is assigned"
+    PERSONS ||--o{ PERSON_BUSINESS_ROLES : "has"
+    PERSONS o|--o{ PERSON_BUSINESS_ROLES : "assigns"
+
+    EQUIPMENT_TYPES ||--o{ EQUIPMENT : "classifies"
+    EQUIPMENT_STATUSES ||--o{ EQUIPMENT : "defines"
+
+    EQUIPMENT ||--o{ EQUIPMENT_MAINTENANCE : "has"
+    PERSONS ||--o{ EQUIPMENT_MAINTENANCE : "performs"
+
+    PERSONS ||--o{ SESSION_HISTORY : "records"
+    SESSIONS ||--o{ SESSION_HISTORY : "contains"
+    EQUIPMENT o|--o{ SESSION_HISTORY : "is used"
+
+    PERSONS ||--o| USERS : "owns"
+    USERS ||--o{ USER_SECURITY_ROLES : "has"
+    SECURITY_ROLES ||--o{ USER_SECURITY_ROLES : "grants"
+    USERS o|--o{ USER_SECURITY_ROLES : "assigns"
