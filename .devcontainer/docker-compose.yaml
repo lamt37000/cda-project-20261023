@@ -1,0 +1,16 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ..:/workspace:cached
+      - frontend-node-modules:/workspace/frontend/node_modules
+    working_dir: /workspace/frontend
+    command: sleep infinity
+    ports:
+      - "4200:4200"
+    user: node
+
+volumes:
+  frontend-node-modules:

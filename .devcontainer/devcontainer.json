@@ -1,0 +1,35 @@
+{
+  "name": "lamt37000",
+  "dockerComposeFile": "docker-compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "node",
+  // AI tools (Claude Code, GitHub Copilot, etc.) are NOT installed here.
+  // Each member adds their own via VS Code user settings:
+  //   "dev.containers.defaultFeatures" / "dev.containers.defaultExtensions"
+  "features": {},
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "Angular.ng-template",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "mhutchie.git-graph"
+      ]
+    }
+  },
+  // Configure env and mounts to persist AI tool settings (Claude Code / GitHub Copilot CLI)
+  // This prevents from re-authenticating when container is rebuilt.
+  // Volumes for tools you don't use simply stay empty.
+  // Reference:
+  // - https://github.com/anthropics/claude-code/issues/1736
+  // - https://github.com/anthropics/claude-code/blob/main/.devcontainer/devcontainer.json
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/node/.claude"
+  },
+  "mounts": [
+    "source=claude-code-config-${devcontainerId},target=/home/node/.claude,type=volume",
+    "source=copilot-config-${devcontainerId},target=/home/node/.copilot,type=volume"
+  ],
+  "postCreateCommand": "bash /workspace/.devcontainer/postCreateCommand.sh"
+}
