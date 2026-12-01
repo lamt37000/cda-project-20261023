@@ -1,0 +1,53 @@
+@if (type() !== 'hidden') {
+    <label [attr.for]="inputId()">
+        {{ label() }}
+        @if (required()) {
+            <span aria-hidden="true">*</span>
+        }
+    </label>
+}
+
+<input
+    #field
+    [id]="inputId()"
+    [type]="type()"
+
+    [value]="type() === 'checkbox' ? null : value()"
+    [checked]="type() === 'checkbox' ? value() === true : null"
+
+    [placeholder]="placeholder()"
+
+    [min]="minValue()"
+    [max]="maxValue()"
+    [step]="stepValue()"
+
+    [attr.minlength]="minlength()"
+    [attr.maxlength]="maxlength()"
+
+    [pattern]="inputPattern()"
+    [autocomplete]="autocomplete()"
+
+    [multiple]="multiple()"
+    [accept]="accept()"
+
+    [disabled]="disabled()"
+    [readonly]="readonly()"
+    [required]="required()"
+
+    [attr.aria-invalid]="invalid() && touched() ? 'true' : null"
+    [attr.aria-describedby]="invalid() && touched() ? inputId() + '-error' : null"
+
+    (input)="updateValue(field)"
+    (blur)="touch.emit()"
+/>
+
+@if (invalid() && touched() && errors().length > 0) {
+    <p
+        [id]="inputId() + '-error'"
+        role="alert"
+        class="input-error"
+    >
+        {{ errors()[0].message }}
+    </p>
+}
+
