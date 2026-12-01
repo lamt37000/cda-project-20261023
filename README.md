@@ -52,7 +52,7 @@ Configuration files live in `.devcontainer/`:
 - **To reset `node_modules`**: stop the container, delete the `frontend-node-modules` volume, then rebuild
 - **Line endings**: `.gitattributes` enforces LF (also on Windows)
 
-## AI tools setup (Claude Code / Codex, etc.)
+## AI tools setup (Claude Code / GitHub Copilot, etc.)
 
 AI tools are **not installed in the project's Dev Container**. Since each member uses different tools, everyone adds their own through their VS Code **user settings**.
 
@@ -73,17 +73,18 @@ Add what you need to your VS Code user settings (`settings.json` — Command Pal
 }
 ```
 
-**Example for Codex:**
+**Example for GitHub Copilot:**
 
 ```jsonc
 {
   "dev.containers.defaultExtensions": [
-    "openai.chatgpt"
+    "GitHub.copilot",
+    "GitHub.copilot-chat"
   ]
 }
 ```
 
-If you also want the CLI, run `npm install -g @openai/codex` inside the container.
+The Copilot extension signs in with your GitHub account through VS Code on the host, so you don't need to log in again inside the container. If you also want the Copilot CLI, run `npm install -g @github/copilot` inside the container.
 
 After adding or changing these settings, run "Dev Containers: Rebuild Container" to apply them.
 
@@ -94,9 +95,13 @@ To avoid logging in again every time the container is rebuilt, each tool's confi
 | Tool | Env variable | Path in container | Volume name |
 | --- | --- | --- | --- |
 | Claude Code | `CLAUDE_CONFIG_DIR` | `/home/node/.claude` | `claude-code-config-<devcontainerId>` |
-| Codex | `CODEX_HOME` | `/home/node/.codex` | `codex-config-<devcontainerId>` |
+| GitHub Copilot CLI | – | `/home/node/.copilot` | `copilot-config-<devcontainerId>` |
 
 - Log in once inside the container on first use (e.g. run `claude` and follow the prompts)
 - Volumes for tools you don't use simply stay empty and have no effect
 - To reset your login, delete the corresponding volume in Docker
 - Credentials are stored only in the volumes and are never committed to the repository
+
+### 3. Shared agent instructions
+
+Project rules for AI agents (commands, conventions, Git workflow) are in [AGENTS.md](AGENTS.md). GitHub Copilot reads `AGENTS.md` directly; `CLAUDE.md` imports it for Claude Code. Update `AGENTS.md` only, so every tool uses the same rules.

@@ -4,7 +4,7 @@
   "service": "app",
   "workspaceFolder": "/workspace",
   "remoteUser": "node",
-  // AI tools (Claude Code, Codex, etc.) are NOT installed here.
+  // AI tools (Claude Code, GitHub Copilot, etc.) are NOT installed here.
   // Each member adds their own via VS Code user settings:
   //   "dev.containers.defaultFeatures" / "dev.containers.defaultExtensions"
   "features": {},
@@ -18,19 +18,18 @@
       ]
     }
   },
-  // Configure env and mounts to persist AI tool settings (Claude Code / Codex)
+  // Configure env and mounts to persist AI tool settings (Claude Code / GitHub Copilot CLI)
   // This prevents from re-authenticating when container is rebuilt.
   // Volumes for tools you don't use simply stay empty.
   // Reference:
   // - https://github.com/anthropics/claude-code/issues/1736
   // - https://github.com/anthropics/claude-code/blob/main/.devcontainer/devcontainer.json
   "containerEnv": {
-    "CLAUDE_CONFIG_DIR": "/home/node/.claude",
-    "CODEX_HOME": "/home/node/.codex"
+    "CLAUDE_CONFIG_DIR": "/home/node/.claude"
   },
   "mounts": [
     "source=claude-code-config-${devcontainerId},target=/home/node/.claude,type=volume",
-    "source=codex-config-${devcontainerId},target=/home/node/.codex,type=volume"
+    "source=copilot-config-${devcontainerId},target=/home/node/.copilot,type=volume"
   ],
   "postCreateCommand": "bash /workspace/.devcontainer/postCreateCommand.sh"
 }

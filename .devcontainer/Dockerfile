@@ -9,6 +9,8 @@ RUN apt-get update \
         && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /workspace/frontend/node_modules \
-    && chown -R node:node /workspace
+    /home/node/.claude \
+    /home/node/.copilot \
+    && chown -R node:node /workspace /home/node/.claude /home/node/.copilot
 
 USER node
