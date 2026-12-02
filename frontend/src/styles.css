@@ -1,1 +1,104 @@
 /* You can add global styles to this file, and also import other style files */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+
+@import "@spartan-ng/brain/hlm-tailwind-preset.css";
+@import "@fontsource-variable/inter";
+
+/*
+ * KINETIK graphic charter (Figma: "CDA - wire frame with Design System", Design System frame).
+ * Figma variable names are kept in the comments to ease the mapping.
+ * No dark theme is defined in Figma, so only the light theme is provided.
+ */
+:root {
+  color-scheme: light;
+
+  /* Brand palette (Figma: couleur/*) */
+  --kinetik-night: #131f32; /* nuit */
+  --kinetik-night-2: #1c2b40; /* nuit2 */
+  --kinetik-lime: #c2eb48; /* citron */
+  --kinetik-lime-light: #eaf7b5; /* citronbg */
+  --kinetik-green: #3baa3a; /* vert */
+  --kinetik-white: #ffffff; /* blanc */
+  --kinetik-surface: #f6f8fa; /* fond */
+  --kinetik-border: #e3e8ef; /* bordure */
+  --kinetik-gray: #64748b; /* gris */
+  --kinetik-gray-2: #c3cddb; /* gris2 */
+
+  /* Typography: Inter 400 / 600 / 700 */
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  /* rounded-md (buttons, inputs) ≈ 6px, rounded-xl (cards) ≈ 11px */
+  --radius: 0.5rem;
+
+  /* spartan semantic tokens */
+  --background: var(--kinetik-surface);
+  --foreground: var(--kinetik-night);
+  --card: var(--kinetik-white);
+  --card-foreground: var(--kinetik-night);
+  --popover: var(--kinetik-white);
+  --popover-foreground: var(--kinetik-night);
+  --primary: var(--kinetik-lime);
+  --primary-foreground: var(--kinetik-night);
+  --secondary: var(--kinetik-border);
+  --secondary-foreground: var(--kinetik-night);
+  --muted: var(--kinetik-surface);
+  /* Slightly darker than "gris" (#64748b, 4.47:1 on "fond") to reach WCAG AA 4.5:1 */
+  --muted-foreground: #5f6f86;
+  --accent: var(--kinetik-lime-light);
+  --accent-foreground: var(--kinetik-night);
+  --destructive: #b42318; /* erreur */
+  --border: var(--kinetik-border);
+  --input: var(--kinetik-border);
+  --ring: var(--kinetik-night-2);
+
+  /* Status colors (Figma: succes, attention, info, erreur + *bg) */
+  --success: #216649;
+  --success-light: #ddf3e6;
+  --warning: #8e450a;
+  --warning-light: #fdebd9;
+  --info: #1a4f9e;
+  --info-light: #ddeafb;
+  --destructive-light: #fde3e0;
+
+  /* Sidebar: dark, like the KINETIK header */
+  --sidebar: var(--kinetik-night);
+  --sidebar-foreground: var(--kinetik-white);
+  --sidebar-primary: var(--kinetik-lime);
+  --sidebar-primary-foreground: var(--kinetik-night);
+  --sidebar-accent: var(--kinetik-night-2);
+  --sidebar-accent-foreground: var(--kinetik-white);
+  --sidebar-border: var(--kinetik-night-2);
+  --sidebar-ring: var(--kinetik-lime);
+
+  /* Charts (order of the Figma bar chart) */
+  --chart-1: var(--kinetik-night);
+  --chart-2: var(--kinetik-lime);
+  --chart-3: var(--kinetik-green);
+  --chart-4: var(--info);
+  --chart-5: var(--kinetik-gray-2);
+}
+
+/* Expose the extra tokens as Tailwind utilities (bg-success-light, text-info, bg-brand-night…) */
+@theme inline {
+  --color-success: var(--success);
+  --color-success-light: var(--success-light);
+  --color-warning: var(--warning);
+  --color-warning-light: var(--warning-light);
+  --color-info: var(--info);
+  --color-info-light: var(--info-light);
+  --color-destructive-light: var(--destructive-light);
+  --color-brand-night: var(--kinetik-night);
+  --color-brand-night-2: var(--kinetik-night-2);
+  --color-brand-lime: var(--kinetik-lime);
+  --color-brand-lime-light: var(--kinetik-lime-light);
+  --color-brand-green: var(--kinetik-green);
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}

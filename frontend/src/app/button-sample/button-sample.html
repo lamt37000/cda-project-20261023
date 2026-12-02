@@ -1,0 +1,15 @@
+<main class="flex flex-col gap-4 p-6">
+  <h1 class="text-2xl font-bold">Boutons spartan</h1>
+
+  <div class="flex flex-wrap gap-3">
+    <button hlmBtn type="button" (click)="increment()">Bouton principal</button>
+    <button hlmBtn variant="outline" type="button">Bouton secondaire</button>
+    <button hlmBtn variant="secondary" type="button">Secondaire</button>
+    <button hlmBtn variant="ghost" type="button">Ghost</button>
+    <button hlmBtn variant="destructive" type="button">Bouton danger</button>
+    <button hlmBtn variant="link" type="button">Lien</button>
+    <button hlmBtn type="button" disabled>Désactivé</button>
+  </div>
+
+  <p class="text-muted-foreground" aria-live="polite">Clics : {{ clickCount() }}</p>
+</main>
