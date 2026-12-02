@@ -102,36 +102,18 @@ To avoid logging in again every time the container is rebuilt, each tool's confi
 - To reset your login, delete the corresponding volume in Docker
 - Credentials are stored only in the volumes and are never committed to the repository
 
-### 3. Shared agent instructions
+### 3. Shared agent instructions and MCP servers
 
-Project rules for AI agents (commands, conventions, Git workflow) are in [AGENTS.md](AGENTS.md). GitHub Copilot reads `AGENTS.md` directly; `CLAUDE.md` imports it for Claude Code. Update `AGENTS.md` only, so every tool uses the same rules.
+All AI context (project rules, Angular / TypeScript conventions, MCP list) lives in [AGENTS.md](AGENTS.md). GitHub Copilot, Cursor and Claude Code read it directly. Claude Code only does so when there is no `CLAUDE.md` in the working directory or above it, and it requires Claude Code v2.1.277 or later, so **do not add a `CLAUDE.md`** and keep Claude Code up to date. **Edit `AGENTS.md` only.**
 
-Instruction files are split by scope:
+MCP servers are configured at the repository root, one file per tool (same content, keep them in sync):
 
-| File | Scope |
+| Tool | File |
 | --- | --- |
-| `AGENTS.md` (imported by `/CLAUDE.md`) | Project-wide rules: Git workflow, language, commands, "Do not" list |
-| `frontend/CLAUDE.md` | Angular / TypeScript coding rules only |
+| Claude Code | `.mcp.json` |
+| GitHub Copilot (VS Code) | `.vscode/mcp.json` |
+| Cursor | `.cursor/mcp.json` |
 
-Do not write the same rule in both files; duplicated rules drift apart.
+Current servers: `angular-cli` (official Angular CLI MCP, read-only) and `serena` (code navigation, installed in the Dev Container). Both target `frontend/`, so they work wherever the agent is started. Claude Code asks you to approve project MCP servers the first time.
 
-### 4. Where to start Claude Code
-
-Claude Code treats the directory you start it in as the project root. That choice decides which settings, MCP servers and skills are loaded.
-
-| | Started in `frontend/` | Started in `/workspace` (root) |
-| --- | --- | --- |
-| Root `CLAUDE.md` (→ `AGENTS.md`) | Loaded (parent directories are read too) | Loaded |
-| `frontend/CLAUDE.md` | Loaded at startup | Loaded only when the agent touches files in `frontend/` |
-| `frontend/.mcp.json` (angular-cli, serena) | Available | Not available |
-| `frontend/.claude/skills/` (Angular skills) | Available | Not available |
-| `.claude/settings.local.json` | Created in `frontend/.claude/` | Created in `/workspace/.claude/` |
-| Memory and session history (`claude --resume`) | Stored for `frontend/` | Stored for the root (separate) |
-
-Recommended usage:
-
-- **Frontend development**: start in `frontend/` (`cd /workspace/frontend && claude`). Both the project rules and the Angular rules apply, and the MCP servers and skills are available. Root files such as `docs/DataDiagramV2.mmd` can still be read (you are asked for permission the first time).
-- **Docs, `.github/`, `.devcontainer/`**: start in `/workspace`. The Angular tools are not needed there.
-- **Tasks that touch both**: start in `frontend/`. Git works from either directory (same repository), so branches, commits and PRs can be done from there.
-- To resume a previous session with `claude --resume`, start Claude Code in the same directory as that session.
-- `.claude/settings.local.json` holds personal settings (e.g. approved MCP servers). Never commit it, wherever it is created.
+Angular skills (`frontend/.claude/skills/`) are installed by the Dev Container's `postCreateCommand.sh`.
