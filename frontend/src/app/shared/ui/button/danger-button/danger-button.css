@@ -1,0 +1,7 @@
+:host {
+  --btn-bg: #ffffff;
+  --btn-bg-hover: #fdecec;
+  --btn-text: #c62828;
+  --btn-border: #c62828;
+  --btn-focus: #c62828;
+}
