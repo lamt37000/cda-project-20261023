@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "angular-cli": {
+      "command": "bash",
+      "args": [
+        "-c",
+        "cd \"$(git rev-parse --show-toplevel)/frontend\" && exec npx -y @angular/cli mcp --read-only"
+      ]
+    },
+    "serena": {
+      "command": "bash",
+      "args": [
+        "-c",
+        "exec serena start-mcp-server --context ide-assistant --enable-web-dashboard false --project \"$(git rev-parse --show-toplevel)/frontend\""
+      ]
+    }
+  }
+}

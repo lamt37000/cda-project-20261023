@@ -43,13 +43,69 @@ Before you consider a change done, run `npm run lint`, `npm test` and `npm run b
 ## Code conventions
 
 - Follow the existing config: `.editorconfig` (2 spaces, LF, UTF-8) and `.prettierrc` (single quotes, `printWidth` 100).
-- Angular:
-  - Standalone components only (no NgModules). Generate with `npx ng generate ...` so files follow the project's schematics.
-  - Component selector prefix `app-` (kebab-case); directive selector prefix `app` (camelCase). ESLint enforces both.
-  - Prefer signals for component state.
-  - Templates must pass `angular-eslint` accessibility rules (`templateAccessibility`).
 - Keep component styles small: the production budget is 4 kB (warning) / 8 kB (error) per component style.
 - Add or update a `*.spec.ts` test next to the code you change.
+
+### TypeScript
+
+- Use strict type checking.
+- Prefer type inference when the type is obvious.
+- Avoid `any`; use `unknown` when the type is uncertain.
+
+### Angular
+
+- Standalone components only (no NgModules). Generate with `npx ng generate ...` so files follow the project's schematics.
+- Selector prefix `app-` (kebab-case) for components, `app` (camelCase) for directives. ESLint enforces both.
+- Do NOT set `standalone: true` in decorators (default since Angular v20).
+- Do NOT set `changeDetection: ChangeDetectionStrategy.OnPush` (default since Angular v22).
+- Lazy-load feature routes.
+- Do NOT use `@HostBinding` / `@HostListener`; use the `host` object of `@Component` / `@Directive`.
+- Use `NgOptimizedImage` for static images (it does not work with inline base64 images).
+- When using external templates/styles, use paths relative to the component TS file.
+
+### Accessibility
+
+- Must pass all AXE checks and follow WCAG AA minimums (focus management, color contrast, ARIA).
+- Templates must pass `angular-eslint` accessibility rules (`templateAccessibility`).
+
+### Components
+
+- Keep components small, with a single responsibility. Prefer inline templates for small components.
+- Use `input()` / `output()` functions, not decorators. Use `model()` for two-way bindings.
+- Use signals for state, `computed()` for derived state, `linkedSignal()` for state derived from several reactive sources. Never use `mutate`; use `update` or `set`.
+- Prefer Signal Forms (`@angular/forms/signals`, stable in v22+) for new forms; otherwise Reactive forms over Template-driven.
+- Do NOT use `ngClass` / `ngStyle`; use `class` / `style` bindings.
+- Do NOT import `CommonModule`; import only the directives and pipes the template uses.
+
+### Templates
+
+- Keep templates simple and free of complex logic.
+- Use native control flow (`@if`, `@for`, `@switch`), not `*ngIf`, `*ngFor`, `*ngSwitch`.
+- Use the async pipe for observables.
+- Do not assume globals such as `new Date()` are available in templates.
+
+### Services
+
+- Single responsibility per service.
+- Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singletons (Angular v22+).
+- Use `inject()` instead of constructor injection.
+
+## MCP servers
+
+Project MCP servers are declared once per tool, with the same content (keep them in sync):
+
+| Agent | File | Root key |
+| --- | --- | --- |
+| Claude Code | `.mcp.json` | `mcpServers` |
+| GitHub Copilot (VS Code) | `.vscode/mcp.json` | `servers` |
+| Cursor | `.cursor/mcp.json` | `mcpServers` |
+
+Current servers:
+
+- `angular-cli`: official Angular CLI MCP (`ng mcp --read-only`). Use it for Angular best practices, documentation search and project listing. It runs from `frontend/` whatever directory the agent was started in.
+- `serena`: semantic code navigation and editing (symbols, references) through language servers. Installed in the Dev Container, so it only works inside it. Its project is `frontend/` (config in `frontend/.serena/project.yml`).
+
+To add a server, add it to all three files and update this list.
 
 ## Git workflow
 
