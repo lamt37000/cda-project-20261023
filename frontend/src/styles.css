@@ -7,8 +7,6 @@
 @import "@spartan-ng/brain/hlm-tailwind-preset.css";
 @import "@fontsource-variable/inter";
 
-@import 'material-symbols';
-
 /*
  * KINETIK graphic charter (Figma: "CDA - wire frame with Design System", Design System frame).
  * Figma variable names are kept in the comments to ease the mapping.
