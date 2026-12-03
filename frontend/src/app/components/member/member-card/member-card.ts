@@ -1,7 +1,8 @@
 import { Component, input } from '@angular/core';
+import { HlmCardImports } from '@spartan-ng/helm/card';
 
 @Component({
-  imports: [],
+  imports: [HlmCardImports],
   selector: 'app-member-card',
   styleUrl: './member-card.css',
   templateUrl: './member-card.html',
