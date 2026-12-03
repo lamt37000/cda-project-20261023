@@ -1,4 +1,9 @@
-<a class="menu-item" [routerLink]="link()" routerLinkActive="active" ariaCurrentWhenActive="page">
+<a
+  class="flex items-center gap-[12px] rounded-[8px] px-[12px] py-[10px] text-[14px] text-(--kinetik-gray-2) no-underline transition-colors hover:bg-brand-night-2 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-lime aria-[current=page]:bg-brand-lime aria-[current=page]:font-semibold aria-[current=page]:text-brand-night"
+  [routerLink]="link()"
+  routerLinkActive="active"
+  ariaCurrentWhenActive="page"
+>
   <ng-icon [name]="icon()" size="18" aria-hidden="true" />
   <span>{{ label() }}</span>
 </a>

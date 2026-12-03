@@ -32,7 +32,6 @@ import { AccessRole, MENU_ENTRIES } from '../../../../models/menu.models';
     }),
   ],
   selector: 'app-menu-list',
-  styleUrl: './menu-list.css',
   templateUrl: './menu-list.html',
 })
 export class MenuList {

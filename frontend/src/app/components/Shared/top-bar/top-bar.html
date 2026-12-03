@@ -1,1 +1,47 @@
-<p>top-bar works!</p>
+<header class="flex items-center gap-[16px] bg-background px-[24px] py-[12px]">
+  @if (showSearch()) {
+    <div
+      role="search"
+      class="flex w-full max-w-[410px] items-center gap-[8px] rounded-[8px] border border-border bg-card px-[12px] py-[8px] focus-within:outline-2 focus-within:outline-brand-night-2"
+    >
+      <ng-icon
+        name="lucideSearch"
+        size="16"
+        class="shrink-0 text-muted-foreground"
+        aria-hidden="true"
+      />
+      <input
+        type="search"
+        class="w-full bg-transparent text-[14px] outline-none placeholder:text-muted-foreground"
+        placeholder="Rechercher un membre, une séance..."
+        aria-label="Rechercher un membre, une séance"
+      />
+    </div>
+  }
+
+  <div class="ml-auto flex items-center gap-[20px]">
+    <button
+      type="button"
+      class="relative flex rounded-[8px] p-[4px] text-brand-night focus-visible:outline-2 focus-visible:outline-brand-night-2"
+      [attr.aria-label]="bellLabel()"
+    >
+      <ng-icon name="lucideBell" size="20" aria-hidden="true" />
+      @if (nbNotification() > 0) {
+        <span
+          class="absolute -top-[2px] -right-[4px] flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-destructive px-[4px] text-[10px] font-semibold text-white"
+          aria-hidden="true"
+          >{{ badgeText() }}</span
+        >
+      }
+    </button>
+
+    <app-user-tag
+      [firstName]="user().firstName"
+      [lastName]="user().lastName"
+      size="small"
+      initialsColor="var(--kinetik-white)"
+      [showName]="false"
+      [showRole]="false"
+    />
+  </div>
+</header>

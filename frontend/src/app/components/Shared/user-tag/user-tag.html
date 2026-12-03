@@ -1,0 +1,22 @@
+<span
+  class="flex shrink-0 items-center justify-center rounded-full bg-brand-night-2 font-bold"
+  [class]="sizeClasses()"
+  [style.color]="initialsColor()"
+  aria-hidden="true"
+  >{{ initials() }}</span
+>
+
+@if (showName() || (showRole() && role())) {
+  <span class="flex flex-col">
+    @if (showName()) {
+      <span class="text-[16px] font-bold text-white">{{ fullName() }}</span>
+    }
+    @if (showRole() && role()) {
+      <span class="text-[14px] text-(--kinetik-gray-2)">{{ role() }}</span>
+    }
+  </span>
+}
+
+@if (!showName()) {
+  <span class="sr-only">{{ fullName() }}</span>
+}

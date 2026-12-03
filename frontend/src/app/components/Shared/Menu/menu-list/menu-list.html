@@ -1,5 +1,5 @@
 <nav aria-label="Menu principal">
-  <ul class="menu-list">
+  <ul class="flex flex-col gap-[4px]">
     @for (item of items; track item.link) {
       @if (item.accessRoles.includes(role())) {
         <li>

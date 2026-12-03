@@ -5,7 +5,6 @@ import { NgIcon } from '@ng-icons/core';
 @Component({
   imports: [RouterLink, RouterLinkActive, NgIcon],
   selector: 'app-menu-item',
-  styleUrl: './menu-item.css',
   templateUrl: './menu-item.html',
 })
 export class MenuItem {

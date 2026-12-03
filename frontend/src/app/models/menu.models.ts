@@ -1,7 +1,6 @@
 /**
- * Security role codes (SECURITY_ROLES.code in docs/DataDiagramV2.mmd).
- * Values are not defined in the data model yet: align them with the backend when it exists.
- */
+ * MOK while waiting for profile management by the backend
+ **/
 export type AccessRole = 'MANAGER' | 'COACH' | 'MEMBER' | 'ADMIN' | 'OWNER';
 
 export interface MenuEntry {
@@ -11,6 +10,9 @@ export interface MenuEntry {
   accessRoles: readonly AccessRole[];
 }
 
+/**
+ * To be completed with the members' and coaches' menu
+ */
 export const MENU_ENTRIES: readonly MenuEntry[] = [
   {
     label: 'Tableau de bord',

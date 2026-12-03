@@ -1,18 +1,20 @@
-<div class="kinetik-logo" [class]=" 'kinetik-logo ' + size()">
+<div class="inline-flex items-center gap-[8px]">
+  <svg
+    class="shrink-0"
+    [class]="sizeClasses().icon"
+    viewBox="0 0 40 40"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <!-- Symbole Kinetik -->
+    <path class="fill-brand-lime" d="M5 5 H17 V15 L27 5 H38 L23 20 L38 35 H27 L17 25 V35 H5 Z" />
+  </svg>
 
-    <svg class="logo-icon"
-         viewBox="0 0 40 40"
-         xmlns="http://www.w3.org/2000/svg"
-         aria-hidden="true">
-
-        <!-- Symbole Kinetik -->
-        <path d="M5 5 H17 V15 L27 5 H38 L23 20 L38 35 H27 L17 25 V35 H5 Z"
-              fill="#C5E85B"/>
-
-    </svg>
-
-    @if (showName()) {
-        <span class="logo-name">INETIK</span>
-    }
-
+  @if (showName()) {
+    <span
+      class="font-extrabold tracking-[0.5px] text-[var(--kinetik-logo-color,white)]"
+      [class]="sizeClasses().name"
+      >INETIK</span
+    >
+  }
 </div>
