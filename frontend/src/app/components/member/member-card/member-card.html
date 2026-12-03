@@ -1,20 +1,18 @@
 <div
-  class="flex h-full flex-col gap-2 rounded-xl border p-4 shadow-xs"
-  [class]="
-    dark()
-      ? 'bg-brand-night border-brand-night text-white'
-      : 'bg-card text-card-foreground border-border'
-  "
+  hlmCard
+  [attr.data-dark]="dark() ? '' : null"
+  class="data-dark:bg-brand-night h-full data-dark:text-white"
 >
-  @if (titre() !== '') {
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="font-semibold">{{ titre() }}</h2>
-      <!-- Optional badge or link on the right of the title -->
-      <ng-content select="[cardAction]" />
+  @if (titre() !== '' || text() !== '') {
+    <div hlmCardHeader>
+      @if (titre() !== '') {
+        <h2 hlmCardTitle>{{ titre() }}</h2>
+      }
+      @if (text() !== '') {
+        <p hlmCardDescription class="group-data-dark/card:text-white/80">{{ text() }}</p>
+      }
+      <div hlmCardAction class="empty:hidden"><ng-content select="[cardAction]" /></div>
     </div>
   }
-  @if (text() !== '') {
-    <p class="text-sm" [class]="dark() ? 'text-white/80' : 'text-muted-foreground'">{{ text() }}</p>
-  }
-  <ng-content />
+  <div hlmCardContent class="flex flex-1 flex-col gap-2 empty:hidden"><ng-content /></div>
 </div>

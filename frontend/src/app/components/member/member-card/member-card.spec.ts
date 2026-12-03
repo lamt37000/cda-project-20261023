@@ -31,4 +31,15 @@ describe('MemberCard', () => {
     expect(element.querySelector('h2')?.textContent).toContain('Mon abonnement');
     expect(element.querySelector('p')?.textContent).toContain('Mensuel');
   });
+
+  it('should use the Spartan card and mark it as dark only when asked', async () => {
+    const card = (fixture.nativeElement as HTMLElement).querySelector('[data-slot="card"]');
+    expect(card).not.toBeNull();
+    expect(card?.hasAttribute('data-dark')).toBe(false);
+
+    fixture.componentRef.setInput('dark', true);
+    await fixture.whenStable();
+
+    expect(card?.hasAttribute('data-dark')).toBe(true);
+  });
 });

@@ -1,30 +1,39 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { MemberCard } from '../member-card/member-card';
 import { MemberLayout } from '../member-layout/member-layout';
 
+interface HomeCard {
+  title: string;
+  details: string;
+  dark?: boolean;
+  progress?: { done: number; goal: number };
+  badge?: string;
+  value?: string;
+  link?: { label: string; path: string };
+}
+
 @Component({
-  imports: [RouterLink, HlmBadgeImports, HlmButtonImports, MemberCard, MemberLayout],
+  imports: [RouterLink, HlmBadgeImports, MemberCard, MemberLayout],
   selector: 'app-home-page',
   styleUrl: './home-page.css',
   templateUrl: './home-page.html',
 })
 export class HomePage {
-  protected readonly reservations = [
-    { course: 'Cross training', date: 'Lun. 9 nov. · 09:00', room: 'Salle 1', confirmed: true },
+  // Example data from the mockup, until there is a backend
+  protected readonly cards: HomeCard[] = [
     {
-      course: 'Musculation guidée',
-      date: 'Mer. 11 nov. · 17:00',
-      room: 'Salle principale',
-      confirmed: false,
+      title: 'Prochaine séance',
+      badge: '✓ Confirmée',
+      value: 'Cross training',
+      details: 'Lun. 9 novembre · 09:00 · Salle 1 · Avec Camille R.',
     },
-    { course: 'Yoga débutant', date: 'Ven. 13 nov. · 12:30', room: 'Salle 2', confirmed: true },
-  ];
-
-  protected readonly activities = [
-    { name: 'Cross training', details: 'Lun. 2 nov. · 60 min · ressenti 4/5' },
-    { name: 'Entraînement libre', details: 'Jeu. 29 oct. · 45 min · ressenti 3/5' },
+    {
+      title: 'Mon abonnement',
+      value: 'Mensuel',
+      details: "Actif jusqu'au [date]",
+      link: { label: 'Gérer mon abonnement', path: '/subscriptions-menu' },
+    },
   ];
 }

@@ -21,10 +21,20 @@ describe('HomePage', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display the title, the five cards and the reservations', () => {
+  it('should display the title and the two cards', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('h1')?.textContent).toContain('Bonjour !');
-    expect(element.querySelectorAll('app-member-card').length).toBe(5);
-    expect(element.querySelectorAll('tbody tr').length).toBe(3);
+
+    const titles = Array.from(element.querySelectorAll('app-member-card h2'), (title) =>
+      title.textContent?.trim(),
+    );
+    expect(titles).toEqual(['Prochaine séance', 'Mon abonnement']);
+  });
+
+  it('should display the badge next to the title', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const badges = element.querySelectorAll('[hlmCardAction] [cardAction]');
+    expect(badges.length).toBe(1);
+    expect(badges[0].textContent).toContain('Confirmée');
   });
 });
