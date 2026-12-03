@@ -1,5 +1,5 @@
 .env
 .DS_Store
-.vscode/setting.json
+.vscode/settings.json
 # IDEs and editors
 .idea/
