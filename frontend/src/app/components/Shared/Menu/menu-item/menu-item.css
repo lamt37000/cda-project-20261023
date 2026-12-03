@@ -1,0 +1,29 @@
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--kinetik-gray-2);
+  font-size: 14px;
+  text-decoration: none;
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+
+.menu-item:hover {
+  background-color: var(--kinetik-night-2);
+  color: var(--kinetik-white);
+}
+
+.menu-item:focus-visible {
+  outline: 2px solid var(--kinetik-lime);
+  outline-offset: 2px;
+}
+
+.menu-item.active {
+  background-color: var(--kinetik-lime);
+  color: var(--kinetik-night);
+  font-weight: 600;
+}

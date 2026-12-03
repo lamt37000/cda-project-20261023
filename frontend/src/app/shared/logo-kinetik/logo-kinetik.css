@@ -1,0 +1,48 @@
+:host {
+    display: inline-block;
+}
+
+.kinetik-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.logo-icon {
+    flex-shrink: 0;
+}
+
+.logo-name {
+    color: var(--kinetik-logo-color, white);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+/* Tailles */
+
+.small .logo-icon {
+    width: 25px;
+    height: 25px;
+}
+
+.small .logo-name {
+    font-size: 15px;
+}
+
+.medium .logo-icon {
+    width: 36px;
+    height: 36px;
+}
+
+.medium .logo-name {
+    font-size: 21px;
+}
+
+.large .logo-icon {
+    width: 52px;
+    height: 52px;
+}
+
+.large .logo-name {
+    font-size: 30px;
+}
