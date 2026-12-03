@@ -1,0 +1,17 @@
+@let user = userService.user();
+
+<section class="sticky top-0 flex h-screen flex-col gap-[24px] bg-brand-night px-[12px] py-[16px]">
+  <div class="px-[12px]">
+    <app-logo-kinetik />
+  </div>
+  <div class="min-h-0 overflow-y-auto">
+    <app-menu-list [role]="user.role" />
+  </div>
+  <div class="mt-auto">
+    <app-user-tag
+      [firstName]="user.firstName"
+      [lastName]="user.lastName"
+      [role]="userService.roleLabel()"
+    />
+  </div>
+</section>
