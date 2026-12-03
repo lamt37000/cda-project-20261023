@@ -12,11 +12,12 @@
     "target": "ES2022",
     "module": "preserve",
     "paths": {
-      "@spartan-ng/helm/avatar": ["./libs/u/avatar/src/index.ts"],
-      "@spartan-ng/helm/button": ["./libs/u/button/src/index.ts"],
-      "@spartan-ng/helm/button-group": ["./libs/u/button-group/src/index.ts"],
-      "@spartan-ng/helm/card": ["./libs/u/card/src/index.ts"],
-      "@spartan-ng/helm/utils": ["./libs/u/utils/src/index.ts"]
+      "@spartan-ng/helm/avatar": ["./libs/ui/avatar/src/index.ts"],
+      "@spartan-ng/helm/button": ["./libs/ui/button/src/index.ts"],
+      "@spartan-ng/helm/button-group": ["./libs/ui/button-group/src/index.ts"],
+      "@spartan-ng/helm/card": ["./libs/ui/card/src/index.ts"],
+      "@spartan-ng/helm/utils": ["./libs/ui/utils/src/index.ts"],
+      "@spartan-ng/helm/badge": ["./libs/ui/badge/src/index.ts"]
     }
   },
   "angularCompilerOptions": {
