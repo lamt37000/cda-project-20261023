@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   /*
-    { path: '/', component: Home },
+    { path: '', component: Home },
     { path: 'reservations', loadComponent: () => import('Reservations').then((m) => m.Reservations) },
     { path: 'activities-view', loadComponent: () => import('<path to the component>').then((m) => m.ActivitiesView) },
     { path: 'subscriptions-menu', loadComponent: () => import('<path to the component>').then((m) => m.SubscriptionsMenu) },
