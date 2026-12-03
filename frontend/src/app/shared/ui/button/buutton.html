@@ -1,0 +1,16 @@
+<button
+  class="btn"
+  [class.btn--sm]="size() === 'sm'"
+  [class.btn--lg]="size() === 'lg'"
+  [class.btn--full]="fullWidth()"
+  [type]="type()"
+  [disabled]="isDisabled()"
+  [attr.aria-busy]="loading()"
+  [attr.aria-label]="ariaLabel()"
+  (click)="onClick($event)"
+>
+  @if (loading()) {
+    <span class="btn__spinner" aria-hidden="true"></span>
+  }
+  {{ displayLabel() }}
+</button>
