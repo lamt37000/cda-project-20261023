@@ -11,6 +11,7 @@ describe('ContainerCard', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(ContainerCard);
+    fixture.componentRef.setInput('titre', '');
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
