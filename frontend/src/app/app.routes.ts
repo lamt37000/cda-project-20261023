@@ -27,7 +27,7 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./components/Shared/FormBase/managers-coach/managers-coach').then((m) => m.ManagersCoach),
     children: [
-      { path: '', loadComponent: () => import('./components/manager/dashbord/dashbord').then((m) => m.Dashbord) },
+      { path: '', loadComponent: () => import('./components/manager/dashboard/dashboard').then((m) => m.dashboard) },
       // { path: 'users', loadComponent: () => import('…').then((m) => m.Users) },
       // { path: 'rooms', loadComponent: () => import('…').then((m) => m.Rooms) },
     ],
