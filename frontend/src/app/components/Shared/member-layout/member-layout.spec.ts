@@ -1,12 +1,12 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { ContainerLayout } from './container-layout';
+import { MemberLayout } from './member-layout';
 
 @Component({
-  imports: [ContainerLayout],
+  imports: [MemberLayout],
   template: `
-    <app-container-layout
+    <app-member-layout
       title="Mon objectif"
       [subtitle]="subtitle()"
       [backLink]="backLink()"
@@ -14,7 +14,7 @@ import { ContainerLayout } from './container-layout';
       [button]="button()"
     >
       <p id="content">Contenu</p>
-    </app-container-layout>
+    </app-member-layout>
   `,
 })
 class Host {
@@ -23,7 +23,7 @@ class Host {
   readonly button = signal('');
 }
 
-describe('ContainerLayout', () => {
+describe('MemberLayout', () => {
   let fixture: ComponentFixture<Host>;
   let element: HTMLElement;
 

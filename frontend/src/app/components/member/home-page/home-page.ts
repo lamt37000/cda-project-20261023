@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { ContainerCard } from '../../Shared/container-card/container-card';
-import { ContainerLayout } from '../../Shared/container-layout/container-layout';
+import { MemberLayout } from '../../Shared/member-layout/member-layout';
 
 interface HomeCard {
   title: string;
@@ -15,7 +15,7 @@ interface HomeCard {
 }
 
 @Component({
-  imports: [RouterLink, HlmBadgeImports, ContainerCard, ContainerLayout],
+  imports: [RouterLink, HlmBadgeImports, ContainerCard, MemberLayout],
   selector: 'app-home-page',
   styleUrl: './home-page.css',
   templateUrl: './home-page.html',

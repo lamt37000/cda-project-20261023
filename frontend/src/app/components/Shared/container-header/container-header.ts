@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 @Component({
@@ -11,4 +11,5 @@ export class ContainerHeader {
   readonly title = input('');
   readonly text = input('');
   readonly button = input('');
+  readonly buttonClick = output();
 }

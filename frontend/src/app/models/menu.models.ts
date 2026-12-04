@@ -14,6 +14,9 @@ export type MenuEntry = {
  * To be completed with the members' and coaches' menu
  */
 export const MENU_ENTRIES: readonly MenuEntry[] = [
+  { label: 'Accueil', icon: 'lucideHome', link: '/member', accessRoles: ['MEMBER'] },
+  { label: 'Séances', icon: 'lucideCalendarCheck', link: '/member/sessions', accessRoles: ['MEMBER'] },
+  { label: 'Suivi', icon: 'lucideActivity', link: '/member/suivi', accessRoles: ['MEMBER'] },
   {
     label: 'Tableau de bord',
     icon: 'lucideLayoutDashboard',

@@ -1,14 +1,15 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ContainerHeader } from '../container-header/container-header';
+import { Sidebar } from '../sidebar/sidebar';
 
 @Component({
-  imports: [RouterLink, ContainerHeader],
-  selector: 'app-container-layout',
-  styleUrl: './container-layout.css',
-  templateUrl: './container-layout.html',
+  imports: [RouterLink, ContainerHeader, Sidebar],
+  selector: 'app-member-layout',
+  styleUrl: './member-layout.css',
+  templateUrl: './member-layout.html',
 })
-export class ContainerLayout {
+export class MemberLayout {
   readonly title = input.required<string>();
   readonly subtitle = input('');
   readonly button = input('');

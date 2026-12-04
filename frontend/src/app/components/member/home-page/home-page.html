@@ -1,4 +1,4 @@
-<app-container-layout title="Bonjour !" subtitle="Prêt pour votre prochaine séance ?">
+<app-member-layout title="Bonjour !" subtitle="Prêt pour votre prochaine séance ?">
   <div class="grid gap-4 md:grid-cols-3">
     @for (card of cards; track card.title) {
       <app-container-card [titre]="card.title">
@@ -19,4 +19,4 @@
       </app-container-card>
     }
   </div>
-</app-container-layout>
+</app-member-layout>

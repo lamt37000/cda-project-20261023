@@ -8,11 +8,7 @@ import { ROLE_LABELS, User } from '../models/user.models';
  */
 @Service()
 export class UserMock {
-  private readonly _user = signal<User>({
-    firstName: 'Ludovic',
-    lastName: 'FORESTIER',
-    role: 'MANAGER',
-  });
+  private readonly _user = signal<User>({ firstName: 'Ludovic', lastName: 'FORESTIER', role: 'ADMIN' });
 
   readonly user = this._user.asReadonly();
   readonly roleLabel = computed(() => ROLE_LABELS[this._user().role]);
