@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Dasbord } from './dashbord';
+import { dashboard } from './dashboard';
 
-describe('Dasbord', () => {
-  let component: Dasbord;
-  let fixture: ComponentFixture<Dasbord>;
+describe('dashboard', () => {
+  let component: dashboard;
+  let fixture: ComponentFixture<dashboard>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Dasbord],
+      imports: [dashboard],
       providers: [provideRouter([])],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Dasbord);
+    fixture = TestBed.createComponent(dashboard);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

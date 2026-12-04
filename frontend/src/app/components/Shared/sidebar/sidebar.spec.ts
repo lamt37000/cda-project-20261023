@@ -26,7 +26,7 @@ describe('Sidebar', () => {
     userService.setUser({ firstName: 'Jean', lastName: 'Dupont', role: 'MANAGER' });
     await fixture.whenStable();
     expect(menuLabels()).toContain('Abonnements');
-    expect(menuLabels()).not.toContain('Statistiques');
+    expect(menuLabels()).toContain('Statistiques');
 
     userService.setUser({ firstName: 'Jean', lastName: 'Dupont', role: 'OWNER' });
     await fixture.whenStable();

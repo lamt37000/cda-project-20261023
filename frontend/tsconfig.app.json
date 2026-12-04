@@ -3,6 +3,6 @@
   "compilerOptions": {
     "types": []
   },
-  "include": ["src/**/*.ts", "libs/u/**/src/**/*.ts"],
+  "include": ["src/**/*.ts", "libs/u/**/src/**/*.ts", "libs/ui/**/src/**/*.ts"],
   "exclude": ["src/**/*.spec.ts"]
 }

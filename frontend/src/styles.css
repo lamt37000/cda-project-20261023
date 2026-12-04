@@ -79,6 +79,8 @@
   --chart-3: var(--kinetik-green);
   --chart-4: var(--info);
   --chart-5: var(--kinetik-gray-2);
+  /* Highlighted point on a line chart (pink of the Figma chart, > 3:1 on white) */
+  --chart-marker: #db2777;
 }
 
 /* Expose the extra tokens as Tailwind utilities (bg-success-light, text-info, bg-brand-night…) */

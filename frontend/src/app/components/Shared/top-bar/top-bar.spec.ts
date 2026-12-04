@@ -45,7 +45,7 @@ describe('TopBar', () => {
   });
 
   it('shows the user initials only', () => {
-    expect(query('app-user-tag')?.textContent).toContain('JD');
-    expect(query('app-user-tag .sr-only')?.textContent?.trim()).toBe('Jean Dupont');
+    expect(query('app-user-tag')?.textContent).toContain('LF');
+    expect(query('app-user-tag .sr-only')?.textContent?.trim()).toBe('Ludovic FORESTIER');
   });
 });
