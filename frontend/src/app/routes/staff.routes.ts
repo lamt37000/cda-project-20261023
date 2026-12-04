@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { Dashbord } from '../components/manager/dashbord/dashbord';
+import { dashboard } from '../components/manager/dashboard/dashboard';
 import { ManagersCoach } from '../components/Shared/FormBase/managers-coach/managers-coach';
 import { MANAGEMENT_ROLES, roleGuard } from '../guards/role.guard';
 
@@ -21,7 +21,7 @@ export const STAFF_ROUTES: Routes = [
             path: '',
             pathMatch: 'full',
             canMatch: [roleGuard(MANAGEMENT_ROLES)],
-            component: Dashbord,
+            component: dashboard,
           },
           // Coach et admin n'ont pas de dashboard pour l'instant : ils arrivent sur leur profil
           { path: '', pathMatch: 'full', redirectTo: 'profile' },
