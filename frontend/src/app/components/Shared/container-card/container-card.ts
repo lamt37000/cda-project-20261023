@@ -3,12 +3,12 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 
 @Component({
   imports: [HlmCardImports],
-  selector: 'app-member-card',
-  styleUrl: './member-card.css',
-  templateUrl: './member-card.html',
+  selector: 'app-container-card',
+  styleUrl: './container-card.css',
+  templateUrl: './container-card.html',
   host: { class: 'block' },
 })
-export class MemberCard {
+export class ContainerCard {
   readonly titre = input('');
   readonly text = input('');
   readonly dark = input(false);

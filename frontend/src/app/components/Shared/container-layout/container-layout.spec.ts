@@ -1,12 +1,12 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { MemberLayout } from './member-layout';
+import { ContainerLayout } from './container-layout';
 
 @Component({
-  imports: [MemberLayout],
+  imports: [ContainerLayout],
   template: `
-    <app-member-layout
+    <app-container-layout
       title="Mon objectif"
       [subtitle]="subtitle()"
       [backLink]="backLink()"
@@ -14,7 +14,7 @@ import { MemberLayout } from './member-layout';
       [button]="button()"
     >
       <p id="content">Contenu</p>
-    </app-member-layout>
+    </app-container-layout>
   `,
 })
 class Host {
@@ -23,7 +23,7 @@ class Host {
   readonly button = signal('');
 }
 
-describe('MemberLayout', () => {
+describe('ContainerLayout', () => {
   let fixture: ComponentFixture<Host>;
   let element: HTMLElement;
 
@@ -63,6 +63,6 @@ describe('MemberLayout', () => {
     fixture.componentInstance.button.set('Modifier');
     await fixture.whenStable();
 
-    expect(element.querySelector('app-member-header button')?.textContent).toContain('Modifier');
+    expect(element.querySelector('app-container-header button')?.textContent).toContain('Modifier');
   });
 });

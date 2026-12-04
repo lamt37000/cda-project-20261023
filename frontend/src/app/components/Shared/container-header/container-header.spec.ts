@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MemberHeader } from './member-header';
+import { ContainerHeader } from './container-header';
 
-describe('MemberHeader', () => {
-  let component: MemberHeader;
-  let fixture: ComponentFixture<MemberHeader>;
+describe('ContainerHeader', () => {
+  let component: ContainerHeader;
+  let fixture: ComponentFixture<ContainerHeader>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MemberHeader],
+      imports: [ContainerHeader],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(MemberHeader);
+    fixture = TestBed.createComponent(ContainerHeader);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
