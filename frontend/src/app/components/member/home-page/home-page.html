@@ -1,7 +1,7 @@
-<app-member-layout title="Bonjour !" subtitle="Prêt pour votre prochaine séance ?">
+<app-container-layout title="Bonjour !" subtitle="Prêt pour votre prochaine séance ?">
   <div class="grid gap-4 md:grid-cols-3">
     @for (card of cards; track card.title) {
-      <app-member-card [titre]="card.title">
+      <app-container-card [titre]="card.title">
         @if (card.badge) {
           <span cardAction hlmBadge class="bg-success-light text-success">{{ card.badge }}</span>
         }
@@ -16,7 +16,7 @@
             >{{ link.label }}</a
           >
         }
-      </app-member-card>
+      </app-container-card>
     }
   </div>
-</app-member-layout>
+</app-container-layout>

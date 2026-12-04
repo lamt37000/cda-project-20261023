@@ -25,7 +25,7 @@ describe('HomePage', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('h1')?.textContent).toContain('Bonjour !');
 
-    const titles = Array.from(element.querySelectorAll('app-member-card h2'), (title) =>
+    const titles = Array.from(element.querySelectorAll('app-container-card h2'), (title) =>
       title.textContent?.trim(),
     );
     expect(titles).toEqual(['Prochaine séance', 'Mon abonnement']);

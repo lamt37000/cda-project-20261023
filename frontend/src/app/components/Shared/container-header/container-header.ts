@@ -3,11 +3,11 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 @Component({
   imports: [HlmButtonImports],
-  selector: 'app-member-header',
-  styleUrl: './member-header.css',
-  templateUrl: './member-header.html',
+  selector: 'app-container-header',
+  styleUrl: './container-header.css',
+  templateUrl: './container-header.html',
 })
-export class MemberHeader {
+export class ContainerHeader {
   readonly title = input('');
   readonly text = input('');
   readonly button = input('');
