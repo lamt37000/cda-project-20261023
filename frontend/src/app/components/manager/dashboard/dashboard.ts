@@ -5,8 +5,8 @@ import { ChartCard } from '../../../shared/ui/chart-card/chart-card';
 @Component({
   imports: [ChartCard],
   selector: 'app-dasbord',
-  templateUrl: './dashbord.html',
+  templateUrl: './dashboard.html',
 })
-export class Dashbord {
+export class dashboard {
   protected readonly userMock = inject(UserMock);
 }
