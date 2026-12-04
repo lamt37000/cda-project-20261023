@@ -9,8 +9,12 @@ describe('UserMock', () => {
   });
 
   it('provides a default user with its role label', () => {
-    expect(service.user()).toEqual({ firstName: 'Jean', lastName: 'Dupont', role: 'OWNER' });
-    expect(service.roleLabel()).toBe('Patron');
+    expect(service.user()).toEqual({
+      firstName: 'Ludovic',
+      lastName: 'FORESTIER',
+      role: 'MANAGER',
+    });
+    expect(service.roleLabel()).toBe('Manager');
   });
 
   it('updates the user and its role label', () => {

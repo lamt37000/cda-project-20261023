@@ -24,6 +24,8 @@
     "@ng-icons/lucide": "^36.2.0",
     "@spartan-ng/brain": "^1.11.1",
     "@tailwindcss/postcss": "^4.3.5",
+    "@tanstack/angular-charts": "0.16.0",
+    "@tanstack/charts": "0.16.0",
     "class-variance-authority": "^0.7.0",
     "cn": "^0.5.2",
     "postcss": "^8.5.34",

@@ -1,12 +1,12 @@
-import { Component } from '@angular/core';
-import { ManagersCoach } from '../../Shared/FormBase/managers-coach/managers-coach';
+import { Component, inject } from '@angular/core';
+import { UserMock } from '../../../services/user-mock';
+import { ChartCard } from '../../../shared/ui/chart-card/chart-card';
 
 @Component({
-  imports: [ManagersCoach],
+  imports: [ChartCard],
   selector: 'app-dasbord',
-  styleUrl: './dashbord.css',
   templateUrl: './dashbord.html',
 })
 export class Dashbord {
-
+  protected readonly userMock = inject(UserMock);
 }
