@@ -45,7 +45,7 @@ describe('MemberLayout', () => {
 
   it('should hide the subtitle and the back link by default', () => {
     expect(element.querySelector('h1 + p')).toBeNull();
-    expect(element.querySelector('a')).toBeNull();
+    expect(element.querySelector('a.self-start')).toBeNull();
   });
 
   it('should display the subtitle and the back link when provided', async () => {
@@ -54,7 +54,7 @@ describe('MemberLayout', () => {
     await fixture.whenStable();
 
     expect(element.querySelector('h1 + p')?.textContent).toContain('Novembre 2026');
-    const link = element.querySelector('a');
+    const link = element.querySelector('a.self-start');
     expect(link?.textContent).toContain('Mon suivi');
     expect(link?.getAttribute('href')).toBe('/suivi');
   });
