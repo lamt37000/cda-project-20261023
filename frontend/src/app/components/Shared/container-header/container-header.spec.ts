@@ -11,6 +11,8 @@ describe('ContainerHeader', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(ContainerHeader);
+    fixture.componentRef.setInput('title', '');
+    fixture.componentRef.setInput('text', '');
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
