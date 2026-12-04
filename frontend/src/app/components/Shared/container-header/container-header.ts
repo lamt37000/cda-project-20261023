@@ -8,8 +8,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
   templateUrl: './container-header.html',
 })
 export class ContainerHeader {
-  readonly title = input('');
-  readonly text = input('');
+  readonly title = input.required<string>();
+  readonly text = input.required<string>();
   readonly button = input('');
   readonly buttonClick = output();
 }

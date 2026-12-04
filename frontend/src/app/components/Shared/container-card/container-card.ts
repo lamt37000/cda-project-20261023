@@ -9,7 +9,7 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
   host: { class: 'block' },
 })
 export class ContainerCard {
-  readonly titre = input('');
+  readonly titre = input.required<string>();
   readonly text = input('');
   readonly dark = input(false);
 }
