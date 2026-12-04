@@ -1,0 +1,15 @@
+<div class="flex min-h-dvh flex-col">
+  <header class="[&_section]:sticky [&_section]:top-0 [&_section]:h-auto [&_section]:flex-row [&_section]:items-center [&_section]:px-4 [&_section]:py-2 [&_section>div]:flex [&_section>div]:flex-row [&_section>div]:items-center [&_section>div]:gap-4 [&_ul]:flex-row [&_ul]:gap-2 [&_section>div:last-child]:ml-auto">
+    <app-sidebar></app-sidebar>
+  </header>
+  <div class="flex flex-1 flex-col gap-4 p-4 md:px-10 md:py-6">
+    @if (backLink(); as link) {
+      <a [routerLink]="link" class="flex min-h-11 items-center gap-2 self-start font-semibold">
+        <span aria-hidden="true">←</span>
+        {{ backLabel() }}
+      </a>
+    }
+    <app-container-header [title]="title()" [text]="subtitle()" [button]="button()" />
+    <ng-content />
+  </div>
+</div>
