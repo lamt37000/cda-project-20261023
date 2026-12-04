@@ -6,6 +6,6 @@
     }
   </div>
   @if (button() !== '') {
-    <button hlmBtn type="button" >{{ button() }}</button>
+    <button hlmBtn type="button" (click)="buttonClick.emit()">{{ button() }}</button>
   }
 </div>
