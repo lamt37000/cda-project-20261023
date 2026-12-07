@@ -1,11 +1,13 @@
 <div class="flex flex-wrap items-center justify-between gap-4">
   <div>
-    <h1 class="text-2xl font-bold">{{ title() }}</h1>
-    @if (text() !== '') {
-      <p class="text-muted-foreground text-sm">{{ text() }}</p>
+    <h1 class="text-2xl font-bold">{{ headerTitle() }}</h1>
+    @if (headerSubTitle() !== '') {
+      <p class="text-muted-foreground text-sm">{{ headerSubTitle() }}</p>
     }
   </div>
-  @if (button() !== '') {
-    <button hlmBtn type="button" (click)="buttonClick.emit()">{{ button() }}</button>
+  @if (headerButtonLabel() !== '') {
+    <button hlmBtn type="button" (click)="headerButtonClick.emit()">
+      {{ headerButtonLabel() }}
+    </button>
   }
 </div>
