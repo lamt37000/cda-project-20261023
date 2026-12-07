@@ -1,6 +1,4 @@
-/**
- * MOK while waiting for profile management by the backend
- **/
+
 export type AccessRole = 'MANAGER' | 'COACH' | 'MEMBER' | 'ADMIN' | 'OWNER';
 
 export interface MenuEntry {
@@ -10,14 +8,11 @@ export interface MenuEntry {
   accessRoles: readonly AccessRole[];
 }
 
-/**
- * To be completed with the members' and coaches' menu
- */
 export const MENU_ENTRIES: readonly MenuEntry[] = [
   {
     label: 'Tableau de bord',
     icon: 'lucideLayoutDashboard',
-    link: '/backoffice',
+    link: '/backoffice/dashboard',
     accessRoles: ['MANAGER', 'OWNER'],
   },
   { label: 'Utilisateurs', icon: 'lucideUsers', link: '/backoffice/users', accessRoles: ['MANAGER', 'OWNER'] },
@@ -45,7 +40,7 @@ export const MENU_ENTRIES: readonly MenuEntry[] = [
   {
     label: 'Statistiques',
     icon: 'lucideChartColumn',
-    link: '/backoffice',
+    link: '/backoffice/statistics',
     accessRoles: ['MANAGER','OWNER'],
   },
   {
