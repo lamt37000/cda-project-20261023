@@ -1,4 +1,4 @@
-<div class="grid gap-6 xl:grid-cols-2">
+<div class="grid gap-6 xl:grid-row-3">
   <div class="flex flex-row gap-6">
    
     
@@ -6,8 +6,7 @@
   
   <div class="flex flex-row gap-6">
 
-  <app-chart-card [data]="userMock.weeklyActivity()" />
-  <app-chart-card [data]="userMock.sessionsPerWeek()" />
-  <app-chart-card [data]="userMock.subscriptionsBreakdown()" />
+    <app-chart-card [data]="userMock.weeklyActivity()" />
+    <app-chart-card [data]="userMock.subscriptionsBreakdown()" />
   </div>
 </div>
