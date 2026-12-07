@@ -48,4 +48,9 @@ describe('CancelButton', () => {
     expect(button.disabled).toBe(true);
     expect(button.getAttribute('aria-busy')).toBe('true');
   });
+
+  it('should use the Spartan button with its colors', () => {
+    expect(button.dataset['slot']).toBe('button');
+    expect(button.classList).toContain('bg-brand-night');
+  });
 });
