@@ -1,9 +1,7 @@
 import { Component, input, model, output } from '@angular/core';
-import {
-  FormValueControl,
-  ValidationError,
-  WithOptionalFieldTree,
-} from '@angular/forms/signals';
+import { FormValueControl, ValidationError, WithOptionalFieldTree } from '@angular/forms/signals';
+import { HlmInput } from '@spartan-ng/helm/input';
+import { HlmLabel } from '@spartan-ng/helm/label';
 
 // Types de champs HTML pris en charge
 export type InputType =
@@ -30,8 +28,9 @@ export type InputValue = string | number | boolean;
 
 @Component({
   selector: 'app-input-field',
+  imports: [HlmInput, HlmLabel],
   templateUrl: './input-field.html',
-  styleUrl: './input-field.css',
+  host: { class: 'flex w-full flex-col gap-2' },
 })
 export class InputField implements FormValueControl<InputValue> {
   readonly inputId = input.required<string>();
@@ -66,12 +65,9 @@ export class InputField implements FormValueControl<InputValue> {
 
   protected updateValue(field: HTMLInputElement): void {
     switch (this.type()) {
-
       case 'number':
       case 'range':
-        this.value.set(
-          field.value === '' ? '' : field.valueAsNumber
-        );
+        this.value.set(field.value === '' ? '' : field.valueAsNumber);
         break;
 
       case 'checkbox':

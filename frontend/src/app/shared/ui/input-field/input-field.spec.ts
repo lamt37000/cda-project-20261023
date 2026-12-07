@@ -1,11 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TextField } from './text-field';
+import { InputField, InputValue } from './input-field';
 
 @Component({
-  imports: [TextField],
+  imports: [InputField],
   template: `
-    <app-text-field
+    <app-input-field
       inputId="test-field"
       label="Test field"
       [type]="type()"
@@ -21,9 +21,9 @@ import { TextField } from './text-field';
     />
   `,
 })
-class TextFieldHost {
+class InputFieldHost {
   readonly type = signal<'text' | 'email' | 'password' | 'number'>('text');
-  readonly value = signal<string | number>('');
+  readonly value = signal<InputValue>('');
   readonly touched = signal(false);
   readonly invalid = signal(false);
   readonly disabled = signal(false);
@@ -32,13 +32,13 @@ class TextFieldHost {
   readonly errors = signal([{ kind: 'required', message: 'Ce champ est obligatoire.' }]);
 }
 
-describe('TextField', () => {
-  let fixture: ComponentFixture<TextFieldHost>;
-  let host: TextFieldHost;
+describe('InputField', () => {
+  let fixture: ComponentFixture<InputFieldHost>;
+  let host: InputFieldHost;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [TextFieldHost] }).compileComponents();
-    fixture = TestBed.createComponent(TextFieldHost);
+    await TestBed.configureTestingModule({ imports: [InputFieldHost] }).compileComponents();
+    fixture = TestBed.createComponent(InputFieldHost);
     host = fixture.componentInstance;
     await fixture.whenStable();
   });
@@ -90,6 +90,8 @@ describe('TextField', () => {
     const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(input.getAttribute('aria-describedby')).toBe('test-field-error');
-    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain('obligatoire');
+    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
+      'obligatoire',
+    );
   });
 });
