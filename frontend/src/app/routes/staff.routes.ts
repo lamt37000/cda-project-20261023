@@ -19,7 +19,11 @@ export const STAFF_ROUTES: Routes = [
             component: dashboard,
           },
 
-          { path: '', pathMatch: 'full', redirectTo: 'profile' },
+          {
+            path: 'profile',
+            canMatch: [roleGuard(MANAGEMENT_ROLES)],
+            loadComponent: () => import('../components/manager/profile/profile').then((m) => m.Profile), // TODO: à créer
+          },
 
           // Composants pas encore créés : décommenter chaque route quand son composant existe
           // {

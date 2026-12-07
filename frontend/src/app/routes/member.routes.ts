@@ -1,13 +1,14 @@
-/* temporaire a supprimer quand on aura fini de créer les pages adhérent*/
 import { Routes } from '@angular/router';
 import { MemberLayout } from '../components/Shared/FormBase/member-layout/member-layout';
 import { MemberDashboard } from '../components/member/dashboard/dashboard';
+import { MEMBER_ROLES, roleGuard } from '../guards/role.guard';
 
 export const MEMBER_ROUTES: Routes = [
   {
     path: '',
     component: MemberLayout,
     children: [
+      { path: '', pathMatch: 'full', redirectTo: 'Accueil' },
       {
         path: '',
         pathMatch: 'full',
@@ -49,14 +50,10 @@ export const MEMBER_ROUTES: Routes = [
       //  loadComponent: () => import('../components/Shared/profile/profile').then((m) => m.Profile), // même composant que le staff
       //},
 
-
+        ],
+      },
       // 404 affichée DANS la mise en page adhérent
       { path: '**', loadComponent: () => import('../not-found/not-found').then((m) => m.NotFound) },
     ],
   },
-
 ];
-
-
-
-*/
