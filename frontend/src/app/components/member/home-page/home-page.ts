@@ -4,7 +4,7 @@ import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { ContainerCard } from '../../Shared/container-card/container-card';
 import { ContainerHeader } from '../../Shared/container-header/container-header';
 
-interface HomeCard {
+type HomeCard = {
   title: string;
   details: string;
   dark?: boolean;
