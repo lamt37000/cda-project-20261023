@@ -7,6 +7,10 @@ set -uo pipefail
 
 cd /workspace/frontend
 
+# Serialize runs: docker compose and the IDE can both trigger this script at start.
+exec 9> /tmp/post-start.lock
+flock 9
+
 stamp="node_modules/.package-lock.sha256"
 current="$(sha256sum package-lock.json | cut -d' ' -f1)"
 
@@ -25,5 +29,6 @@ if pgrep -f "ng serve" > /dev/null; then
   echo "[postStart] Dev server already running."
 else
   echo "[postStart] Starting dev server (logs: /tmp/ng-serve.log)..."
-  setsid nohup npm start > /tmp/ng-serve.log 2>&1 < /dev/null &
+  # 9>&- : the dev server must not inherit (and keep holding) the lock
+  setsid nohup npm start 9>&- > /tmp/ng-serve.log 2>&1 < /dev/null &
 fi
