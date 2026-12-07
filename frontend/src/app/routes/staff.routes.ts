@@ -22,12 +22,14 @@ export const STAFF_ROUTES: Routes = [
 
           { path: '', pathMatch: 'full', redirectTo: 'profile' },
 
+          {
+            path: 'users',
+            canMatch: [roleGuard(MANAGEMENT_ROLES)],
+            loadComponent: () =>
+              import('../components/manager/users-page/users-page').then((m) => m.UsersPage),
+          },
+
           // Composants pas encore créés : décommenter chaque route quand son composant existe
-          // {
-          //   path: 'users',
-          //   canMatch: [roleGuard(MANAGEMENT_ROLES)],
-          //   loadComponent: () => import('../components/manager/users/users').then((m) => m.Users), // TODO: à créer
-          // },
           // {
           //   path: 'subscriptions',
           //   canMatch: [roleGuard(['MANAGER'])],
