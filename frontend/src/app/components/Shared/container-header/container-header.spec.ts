@@ -4,6 +4,7 @@ import { ContainerHeader } from './container-header';
 describe('ContainerHeader', () => {
   let component: ContainerHeader;
   let fixture: ComponentFixture<ContainerHeader>;
+  let element: HTMLElement;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -11,9 +12,10 @@ describe('ContainerHeader', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(ContainerHeader);
-    fixture.componentRef.setInput('title', '');
-    fixture.componentRef.setInput('text', '');
+    fixture.componentRef.setInput('headerTitle', '');
+    fixture.componentRef.setInput('headerSubTitle', '');
     component = fixture.componentInstance;
+    element = fixture.nativeElement;
     await fixture.whenStable();
   });
 
@@ -21,21 +23,30 @@ describe('ContainerHeader', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should hide the text and the button by default', () => {
-    const element = fixture.nativeElement as HTMLElement;
+  it('should hide the subtitle and the button by default', () => {
     expect(element.querySelector('p')).toBeNull();
     expect(element.querySelector('button')).toBeNull();
   });
 
-  it('should display the title, the text and the button', async () => {
-    fixture.componentRef.setInput('title', 'Mon suivi');
-    fixture.componentRef.setInput('text', 'Novembre 2026');
-    fixture.componentRef.setInput('button', 'Modifier');
+  it('should display the title, the subtitle and the button', async () => {
+    fixture.componentRef.setInput('headerTitle', 'Mon suivi');
+    fixture.componentRef.setInput('headerSubTitle', 'Novembre 2026');
+    fixture.componentRef.setInput('headerButtonLabel', 'Modifier');
     await fixture.whenStable();
 
-    const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('h1')?.textContent).toContain('Mon suivi');
     expect(element.querySelector('p')?.textContent).toContain('Novembre 2026');
     expect(element.querySelector('button')?.textContent).toContain('Modifier');
+  });
+
+  it('should emit headerButtonClick when the button is clicked', async () => {
+    fixture.componentRef.setInput('headerButtonLabel', 'Modifier');
+    await fixture.whenStable();
+
+    let clicks = 0;
+    component.headerButtonClick.subscribe(() => clicks++);
+    element.querySelector('button')?.click();
+
+    expect(clicks).toBe(1);
   });
 });
