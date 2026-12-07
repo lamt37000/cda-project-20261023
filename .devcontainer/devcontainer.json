@@ -16,6 +16,10 @@
         "esbenp.prettier-vscode",
         "mhutchie.git-graph"
       ]
+    },
+    // JetBrains IDEs: IDE backend installed in the container (use "WebStorm" if you prefer it)
+    "jetbrains": {
+      "backend": "IntelliJ"
     }
   },
   // Configure env and mounts to persist AI tool settings (Claude Code / GitHub Copilot CLI)
@@ -31,5 +35,6 @@
     "source=claude-code-config-${devcontainerId},target=/home/node/.claude,type=volume",
     "source=copilot-config-${devcontainerId},target=/home/node/.copilot,type=volume"
   ],
-  "postCreateCommand": "bash /workspace/.devcontainer/postCreateCommand.sh"
+  "postCreateCommand": "bash /workspace/.devcontainer/postCreateCommand.sh",
+  "postStartCommand": "bash /workspace/.devcontainer/postStartCommand.sh"
 }
