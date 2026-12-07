@@ -1,0 +1,21 @@
+<app-container-header headerTitle="Bonjour !" headerSubTitle="Prêt pour votre prochaine séance?" />
+<div class="grid gap-4 grid-cols-3 mt-4">
+  @for (card of cards; track card.title) {
+    <app-container-card [titre]="card.title">
+      @if (card.badge) {
+        <span cardAction hlmBadge class="bg-success-light text-success">{{ card.badge }}</span>
+      }
+      @if (card.value) {
+        <p class="text-xl font-semibold">{{ card.value }}</p>
+      }
+      <p class="text-muted-foreground text-sm">{{ card.details }}</p>
+      @if (card.link; as link) {
+        <a
+          [routerLink]="link.path"
+          class="text-info text-sm font-semibold underline underline-offset-2"
+          >{{ link.label }}</a
+        >
+      }
+    </app-container-card>
+  }
+</div>
