@@ -48,9 +48,12 @@ describe('SaveButton', () => {
     expect(button.disabled).toBe(true);
     expect(button.getAttribute('aria-busy')).toBe('true');
   });
+<<<<<<< HEAD
 
   it('should use the Spartan button with its colors', () => {
     expect(button.dataset['slot']).toBe('button');
     expect(button.classList).toContain('bg-primary');
   });
+=======
+>>>>>>> 40ad132479cf302582d7194225d12079a251234a
 });
