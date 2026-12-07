@@ -2,27 +2,27 @@
 export type ChartType = 'line' | 'bar' | 'donut';
 
 /** One series: one value per entry of `ChartData.labels`. */
-export interface ChartSeries {
+export type ChartSeries = {
   /** Name shown in the tooltip and the legend (French UI text). */
   name: string;
   values: readonly number[];
   /** Any CSS color. Defaults to the theme palette (`--chart-1`, `--chart-3`…). */
   color?: string;
-}
+};
 
 /** Point to highlight on a line chart (e.g. a personal record). */
-export interface ChartMarker {
+export type ChartMarker = {
   /** Label of the x axis where the marker is drawn (e.g. `'Sam'`). */
   label: string;
   /** Tooltip text, also read by screen readers. */
   text: string;
-}
+};
 
 /**
  * Data of a chart card. Same shape for every chart type, so mocks
  * (and later the API) only have to fill it.
  */
-export interface ChartData {
+export type ChartData = {
   title: string;
   description?: string;
   type: ChartType;
@@ -45,4 +45,4 @@ export interface ChartData {
   center?: string;
   /** Unit appended to values in the tooltip (e.g. `'séances'`). */
   unit?: string;
-}
+};

@@ -3,12 +3,12 @@
  **/
 export type AccessRole = 'MANAGER' | 'COACH' | 'MEMBER' | 'ADMIN' | 'OWNER';
 
-export interface MenuEntry {
+export type MenuEntry = {
   label: string;
   icon: string;
   link: string;
   accessRoles: readonly AccessRole[];
-}
+};
 
 /**
  * To be completed with the members' and coaches' menu
