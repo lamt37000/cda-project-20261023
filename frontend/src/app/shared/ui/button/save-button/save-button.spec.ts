@@ -1,0 +1,56 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SaveButton } from './save-button';
+
+describe('SaveButton', () => {
+  let fixture: ComponentFixture<SaveButton>;
+  let button: HTMLButtonElement;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SaveButton],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SaveButton);
+    await fixture.whenStable();
+    button = fixture.nativeElement.querySelector('button');
+  });
+
+  it('should display the default label', () => {
+    expect(button.textContent?.trim()).toBe('Enregistrer');
+  });
+
+  it('should display the given label', async () => {
+    fixture.componentRef.setInput('label', 'Envoyer');
+    await fixture.whenStable();
+    expect(button.textContent?.trim()).toBe('Envoyer');
+  });
+
+  it('should emit clicked on click', () => {
+    const spy = vi.fn();
+    fixture.componentInstance.clicked.subscribe(spy);
+    button.click();
+    expect(spy).toHaveBeenCalledOnce();
+  });
+
+  it('should not emit clicked when disabled', async () => {
+    const spy = vi.fn();
+    fixture.componentInstance.clicked.subscribe(spy);
+    fixture.componentRef.setInput('disabled', true);
+    await fixture.whenStable();
+    button.click();
+    expect(button.disabled).toBe(true);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should be disabled while loading', async () => {
+    fixture.componentRef.setInput('loading', true);
+    await fixture.whenStable();
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute('aria-busy')).toBe('true');
+  });
+
+  it('should use the Spartan button with its colors', () => {
+    expect(button.dataset['slot']).toBe('button');
+    expect(button.classList).toContain('bg-primary');
+  });
+});
