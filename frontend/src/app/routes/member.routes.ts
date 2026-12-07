@@ -8,14 +8,8 @@ export const MEMBER_ROUTES: Routes = [
 
 /*
 import { Routes } from '@angular/router';
-
-
-// A verifier pour la page principale de l'adhérent : 
-// il faudra peut-être créer un composant spécifique pour la mise en page,
-// ou bien utiliser le même que pour le staff
 import { MemberLayout } from '../components/Shared/FormBase/member-layout/member-layout'; // TODO: à créer
 
-// Member area. Layout + dashboard in the same lazy chunk, other pages lazy-loaded. 
 export const MEMBER_ROUTES: Routes = [
   {
     path: '',

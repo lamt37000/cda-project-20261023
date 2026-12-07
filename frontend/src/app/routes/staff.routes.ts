@@ -3,10 +3,6 @@ import { dashboard } from '../components/manager/dashboard/dashboard';
 import { ManagersCoach } from '../components/Shared/FormBase/managers-coach/managers-coach';
 import { MANAGEMENT_ROLES, roleGuard } from '../guards/role.guard';
 
-/**
- * Back-office. The layout and the dashboard (main page) are imported directly,
- * so they come in the same lazy chunk; the other pages stay lazy-loaded.
- */
 export const STAFF_ROUTES: Routes = [
   {
     path: '',
@@ -23,7 +19,7 @@ export const STAFF_ROUTES: Routes = [
             canMatch: [roleGuard(MANAGEMENT_ROLES)],
             component: dashboard,
           },
-          // Coach et admin n'ont pas de dashboard pour l'instant : ils arrivent sur leur profil
+
           { path: '', pathMatch: 'full', redirectTo: 'profile' },
 
           // Composants pas encore créés : décommenter chaque route quand son composant existe
