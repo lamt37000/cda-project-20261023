@@ -1,10 +1,22 @@
 /* temporaire a supprimer quand on aura fini de créer les pages adhérent*/
 import { Routes } from '@angular/router';
+import { MemberLayout } from '../components/Shared/FormBase/member-layout/member-layout';
+import { HomePage } from '../components/member/home-page/home-page';
 
 export const MEMBER_ROUTES: Routes = [
-  { path: '**', loadComponent: () => import('../not-found/not-found').then((m) => m.NotFound) }
+  {
+    path: '',
+    component: MemberLayout,
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        component: HomePage,
+      },
+    ],
+  },
+  { path: '**', loadComponent: () => import('../not-found/not-found').then((m) => m.NotFound) },
 ];
-
 
 /*
 import { Routes } from '@angular/router';
