@@ -9,7 +9,7 @@ import { AbstractButton } from '../abstract-button';
   templateUrl: '../button.html',
 })
 export class DangerButton extends AbstractButton {
-  protected readonly defaultLabel = 'Deconnecter';
+  protected readonly defaultLabel = 'Déconnecter';
   protected readonly variant = 'outline';
   protected override readonly colorClass =
     'border-destructive text-destructive hover:bg-destructive-light hover:text-destructive';
