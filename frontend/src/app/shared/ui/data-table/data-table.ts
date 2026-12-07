@@ -1,4 +1,6 @@
 import { Component, computed, input, signal } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
 import {
   ColumnDef,
   createPaginatedRowModel,
@@ -7,7 +9,6 @@ import {
   rowPaginationFeature,
   tableFeatures,
 } from '@tanstack/angular-table';
-import { HlmNumberedPagination } from '@spartan-ng/helm/pagination';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
 const features = tableFeatures({
@@ -15,35 +16,95 @@ const features = tableFeatures({
   paginatedRowModel: createPaginatedRowModel(),
 });
 
-/** Column definition accepted by `app-data-table`. */
-export type DataTableColumn<T extends object> = ColumnDef<typeof features, T>;
+export type DataTableTone = 'success' | 'warning' | 'danger';
 
+export type DataTableColumnStyle = {
+  width?: string;
+  cellClass?: string;
+  tone?: (value: string) => DataTableTone;
+};
+
+export type DataTableColumn<T extends object> = ColumnDef<typeof features, T> & {
+  style?: DataTableColumnStyle;
+};
+
+type PageItem = number | 'ellipsis';
+
+const TONE_CLASSES: Record<DataTableTone, string> = {
+  success: 'bg-brand-lime-light text-success',
+  warning: 'bg-warning-light text-warning',
+  danger: 'bg-destructive-light text-destructive',
+};
+
+const MAX_PAGE_BUTTONS = 7;
 
 @Component({
   selector: 'app-data-table',
-  imports: [FlexRender, HlmTableImports, HlmNumberedPagination],
+  imports: [FlexRender, HlmTableImports, NgIcon],
+  providers: [provideIcons({ lucideChevronLeft, lucideChevronRight })],
   templateUrl: './data-table.html',
 })
 export class DataTable<T extends object> {
-  /** Accessible name of the table, read by screen readers (not displayed). */
   readonly caption = input.required<string>();
   readonly data = input.required<T[]>();
   readonly columns = input.required<DataTableColumn<T>[]>();
-  readonly pageSizes = input([10, 20, 50]);
+  readonly pageSize = input(10);
   readonly emptyMessage = input('Aucun résultat.');
 
-  protected readonly currentPage = signal(1);
-  protected readonly itemsPerPage = signal(10);
+  private readonly requestedPage = signal(1);
+
+  protected readonly pageCount = computed(() =>
+    Math.max(1, Math.ceil(this.data().length / this.pageSize())),
+  );
+  protected readonly currentPage = computed(() => Math.min(this.requestedPage(), this.pageCount()));
 
   protected readonly table = injectTable(() => ({
     features,
     columns: this.columns(),
     data: this.data(),
     state: {
-      pagination: { pageIndex: this.currentPage() - 1, pageSize: this.itemsPerPage() },
+      pagination: { pageIndex: this.currentPage() - 1, pageSize: this.pageSize() },
     },
   }));
 
-  protected readonly totalItems = computed(() => this.data().length);
   protected readonly columnCount = computed(() => this.columns().length);
+
+  private readonly styles = computed(() => {
+    const byColumn = new Map<string, DataTableColumnStyle>();
+    for (const column of this.columns()) {
+      const id = 'accessorKey' in column ? String(column.accessorKey) : column.id;
+      if (id && column.style) {
+        byColumn.set(id, column.style);
+      }
+    }
+    return byColumn;
+  });
+
+  protected readonly pages = computed<PageItem[]>(() => {
+    const count = this.pageCount();
+    const current = this.currentPage();
+    if (count <= MAX_PAGE_BUTTONS) {
+      return Array.from({ length: count }, (_, i) => i + 1);
+    }
+    const around = [current - 1, current, current + 1].filter((p) => p > 1 && p < count);
+    const items: PageItem[] = [1];
+    if (around[0] > 2) items.push('ellipsis');
+    items.push(...around);
+    if (around[around.length - 1] < count - 1) items.push('ellipsis');
+    items.push(count);
+    return items;
+  });
+
+  protected styleOf(columnId: string): DataTableColumnStyle | undefined {
+    return this.styles().get(columnId);
+  }
+
+  protected toneClass(columnId: string, value: unknown): string | undefined {
+    const tone = this.styleOf(columnId)?.tone;
+    return tone ? TONE_CLASSES[tone(String(value))] : undefined;
+  }
+
+  protected goTo(page: number): void {
+    this.requestedPage.set(Math.min(Math.max(1, page), this.pageCount()));
+  }
 }

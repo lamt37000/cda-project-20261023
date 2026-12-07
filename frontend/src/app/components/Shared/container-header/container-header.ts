@@ -8,7 +8,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 })
 export class ContainerHeader {
   readonly headerTitle = input.required<string>();
-  readonly headerSubTitle = input.required<string>();
+  readonly headerSubTitle = input<string>();
   readonly headerButtonLabel = input<string>('');
   readonly headerButtonClick = output();
 }

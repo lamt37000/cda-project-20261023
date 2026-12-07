@@ -1,53 +1,103 @@
-<div hlmTableContainer>
-  <table hlmTable>
-    <caption class="sr-only">
-      {{
-        caption()
-      }}
-    </caption>
-    <thead hlmTHead>
-      @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-        <tr hlmTr>
-          @for (header of headerGroup.headers; track header.id) {
-            <th hlmTh scope="col">
-              @if (!header.isPlaceholder) {
-                <ng-container *flexRenderHeader="header; let value">{{ value }}</ng-container>
-              }
-            </th>
-          }
-        </tr>
-      }
-    </thead>
-    <tbody hlmTBody>
-      @for (row of table.getRowModel().rows; track row.id) {
-        <tr hlmTr>
-          @for (cell of row.getAllCells(); track cell.id) {
-            <td hlmTd>
-              <ng-container *flexRenderCell="cell; let value">{{ value }}</ng-container>
+<div class="bg-card overflow-hidden rounded-2xl shadow-[0_4px_16px_rgba(18,31,51,0.07)]">
+  <div hlmTableContainer>
+    <table hlmTable>
+      <caption class="sr-only">
+        {{
+          caption()
+        }}
+      </caption>
+      <thead hlmTHead class="bg-muted">
+        @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
+          <tr hlmTr class="border-0 hover:bg-transparent">
+            @for (header of headerGroup.headers; track header.id) {
+              <th
+                hlmTh
+                scope="col"
+                class="text-muted-foreground h-11 px-6 text-xs font-semibold"
+                [style.width]="styleOf(header.column.id)?.width"
+              >
+                @if (!header.isPlaceholder) {
+                  <ng-container *flexRenderHeader="header; let value">{{ value }}</ng-container>
+                }
+              </th>
+            }
+          </tr>
+        }
+      </thead>
+      <tbody hlmTBody>
+        @for (row of table.getRowModel().rows; track row.id) {
+          <tr hlmTr class="h-[60px]">
+            @for (cell of row.getAllCells(); track cell.id) {
+              <td hlmTd class="px-6 text-sm {{ styleOf(cell.column.id)?.cellClass }}">
+                <ng-container *flexRenderCell="cell; let value">
+                  @let tone = toneClass(cell.column.id, value);
+                  @if (tone) {
+                    <span
+                      class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold {{
+                        tone
+                      }}"
+                      >{{ value }}</span
+                    >
+                  } @else {
+                    {{ value }}
+                  }
+                </ng-container>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr hlmTr class="h-[60px]">
+            <td hlmTd class="text-muted-foreground px-6 text-center" [attr.colspan]="columnCount()">
+              {{ emptyMessage() }}
             </td>
-          }
-        </tr>
-      } @empty {
-        <tr hlmTr>
-          <td hlmTd class="text-muted-foreground h-24 text-center" [attr.colspan]="columnCount()">
-            {{ emptyMessage() }}
-          </td>
-        </tr>
-      }
-    </tbody>
-  </table>
-</div>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 
-<hlm-numbered-pagination
-  [(currentPage)]="currentPage"
-  [(itemsPerPage)]="itemsPerPage"
-  [totalItems]="totalItems()"
-  [pageSizes]="pageSizes()"
-  totalItemsLabel="résultats"
-  pagesLabel="pages"
-  previousLabel="Précédent"
-  previousAriaLabel="Page précédente"
-  nextLabel="Suivant"
-  nextAriaLabel="Page suivante"
-  pageSizeAriaLabel="Lignes par page"
-/>
+  @if (pageCount() > 1) {
+    <nav class="flex items-center justify-end gap-2 p-4" aria-label="Pagination">
+      <button
+        type="button"
+        class="border-border bg-card hover:bg-muted flex size-8 items-center justify-center rounded-lg border disabled:opacity-50"
+        aria-label="Page précédente"
+        [disabled]="currentPage() === 1"
+        (click)="goTo(currentPage() - 1)"
+      >
+        <ng-icon name="lucideChevronLeft" size="16" aria-hidden="true" />
+      </button>
+
+      @for (page of pages(); track $index) {
+        @if (page === 'ellipsis') {
+          <span class="text-muted-foreground flex size-8 items-center justify-center">…</span>
+        } @else {
+          <button
+            type="button"
+            class="flex size-8 items-center justify-center rounded-lg border text-[13px] font-semibold"
+            [class]="
+              page === currentPage()
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border bg-card hover:bg-muted'
+            "
+            [attr.aria-label]="'Page ' + page"
+            [attr.aria-current]="page === currentPage() ? 'page' : null"
+            (click)="goTo(page)"
+          >
+            {{ page }}
+          </button>
+        }
+      }
+
+      <button
+        type="button"
+        class="border-border bg-card hover:bg-muted flex size-8 items-center justify-center rounded-lg border disabled:opacity-50"
+        aria-label="Page suivante"
+        [disabled]="currentPage() === pageCount()"
+        (click)="goTo(currentPage() + 1)"
+      >
+        <ng-icon name="lucideChevronRight" size="16" aria-hidden="true" />
+      </button>
+    </nav>
+  }
+</div>
