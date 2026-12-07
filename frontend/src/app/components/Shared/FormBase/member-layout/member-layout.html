@@ -4,14 +4,8 @@
   >
     <app-sidebar></app-sidebar>
   </header>
-  <div class="flex flex-1 flex-col gap-4 p-4 md:px-10 md:py-6">
-    @if (backLink(); as link) {
-      <a [routerLink]="link" class="flex min-h-11 items-center gap-2 self-start font-semibold">
-        <span aria-hidden="true">←</span>
-        {{ backLabel() }}
-      </a>
-    }
-    <main class="flex flex-1 flex-col gap-4 p-4 md:px-10 md:py-6">
+  <div class="flex flex-1 flex-col gap-4 px-10 py-6">
+    <main>
       <router-outlet />
     </main>
   </div>

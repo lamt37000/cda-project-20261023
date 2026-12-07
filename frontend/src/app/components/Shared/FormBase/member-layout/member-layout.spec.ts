@@ -1,68 +1,39 @@
-import { Component, signal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { MemberLayout } from './member-layout';
 
 @Component({
-  imports: [MemberLayout],
-  template: `
-    <app-member-layout
-      title="Mon objectif"
-      [subtitle]="subtitle()"
-      [backLink]="backLink()"
-      backLabel="Mon suivi"
-      [button]="button()"
-    >
-      <p id="content">Contenu</p>
-    </app-member-layout>
-  `,
+  template: '<p id="page">Contenu de la page</p>',
 })
-class Host {
-  readonly subtitle = signal('');
-  readonly backLink = signal<string | undefined>(undefined);
-  readonly button = signal('');
-}
+class FakePage {}
 
 describe('MemberLayout', () => {
-  let fixture: ComponentFixture<Host>;
-  let element: HTMLElement;
+  describe('inside the router', () => {
+    let harness: RouterTestingHarness;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Host],
-      providers: [provideRouter([])],
-    }).compileComponents();
+    beforeEach(async () => {
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter([
+            { path: '', component: MemberLayout, children: [{ path: '', component: FakePage }] },
+          ]),
+        ],
+      });
 
-    fixture = TestBed.createComponent(Host);
-    element = fixture.nativeElement;
-    await fixture.whenStable();
-  });
+      harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl('/');
+    });
 
-  it('should display the title and the page content', () => {
-    expect(element.querySelector('h1')?.textContent).toContain('Mon objectif');
-    expect(element.querySelector('#content')?.textContent).toContain('Contenu');
-  });
+    it('should display the sidebar', () => {
+      expect(harness.routeNativeElement?.querySelector('app-sidebar')).not.toBeNull();
+    });
 
-  it('should hide the subtitle and the back link by default', () => {
-    expect(element.querySelector('h1 + p')).toBeNull();
-    expect(element.querySelector('a.self-start')).toBeNull();
-  });
-
-  it('should display the subtitle and the back link when provided', async () => {
-    fixture.componentInstance.subtitle.set('Novembre 2026');
-    fixture.componentInstance.backLink.set('/suivi');
-    await fixture.whenStable();
-
-    expect(element.querySelector('h1 + p')?.textContent).toContain('Novembre 2026');
-    const link = element.querySelector('a.self-start');
-    expect(link?.textContent).toContain('Mon suivi');
-    expect(link?.getAttribute('href')).toBe('/suivi');
-  });
-
-  it('should pass the button label to the header', async () => {
-    fixture.componentInstance.button.set('Modifier');
-    await fixture.whenStable();
-
-    expect(element.querySelector('app-container-header button')?.textContent).toContain('Modifier');
+    it('should display the child page inside <main>', () => {
+      expect(harness.routeNativeElement?.querySelector('main #page')?.textContent).toContain(
+        'Contenu de la page',
+      );
+    });
   });
 });
