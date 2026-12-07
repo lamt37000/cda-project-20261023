@@ -13,7 +13,7 @@ export const STAFF_ROUTES: Routes = [
         path: '',
         children: [
           {
-            path: 'Dashboard',
+            path: 'dashboard',
             pathMatch: 'full',
             canMatch: [roleGuard(MANAGEMENT_ROLES)],
             component: Dashboard,
