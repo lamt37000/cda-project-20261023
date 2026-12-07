@@ -16,7 +16,7 @@ describe('DangerButton', () => {
   });
 
   it('should display the default label', () => {
-    expect(button.textContent?.trim()).toBe('Deconnecter');
+    expect(button.textContent?.trim()).toBe('Déconnecter');
   });
 
   it('should display the given label', async () => {
