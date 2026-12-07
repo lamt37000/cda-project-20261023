@@ -16,7 +16,7 @@ export const MENU_ENTRIES: readonly MenuEntry[] = [
   {
     label: 'Tableau de bord',
     icon: 'lucideLayoutDashboard',
-    link: '/Dashboard',
+    link: '/dashboard',
     accessRoles: ['MANAGER', 'OWNER'],
   },
   { label: 'Utilisateurs', icon: 'lucideUsers', link: '/users', accessRoles: ['MANAGER', 'OWNER'] },
