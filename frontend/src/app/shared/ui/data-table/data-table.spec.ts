@@ -1,13 +1,14 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
 import { DataTable, DataTableColumn } from './data-table';
 
 type Row = { name: string; age: number };
 
+const tone = (value: string): 'success' | 'danger' => (value === '36' ? 'success' : 'danger');
+
 const COLUMNS: DataTableColumn<Row>[] = [
   { accessorKey: 'name', header: 'Nom' },
-  { accessorKey: 'age', header: 'Âge' },
+  { accessorKey: 'age', header: 'Âge', style: { tone: (value) => tone(value) } },
 ];
 
 @Component({
@@ -16,7 +17,7 @@ const COLUMNS: DataTableColumn<Row>[] = [
     caption="Test"
     [data]="rows()"
     [columns]="columns"
-    [pageSizes]="[10]"
+    [pageSize]="10"
     emptyMessage="Rien à afficher."
   />`,
 })
@@ -26,8 +27,6 @@ class Host {
 }
 
 describe('DataTable', () => {
-  afterEach(() => vi.unstubAllGlobals());
-
   let fixture: ComponentFixture<Host>;
   let host: Host;
 
@@ -35,18 +34,7 @@ describe('DataTable', () => {
   const bodyRows = (): HTMLElement[] => Array.from(el().querySelectorAll('tbody tr'));
 
   beforeEach(async () => {
-    // jsdom does not implement ResizeObserver, used by the Spartan page-size select.
-    vi.stubGlobal(
-      'ResizeObserver',
-      vi.fn(function () {
-        return { observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() };
-      }),
-    );
-
-    await TestBed.configureTestingModule({
-      imports: [Host],
-      providers: [provideRouter([])],
-    }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [Host] }).compileComponents();
     fixture = TestBed.createComponent(Host);
     host = fixture.componentInstance;
   });
@@ -76,12 +64,32 @@ describe('DataTable', () => {
     await fixture.whenStable();
     expect(bodyRows().length).toBe(10);
 
-    const next = el().querySelector<HTMLElement>(
-      'hlm-pagination-next button, hlm-pagination-next a',
-    );
-    next?.click();
+    el().querySelector<HTMLElement>('button[aria-label="Page suivante"]')?.click();
     await fixture.whenStable();
 
     expect(bodyRows()[0].textContent).toContain('P10');
+  });
+
+  it('shows a badge when the column has a tone', async () => {
+    host.rows.set([{ name: 'Ada', age: 36 }]);
+    await fixture.whenStable();
+
+    const badge = bodyRows()[0].querySelector('td:nth-child(2) span');
+    expect(badge?.textContent?.trim()).toBe('36');
+    expect(badge?.className).toContain('text-success');
+  });
+
+  it('hides the pagination when everything fits on one page', async () => {
+    host.rows.set([{ name: 'Ada', age: 36 }]);
+    await fixture.whenStable();
+
+    expect(el().querySelector('nav')).toBeNull();
+  });
+
+  it('marks the current page', async () => {
+    host.rows.set(Array.from({ length: 25 }, (_, i) => ({ name: `P${i}`, age: i })));
+    await fixture.whenStable();
+
+    expect(el().querySelector('[aria-current="page"]')?.textContent?.trim()).toBe('1');
   });
 });

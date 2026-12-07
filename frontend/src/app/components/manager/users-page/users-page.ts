@@ -1,28 +1,31 @@
 import { Component, computed, inject } from '@angular/core';
-import { PERSON_STATUS_LABELS } from '../../../models/person.models';
+import { PersonStatus, PERSON_STATUS_LABELS } from '../../../models/person.models';
 import { ROLE_LABELS } from '../../../models/user.models';
-import { PaymentMock } from '../../../services/mock/payment-mock';
 import { PersonMock } from '../../../services/mock/person-mock';
-import { DataTable, DataTableColumn } from '../../../shared/ui/data-table/data-table';
+import {
+  DataTable,
+  DataTableColumn,
+  DataTableTone,
+} from '../../../shared/ui/data-table/data-table';
 
 type UserRow = {
-  lastName: string;
-  firstName: string;
+  name: string;
   email: string;
   role: string;
   status: string;
-  age: number;
-  late: string;
 };
 
-/** Full years elapsed between an ISO birth date and `now`. */
-export function ageFromBirthDate(birthDate: string, now: Date): number {
-  const birth = new Date(birthDate);
-  const hadBirthday =
-    now.getMonth() > birth.getMonth() ||
-    (now.getMonth() === birth.getMonth() && now.getDate() >= birth.getDate());
-  return now.getFullYear() - birth.getFullYear() - (hadBirthday ? 0 : 1);
-}
+const STATUS_TONES: Record<PersonStatus, DataTableTone> = {
+  ACTIVE: 'success',
+  INACTIVE: 'danger',
+};
+
+const TONE_BY_LABEL = new Map<string, DataTableTone>(
+  (Object.keys(PERSON_STATUS_LABELS) as PersonStatus[]).map((status) => [
+    PERSON_STATUS_LABELS[status],
+    STATUS_TONES[status],
+  ]),
+);
 
 @Component({
   imports: [DataTable],
@@ -31,35 +34,28 @@ export function ageFromBirthDate(birthDate: string, now: Date): number {
 })
 export class UsersPage {
   private readonly persons = inject(PersonMock).items;
-  private readonly payments = inject(PaymentMock).items;
 
   protected readonly columns: DataTableColumn<UserRow>[] = [
-    { accessorKey: 'lastName', header: 'Nom' },
-    { accessorKey: 'firstName', header: 'Prénom' },
-    { accessorKey: 'email', header: 'E-mail' },
-    { accessorKey: 'role', header: 'Profil' },
-    { accessorKey: 'status', header: 'Statut' },
-    { accessorKey: 'age', header: 'Âge' },
-    { accessorKey: 'late', header: 'Retard de paiement' },
+    { accessorKey: 'name', header: 'Nom', style: { width: '220px', cellClass: 'font-semibold' } },
+    {
+      accessorKey: 'email',
+      header: 'Email',
+      style: { width: '280px', cellClass: 'text-muted-foreground' },
+    },
+    { accessorKey: 'role', header: 'Rôle', style: { width: '150px' } },
+    {
+      accessorKey: 'status',
+      header: 'Statut',
+      style: { tone: (label) => TONE_BY_LABEL.get(label) ?? 'success' },
+    },
   ];
 
-  protected readonly rows = computed<UserRow[]>(() => {
-    const now = new Date();
-    // Mock: a payment is considered late when it has failed.
-    const latePersonIds = new Set(
-      this.payments()
-        .filter((payment) => payment.status === 'FAILED')
-        .map((payment) => payment.personId),
-    );
-
-    return this.persons().map((person) => ({
-      lastName: person.lastName,
-      firstName: person.firstName,
+  protected readonly rows = computed<UserRow[]>(() =>
+    this.persons().map((person) => ({
+      name: `${person.lastName} ${person.firstName}`,
       email: person.email,
       role: ROLE_LABELS[person.role],
       status: PERSON_STATUS_LABELS[person.status],
-      age: ageFromBirthDate(person.birthDate, now),
-      late: latePersonIds.has(person.id) ? 'Oui' : 'Non',
-    }));
-  });
+    })),
+  );
 }
