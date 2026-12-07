@@ -19,12 +19,34 @@ Development happens inside a Dev Container, so every member uses the same Node.j
    ```
 2. Open the Command Palette (`Ctrl/Cmd + Shift + P`) and run **"Dev Containers: Reopen in Container"**
 3. On first launch, the image is built and `npm ci` runs automatically (`.devcontainer/postCreateCommand.sh`). Wait for it to finish.
-4. Start the frontend from a terminal inside the container
-   ```bash
-   cd /workspace/frontend
-   npm start
-   ```
+4. The dev server starts by itself (`.devcontainer/postStartCommand.sh`), so you do not need to run `npm start`. Its logs are in `/tmp/ng-serve.log` inside the container.
 5. Open http://localhost:4200 in your browser
+
+### Getting started with Docker Compose (no IDE needed)
+
+From the repository root:
+
+```bash
+docker compose -f .devcontainer/docker-compose.yaml up -d --build
+```
+
+The container installs the dependencies if `frontend/package-lock.json` changed, then starts `ng serve` on its own. Wait a minute on the first run, then open http://localhost:4200.
+
+```bash
+# Follow the start-up logs
+docker compose -f .devcontainer/docker-compose.yaml logs -f app
+
+# Follow the Angular dev server logs
+docker compose -f .devcontainer/docker-compose.yaml exec app tail -f /tmp/ng-serve.log
+
+# Open a shell in the container (run lint, tests, build here)
+docker compose -f .devcontainer/docker-compose.yaml exec app bash
+
+# Stop (keeps node_modules)
+docker compose -f .devcontainer/docker-compose.yaml down
+```
+
+On Linux, your user must be in the `docker` group, otherwise prefix the commands with `sudo`. Port 4200 must be free on your machine.
 
 ### Container overview
 
@@ -45,6 +67,7 @@ Configuration files live in `.devcontainer/`:
 | `docker-compose.yaml` | Service, volume and port definitions |
 | `Dockerfile` | Image definition |
 | `postCreateCommand.sh` | Runs after the container is created (`npm ci`) |
+| `postStartCommand.sh` | Runs on every start: `npm install` if the lockfile changed, then `ng serve` |
 
 ### Common tasks
 

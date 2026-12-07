@@ -1,10 +1,10 @@
 import { AccessRole } from './menu.models';
 
-export interface User {
+export type User = {
   firstName: string;
   lastName: string;
   role: AccessRole;
-}
+};
 
 /** French label of each role, shown to the user. */
 export const ROLE_LABELS: Record<AccessRole, string> = {
