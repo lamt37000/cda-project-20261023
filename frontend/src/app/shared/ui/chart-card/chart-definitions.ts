@@ -12,14 +12,14 @@ import { ChartData } from '../../../models/chart.models';
  */
 
 /** One row per drawn value: the same shape for every mark keeps the chart typing simple. */
-export interface ChartRow {
+export type ChartRow = {
   label: string;
   series: string;
   value: number | null;
   tooltip: string;
   highlighted: boolean;
   color: string;
-}
+};
 
 /** Line colors, readable on white (lime is kept for highlights). */
 const LINE_COLORS = ['var(--chart-1)', 'var(--chart-3)', 'var(--chart-4)'];

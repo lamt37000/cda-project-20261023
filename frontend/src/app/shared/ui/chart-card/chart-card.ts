@@ -4,10 +4,10 @@ import { HlmChartImports } from '@spartan-ng/helm/chart';
 import { ChartData } from '../../../models/chart.models';
 import { chartDefinition, itemColor, percentages } from './chart-definitions';
 
-interface LegendItem {
+type LegendItem = {
   text: string;
   color: string;
-}
+};
 
 /**
  * Card containing a line, bar or donut chart. Give it a `ChartData` object:

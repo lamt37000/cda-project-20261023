@@ -49,6 +49,7 @@ Before you consider a change done, run `npm run lint`, `npm test` and `npm run b
 ### TypeScript
 
 - Use strict type checking.
+- Use `type` aliases, not `interface` (enforced by ESLint).
 - Prefer type inference when the type is obvious.
 - Avoid `any`; use `unknown` when the type is uncertain.
 
