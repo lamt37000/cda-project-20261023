@@ -49,7 +49,7 @@ Before you consider a change done, run `npm run lint`, `npm test` and `npm run b
 ### TypeScript
 
 - Use strict type checking.
-- Use `type` aliases, not `interface` (enforced by ESLint).
+- `type` and `interface` are both allowed (the ESLint rule `consistent-type-definitions` is off). Use `interface` for contracts that are implemented by classes (e.g. `CrudService`), `type` otherwise.
 - Prefer type inference when the type is obvious.
 - Avoid `any`; use `unknown` when the type is uncertain.
 
