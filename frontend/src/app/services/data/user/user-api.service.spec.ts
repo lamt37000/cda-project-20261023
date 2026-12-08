@@ -59,4 +59,32 @@ describe('UserApiService', () => {
 
     await expect(result).rejects.toMatchObject({ status: 500 });
   });
+
+  it('creates a user with POST /api/users', async () => {
+    const data = {
+      lastName: 'Dupont',
+      firstName: 'Jean',
+      email: USER.email,
+      role: USER.role,
+      personActive: true,
+      userActive: true,
+    };
+    const result = service.create(data);
+
+    const request = http.expectOne({ method: 'POST', url: '/api/users' });
+    expect(request.request.body).toEqual(data);
+    request.flush(USER);
+
+    expect(await result).toEqual(USER);
+  });
+
+  it('updates a user with PATCH /api/users/:id', async () => {
+    const result = service.update(1, { firstName: 'Jeanne' });
+
+    const request = http.expectOne({ method: 'PATCH', url: '/api/users/1' });
+    expect(request.request.body).toEqual({ firstName: 'Jeanne' });
+    request.flush({ ...USER, firstName: 'Jeanne' });
+
+    expect(await result).toMatchObject({ firstName: 'Jeanne' });
+  });
 });

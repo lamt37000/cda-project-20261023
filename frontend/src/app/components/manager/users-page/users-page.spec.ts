@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UserListItem } from '../../../models/user-list.models';
-import { USER_SERVICE, UserService } from '../../../services/data/user/user.service';
+import { UserService } from '../../../services/data/user/user.service';
 import { UsersPage } from './users-page';
 
 const USERS: UserListItem[] = [
@@ -36,7 +36,7 @@ const USERS: UserListItem[] = [
 async function createPage(service: UserService): Promise<ComponentFixture<UsersPage>> {
   TestBed.configureTestingModule({
     imports: [UsersPage],
-    providers: [{ provide: USER_SERVICE, useValue: service }],
+    providers: [{ provide: UserService, useValue: service }],
   });
   const fixture = TestBed.createComponent(UsersPage);
   await fixture.whenStable();
@@ -48,6 +48,8 @@ describe('UsersPage', () => {
     const fixture = await createPage({
       getAll: vi.fn(async () => USERS),
       getById: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
     });
 
     const rows: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('tbody tr'));
@@ -58,16 +60,26 @@ describe('UsersPage', () => {
   });
 
   it('shows the expected columns', async () => {
-    const fixture = await createPage({ getAll: vi.fn(async () => USERS), getById: vi.fn() });
+    const fixture = await createPage({
+      getAll: vi.fn(async () => USERS),
+      getById: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+    });
 
     const headers = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('th')).map(
       (th) => th.textContent?.trim(),
     );
-    expect(headers).toEqual(['Nom', 'Email', 'Rôle', 'Statut']);
+    expect(headers).toEqual(['Nom', 'Email', 'Rôle', 'Statut', 'Actions']);
   });
 
   it('shows Inactif when the account is inactive and a dash when there is no role', async () => {
-    const fixture = await createPage({ getAll: vi.fn(async () => USERS), getById: vi.fn() });
+    const fixture = await createPage({
+      getAll: vi.fn(async () => USERS),
+      getById: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+    });
 
     const rows: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('tbody tr'));
     expect(rows[1].textContent).toContain('Inactif');
@@ -81,10 +93,45 @@ describe('UsersPage', () => {
         throw new Error('boom');
       }),
       getById: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
     });
 
     expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
       'Impossible de charger',
     );
+  });
+
+  it('opens the edit dialog from the pen button and reloads the list after saving', async () => {
+    HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    });
+    HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
+    });
+    const getAll = vi.fn(async () => USERS);
+    const update = vi.fn(async (_id: number, changes: Partial<UserListItem>) => ({
+      ...USERS[0],
+      ...changes,
+    }));
+    const fixture = await createPage({
+      getAll,
+      getById: vi.fn(),
+      create: vi.fn(),
+      update,
+    });
+    const el: HTMLElement = fixture.nativeElement;
+
+    el.querySelector<HTMLButtonElement>('button[aria-label="Modifier Dupont Jean"]')?.click();
+    await fixture.whenStable();
+    expect(el.querySelector<HTMLInputElement>('#user-last-name')?.value).toBe('Dupont');
+
+    el.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(update).toHaveBeenCalledWith(1, expect.objectContaining({ lastName: 'Dupont' }));
+    expect(getAll).toHaveBeenCalledTimes(2);
+    expect(el.querySelector('app-user-edit-dialog')).toBeNull();
   });
 });

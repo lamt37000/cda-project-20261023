@@ -1,6 +1,6 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
+import { lucideChevronLeft, lucideChevronRight, lucidePencil } from '@ng-icons/lucide';
 import {
   ColumnDef,
   createPaginatedRowModel,
@@ -41,7 +41,7 @@ const MAX_PAGE_BUTTONS = 7;
 @Component({
   selector: 'app-data-table',
   imports: [FlexRender, HlmTableImports, NgIcon],
-  providers: [provideIcons({ lucideChevronLeft, lucideChevronRight })],
+  providers: [provideIcons({ lucideChevronLeft, lucideChevronRight, lucidePencil })],
   templateUrl: './data-table.html',
 })
 export class DataTable<T extends object> {
@@ -50,6 +50,9 @@ export class DataTable<T extends object> {
   readonly columns = input.required<DataTableColumn<T>[]>();
   readonly pageSize = input(10);
   readonly emptyMessage = input('Aucun résultat.');
+  /** Accessible name of the edit button of a row. The button column is shown only when set. */
+  readonly editLabel = input<(row: T) => string>();
+  readonly edit = output<T>();
 
   private readonly requestedPage = signal(1);
 
@@ -67,7 +70,9 @@ export class DataTable<T extends object> {
     },
   }));
 
-  protected readonly columnCount = computed(() => this.columns().length);
+  protected readonly columnCount = computed(
+    () => this.columns().length + (this.editLabel() ? 1 : 0),
+  );
 
   private readonly styles = computed(() => {
     const byColumn = new Map<string, DataTableColumnStyle>();

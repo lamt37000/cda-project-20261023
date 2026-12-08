@@ -67,7 +67,7 @@ describe('UserSqlService', () => {
     expect(await service.getById(12345)).toBeUndefined();
   });
 
-  it('does not modify any row', async () => {
+  it('getAll does not modify any row', async () => {
     const db = TestBed.inject(SqlDatabase);
     const count = async (): Promise<number> =>
       (await db.query<{ total: number }>('SELECT COUNT(*) AS total FROM persons'))[0].total;
@@ -76,5 +76,74 @@ describe('UserSqlService', () => {
     await service.getAll();
 
     expect(await count()).toBe(before);
+  });
+
+  describe('create', () => {
+    const NEW_USER = {
+      lastName: 'Nouveau',
+      firstName: 'Membre',
+      email: 'nouveau.membre@mail.fr',
+      role: 'Adhérent',
+      personActive: true,
+      userActive: true,
+    };
+
+    it('inserts the person, the account and the role', async () => {
+      const created = await service.create(NEW_USER);
+
+      expect(created).toEqual({ ...NEW_USER, id: expect.any(Number) });
+      expect(await service.getById(created.id)).toEqual(created);
+    });
+
+    it('creates only the person when there is no account nor role', async () => {
+      const created = await service.create({ ...NEW_USER, role: null, userActive: null });
+
+      expect(created).toMatchObject({ role: null, userActive: null });
+    });
+
+    it('rolls everything back on an unknown role', async () => {
+      await expect(service.create({ ...NEW_USER, role: 'Inconnu' })).rejects.toThrow(
+        'Unknown role',
+      );
+
+      const rows = await TestBed.inject(SqlDatabase).query(
+        'SELECT id FROM persons WHERE email = ?',
+        [NEW_USER.email],
+      );
+      expect(rows).toEqual([]);
+    });
+
+    it('rejects a duplicate email', async () => {
+      await expect(service.create({ ...NEW_USER, email: 'jean.dupont@mail.fr' })).rejects.toThrow();
+    });
+  });
+
+  describe('update', () => {
+    it('changes only the given fields', async () => {
+      const before = await service.getById(1);
+
+      const updated = await service.update(1, { firstName: 'Jeanne' });
+
+      expect(updated).toEqual({ ...before, firstName: 'Jeanne' });
+    });
+
+    it('changes the account state and the role', async () => {
+      const updated = await service.update(1, { userActive: false, role: 'Patron' });
+
+      expect(updated).toMatchObject({ userActive: false, role: 'Patron' });
+    });
+
+    it('rejects an unknown user', async () => {
+      await expect(service.update(12345, { lastName: 'X' })).rejects.toThrow('not found');
+    });
+
+    it('rejects an account change on a person without account', async () => {
+      await TestBed.inject(SqlDatabase).run(
+        `INSERT INTO persons (id, last_name, first_name, email, is_active, created_at)
+         VALUES (99, 'Sans', 'Compte', 'sans.compte@mail.fr', 1, '2026-01-01 00:00:00')`,
+      );
+
+      await expect(service.update(99, { role: 'Patron' })).rejects.toThrow('no account');
+    });
   });
 });

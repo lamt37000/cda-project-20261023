@@ -6,7 +6,7 @@ import { API_BASE_URL } from '../api/api-config';
 import { UserService } from './user.service';
 
 @Service()
-export class UserApiService implements UserService {
+export class UserApiService extends UserService {
   private readonly http = inject(HttpClient);
   private readonly url = `${inject(API_BASE_URL)}/users`;
 
@@ -24,7 +24,12 @@ export class UserApiService implements UserService {
       throw error;
     }
   }
-  async delete(id: number): Promise<void>{
-    return ;
+
+  create(data: Omit<UserListItem, 'id'>): Promise<UserListItem> {
+    return firstValueFrom(this.http.post<UserListItem>(this.url, data));
+  }
+
+  update(id: number, changes: Partial<Omit<UserListItem, 'id'>>): Promise<UserListItem> {
+    return firstValueFrom(this.http.patch<UserListItem>(`${this.url}/${id}`, changes));
   }
 }

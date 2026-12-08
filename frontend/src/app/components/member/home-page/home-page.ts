@@ -12,7 +12,7 @@ type HomeCard = {
   badge?: string;
   value?: string;
   link?: { label: string; path: string };
-}
+};
 
 @Component({
   imports: [RouterLink, HlmBadgeImports, ContainerCard, ContainerHeader],
