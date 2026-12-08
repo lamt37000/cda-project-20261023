@@ -1,7 +1,6 @@
-import { Component, computed, inject } from '@angular/core';
-import { PersonStatus, PERSON_STATUS_LABELS } from '../../../models/person.models';
-import { ROLE_LABELS } from '../../../models/user.models';
-import { PersonMock } from '../../../services/mock/person-mock';
+import { Component, computed, inject, resource } from '@angular/core';
+import { UserListItem } from '../../../models/user-list.models';
+import { USER_SERVICE } from '../../../services/data/user/user.service';
 import {
   DataTable,
   DataTableColumn,
@@ -15,17 +14,23 @@ type UserRow = {
   status: string;
 };
 
-const STATUS_TONES: Record<PersonStatus, DataTableTone> = {
-  ACTIVE: 'success',
-  INACTIVE: 'danger',
-};
+const ACTIVE = 'Actif';
+const INACTIVE = 'Inactif';
 
-const TONE_BY_LABEL = new Map<string, DataTableTone>(
-  (Object.keys(PERSON_STATUS_LABELS) as PersonStatus[]).map((status) => [
-    PERSON_STATUS_LABELS[status],
-    STATUS_TONES[status],
-  ]),
-);
+const STATUS_TONES = new Map<string, DataTableTone>([
+  [ACTIVE, 'success'],
+  [INACTIVE, 'danger'],
+]);
+
+function toRow(user: UserListItem): UserRow {
+  const active = user.personActive && (user.userActive ?? true);
+  return {
+    name: `${user.lastName} ${user.firstName}`,
+    email: user.email,
+    role: user.role ?? '—',
+    status: active ? ACTIVE : INACTIVE,
+  };
+}
 
 @Component({
   imports: [DataTable],
@@ -33,7 +38,10 @@ const TONE_BY_LABEL = new Map<string, DataTableTone>(
   templateUrl: './users-page.html',
 })
 export class UsersPage {
-  private readonly persons = inject(PersonMock).items;
+  private readonly userService = inject(USER_SERVICE);
+  private readonly users = resource({ loader: () => this.userService.getAll() });
+
+  protected readonly loadFailed = computed(() => this.users.error() !== undefined);
 
   protected readonly columns: DataTableColumn<UserRow>[] = [
     { accessorKey: 'name', header: 'Nom', style: { width: '220px', cellClass: 'font-semibold' } },
@@ -46,16 +54,11 @@ export class UsersPage {
     {
       accessorKey: 'status',
       header: 'Statut',
-      style: { tone: (label) => TONE_BY_LABEL.get(label) ?? 'success' },
+      style: { tone: (label) => STATUS_TONES.get(label) ?? 'success' },
     },
   ];
 
   protected readonly rows = computed<UserRow[]>(() =>
-    this.persons().map((person) => ({
-      name: `${person.lastName} ${person.firstName}`,
-      email: person.email,
-      role: ROLE_LABELS[person.role],
-      status: PERSON_STATUS_LABELS[person.status],
-    })),
+    (this.users.hasValue() ? this.users.value() : []).map(toRow),
   );
 }
