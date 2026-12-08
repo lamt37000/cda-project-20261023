@@ -2,4 +2,13 @@
 @if (loadFailed()) {
   <p role="alert" class="text-destructive mb-4 text-sm">Impossible de charger les utilisateurs.</p>
 }
-<app-data-table caption="Liste des utilisateurs" [data]="rows()" [columns]="columns" />
+<app-data-table
+  caption="Liste des utilisateurs"
+  [data]="rows()"
+  [columns]="columns"
+  [editLabel]="editLabel"
+  (edit)="edit($event)"
+/>
+@if (editing(); as user) {
+  <app-user-edit-dialog [user]="user" (saved)="onSaved()" (closed)="editing.set(undefined)" />
+}

@@ -19,11 +19,15 @@ const COLUMNS: DataTableColumn<Row>[] = [
     [columns]="columns"
     [pageSize]="10"
     emptyMessage="Rien à afficher."
+    [editLabel]="editLabel()"
+    (edit)="edited.set($event)"
   />`,
 })
 class Host {
   readonly columns = COLUMNS;
   readonly rows = signal<Row[]>([]);
+  readonly editLabel = signal<((row: Row) => string) | undefined>(undefined);
+  readonly edited = signal<Row | undefined>(undefined);
 }
 
 describe('DataTable', () => {
@@ -91,5 +95,25 @@ describe('DataTable', () => {
     await fixture.whenStable();
 
     expect(el().querySelector('[aria-current="page"]')?.textContent?.trim()).toBe('1');
+  });
+
+  it('shows no edit button by default', async () => {
+    host.rows.set([{ name: 'Ada', age: 36 }]);
+    await fixture.whenStable();
+
+    expect(el().querySelector('tbody button')).toBeNull();
+  });
+
+  it('emits the row when its edit button is clicked', async () => {
+    host.editLabel.set((row) => `Modifier ${row.name}`);
+    host.rows.set([
+      { name: 'Ada', age: 36 },
+      { name: 'Alan', age: 41 },
+    ]);
+    await fixture.whenStable();
+
+    el().querySelector<HTMLButtonElement>('button[aria-label="Modifier Alan"]')?.click();
+
+    expect(host.edited()).toEqual({ name: 'Alan', age: 41 });
   });
 });

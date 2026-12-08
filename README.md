@@ -82,10 +82,33 @@ There is no backend yet. Until the API exists, the front reads a **SQLite databa
 - **Dump**: `frontend/public/db/dump.sql` holds the schema (22 tables) and fictional seed data taken from the mocks in `src/app/services/mock/`. It is the single source of truth for the browser database.
 - **Generation**: nothing to run. At first use, `SqlDatabase` (`frontend/src/app/services/data/sql/sql-database.ts`) fetches `db/dump.sql`, loads `sql-wasm.wasm` (copied from `node_modules/sql.js` by `angular.json`) and builds an in-memory database.
 - **Reset**: the database lives in memory, so reloading the page rebuilds it from the dump. To change the schema or the data, edit `dump.sql` and reload.
-- **Data access contract**: each entity gets a service implementing `CrudService<T>` (`frontend/src/app/services/data/crud.service.ts`, methods return `Promise`) and its own injection token (e.g. `ROOM_SERVICE`). Two functions, `provideSqlData()` and `provideApiData()` (added with the first entity ticket), list the providers of each implementation: `app.config.ts` calls one of them (SQL today, API with `HttpClient` + `firstValueFrom()` later) and components call `inject(ROOM_SERVICE)`, with no change when the implementation changes.
+- **Data access contract**: each entity gets an abstract class (e.g. `RoomService`) describing its operations from `CrudService<T>` (`frontend/src/app/services/data/crud.service.ts`, methods return `Promise`), with two implementations (`RoomSqlService`, `RoomApiService`) that extend it. Two functions, `provideSqlData()` and `provideApiData()` (`services/data/provide-data.ts`), map each abstract class to its implementation: `app.config.ts` calls one of them (SQL today, API with `HttpClient` + `firstValueFrom()` later) and components call `inject(RoomService)`, with no change when the implementation changes.
 - **SQL rules**: always bind values with `?` and the `params` argument, never concatenate them into the query.
 - **Updating the schema**: the schema comes from a `mysqldump --no-data` export of the MySQL database. To refresh it, export again and convert for SQLite: drop `ENGINE=`/`CHARSET`/`COLLATE`, turn `AUTO_INCREMENT` ids into `INTEGER PRIMARY KEY`, `tinyint(1)` into `BOOLEAN`, `UNIQUE KEY` into `UNIQUE`, drop plain `KEY` indexes and `flyway_schema_history`. Keep the seed `INSERT`s (parents before children: foreign keys are enforced at load time).
 - **Limits (SQLite is not MySQL)**: types are loosely enforced (a `varchar(10)` accepts longer text), and JSON columns (`tags`, `recommendations`) are plain text. Foreign keys are enforced (`PRAGMA foreign_keys = ON`) and the schema has no `ON DELETE CASCADE`, so deleting a row that is still referenced is rejected. Never put real personal data or password hashes in the dump.
+
+### Test accounts
+
+There is no authentication yet: nobody logs in, and the seed accounts have no password (their hash is `'!'`, which matches nothing; never put real or hard-coded passwords in the dump or here). The signed-in user is mocked by `UserMock` (`frontend/src/app/services/user-mock.ts`, Ludovic FORESTIER, `MANAGER` by default), and its **role** decides which layout and pages are reachable (`roleGuard`). To test another role, change the `role` in the initial `signal<User>(...)` of `UserMock` (or call `setUser(...)`) and reload.
+
+The seed persons below cover every role; they are what `/backoffice/users` lists.
+
+| Role (`UserMock`) | Seed account | Email |
+| --- | --- | --- |
+| `OWNER` (Patron) | Garnier Hélène (10) | `helene.garnier@mail.fr` |
+| `MANAGER` | Petit Thomas (3) | `thomas.petit@mail.fr` |
+| `ADMIN` (Administrateur) | Admin Alex (31) | `alex.admin@mail.fr` |
+| `COACH` | Martin Sophie (2) | `sophie.martin@mail.fr` |
+| `MEMBER` (Adhérent) | Dupont Jean (1) | `jean.dupont@mail.fr` |
+
+Edge cases for the users page (person ids in brackets):
+
+| Case | Seed persons |
+| --- | --- |
+| Inactive person (and account) | Leroy Paul (5) |
+| Inactive person, active account | Girard Hugo (13), Mathieu Zoé (24) |
+| Active person, inactive account | Muller Manon (18) |
+| Person without account (no role) | Lopez Julie (28) |
 
 ## AI tools setup (Claude Code / GitHub Copilot, etc.)
 

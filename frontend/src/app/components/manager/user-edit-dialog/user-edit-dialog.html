@@ -1,0 +1,47 @@
+<dialog
+  #dialog
+  class="bg-card text-card-foreground m-auto w-full max-w-md rounded-2xl p-6 shadow-xl backdrop:bg-black/50"
+  aria-labelledby="user-edit-title"
+  (close)="closed.emit()"
+>
+  <h2 id="user-edit-title" class="mb-4 text-xl font-bold">Modifier l'utilisateur</h2>
+
+  <form class="flex flex-col gap-4" novalidate (submit)="save($event)">
+    <app-input-field
+      inputId="user-last-name"
+      label="Nom"
+      autocomplete="off"
+      [formField]="userForm.lastName"
+    />
+    <app-input-field
+      inputId="user-first-name"
+      label="Prénom"
+      autocomplete="off"
+      [formField]="userForm.firstName"
+    />
+    <app-input-field
+      inputId="user-email"
+      label="Email"
+      type="email"
+      autocomplete="off"
+      [formField]="userForm.email"
+    />
+    <app-input-field
+      inputId="user-active"
+      label="Actif"
+      type="checkbox"
+      [formField]="userForm.active"
+    />
+
+    @if (saveError()) {
+      <p role="alert" class="text-destructive text-sm">
+        L'enregistrement a échoué. Réessaie dans un instant.
+      </p>
+    }
+
+    <div class="flex justify-end gap-2">
+      <app-cancel-button (clicked)="close()" />
+      <app-save-button type="submit" />
+    </div>
+  </form>
+</dialog>

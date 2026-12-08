@@ -21,6 +21,9 @@
                 }
               </th>
             }
+            @if (editLabel()) {
+              <th hlmTh scope="col" class="h-11 w-16 px-6"><span class="sr-only">Actions</span></th>
+            }
           </tr>
         }
       </thead>
@@ -42,6 +45,18 @@
                     {{ value }}
                   }
                 </ng-container>
+              </td>
+            }
+            @if (editLabel(); as label) {
+              <td hlmTd class="px-6">
+                <button
+                  type="button"
+                  class="text-muted-foreground hover:bg-muted hover:text-foreground flex size-8 items-center justify-center rounded-lg"
+                  [attr.aria-label]="label(row.original)"
+                  (click)="edit.emit(row.original)"
+                >
+                  <ng-icon name="lucidePencil" size="16" aria-hidden="true" />
+                </button>
               </td>
             }
           </tr>
