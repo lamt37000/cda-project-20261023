@@ -1,21 +1,58 @@
-<app-container-header headerTitle="Bonjour !" headerSubTitle="Prêt pour votre prochaine séance?" />
-<div class="grid gap-4 grid-cols-3 mt-4">
-  @for (card of cards; track card.title) {
-    <app-container-card [titre]="card.title">
-      @if (card.badge) {
-        <span cardAction hlmBadge class="bg-success-light text-success">{{ card.badge }}</span>
+<app-container-header headerTitle="Bonjour !" headerSubTitle="Prêt pour votre prochaine séance ?" />
+
+<div class="mt-5 grid gap-4 lg:grid-cols-3">
+  <app-goal-card [progress]="goalProgress()" />
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h2 hlmCardTitle class="font-semibold">Prochaine séance</h2>
+      @if (nextSession(); as session) {
+        <div hlmCardAction>
+          @if (session.status === 'CONFIRMED') {
+            <span hlmBadge class="bg-success-light text-success">
+              <ng-icon name="lucideCheck" aria-hidden="true" />{{ statusLabels[session.status] }}
+            </span>
+          } @else {
+            <span hlmBadge class="bg-info-light text-info">{{ statusLabels[session.status] }}</span>
+          }
+        </div>
       }
-      @if (card.value) {
-        <p class="text-xl font-semibold">{{ card.value }}</p>
+    </div>
+    <div hlmCardContent>
+      @if (nextSession(); as session) {
+        <p class="text-xl font-semibold">{{ session.course }}</p>
+        <p class="text-muted-foreground">{{ session.details }}</p>
+        @if (session.coach) {
+          <p class="text-muted-foreground">Avec {{ session.coach }}</p>
+        }
+      } @else {
+        <p class="text-muted-foreground">Aucune séance réservée.</p>
       }
-      <p class="text-muted-foreground text-sm">{{ card.details }}</p>
-      @if (card.link; as link) {
-        <a
-          [routerLink]="link.path"
-          class="text-info text-sm font-semibold underline underline-offset-2"
-          >{{ link.label }}</a
+    </div>
+  </section>
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h2 hlmCardTitle class="font-semibold">Mon abonnement</h2>
+    </div>
+    <div hlmCardContent class="flex flex-col gap-2">
+      @if (subscription(); as sub) {
+        <div>
+          <p class="text-xl font-semibold">{{ sub.name }}</p>
+          <p class="text-muted-foreground">Actif jusqu'au {{ sub.endDate }}</p>
+        </div>
+        <a routerLink="/subscriptions" class="text-info font-medium underline"
+          >Gérer mon abonnement</a
         >
+      } @else {
+        <p class="text-muted-foreground">Aucun abonnement actif.</p>
+        <a routerLink="/subscriptions" class="text-info font-medium underline">Voir les formules</a>
       }
-    </app-container-card>
-  }
+    </div>
+  </section>
+</div>
+
+<div class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+  <app-upcoming-bookings [rows]="bookingRows()" />
+  <app-recent-activities [rows]="activityRows()" />
 </div>
