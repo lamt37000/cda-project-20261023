@@ -6,10 +6,10 @@ import { ActivityMock } from '../../../../services/mock/activity-mock';
 import { GoalMock } from '../../../../services/mock/goal-mock';
 import { ChartCard } from '../../../../shared/ui/chart-card/chart-card';
 import { ContainerHeader } from '../../../Shared/container-header/container-header';
-import { StatCard } from '../../../Shared/stat-card/stat-card';
-import { ActivityRow } from './activity-table/activity-table';
-import { ActivityTable } from './activity-table/activity-table';
-import { GoalSidebar } from '../../goal-sidebar/goal-sidebar';
+import { StatCard } from '../stat-card/stat-card';
+import { ActivityRow } from '../activity-table/activity-table';
+import { ActivityTable } from '../activity-table/activity-table';
+import { GoalSidebar } from '../goal-sidebar/goal-sidebar';
 
 function isoWeekNumber(dateStr: string): number {
   const date = new Date(dateStr + 'T00:00:00');
