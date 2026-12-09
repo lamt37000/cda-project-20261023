@@ -1,5 +1,5 @@
-<section hlmCard class="h-full" [attr.aria-labelledby]="titleId">
-  <header hlmCardHeader>
+<section hlmCard size="sm" class="h-full" [attr.aria-labelledby]="titleId">
+  <header hlmCardHeader class="px-4 py-2">
     <h2 hlmCardTitle [id]="titleId" class="text-base font-semibold">{{ data().title }}</h2>
     @if (data().description; as description) {
       <p hlmCardDescription>{{ description }}</p>
@@ -9,7 +9,8 @@
   <!-- Donut: chart on the left, legend on the right (stacked on small screens) -->
   <div
     hlmCardContent
-    [class]="isDonut() ? 'flex flex-col items-center gap-6 sm:flex-row sm:items-center' : ''"
+    class="px-4 pb-2"
+    [class]="isDonut() ? 'flex flex-col items-center gap-3 sm:flex-row sm:items-center' : ''"
   >
     <tanstack-chart
       hlmChart
@@ -23,15 +24,15 @@
       <ul
         [class]="
           isDonut()
-            ? 'flex flex-col gap-3 text-sm'
-            : 'mt-3 flex flex-wrap gap-4 text-xs text-muted-foreground'
+            ? 'flex flex-col gap-2 text-sm'
+            : 'mt-3 flex flex-wrap gap-4 text-sm text-muted-foreground'
         "
       >
         @for (item of legend(); track item.text) {
           <li class="flex items-center gap-2">
             <span
               aria-hidden="true"
-              [class]="isDonut() ? 'size-3 rounded-full' : 'h-0.5 w-4 rounded-full'"
+              [class]="isDonut() ? 'size-2.5 rounded-full' : 'h-0.5 w-4 rounded-full'"
               [style.background]="item.color"
             ></span>
             {{ item.text }}
@@ -40,7 +41,6 @@
       </ul>
     }
 
-    <!-- Same data as text, for screen readers -->
     <table class="sr-only">
       <caption>
         {{

@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 /** Full Tailwind class names (no concatenation) so Tailwind can detect them. */
 const SIZE_CLASSES = {
@@ -7,9 +8,10 @@ const SIZE_CLASSES = {
 } as const;
 
 @Component({
+  imports: [RouterLink],
   selector: 'app-user-tag',
   templateUrl: './user-tag.html',
-  host: { class: 'inline-flex items-center gap-[16px]' },
+  host: { class: 'inline-flex items-center' },
 })
 export class UserTag {
   readonly firstName = input.required<string>();
