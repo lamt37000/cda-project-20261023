@@ -1,7 +1,7 @@
 /* temporaire a supprimer quand on aura fini de créer les pages adhérent*/
 import { Routes } from '@angular/router';
 import { MemberLayout } from '../components/Shared/FormBase/member-layout/member-layout';
-import { HomePage } from '../components/member/home-page/home-page';
+import { MemberDashboard } from '../components/member/dashboard/dashboard';
 
 export const MEMBER_ROUTES: Routes = [
   {
@@ -11,7 +11,7 @@ export const MEMBER_ROUTES: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        component: HomePage,
+        component: MemberDashboard,
       },
     ],
   },
