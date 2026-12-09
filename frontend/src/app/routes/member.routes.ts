@@ -16,7 +16,7 @@ export const MEMBER_ROUTES: Routes = [
       {
         path: 'activities-view',
         loadComponent: () =>
-          import('../components/member/page-activities-view/page-activities-view').then(
+          import('../components/member/activities-view/page-activities-view/page-activities-view').then(
             (m) => m.PageActivitiesView,
           ),
       },
