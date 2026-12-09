@@ -19,16 +19,22 @@ import { FORM_CONTROLS } from '../../../shared/ui/form-controls';
   templateUrl: './user-edit-dialog.html',
 })
 export class UserEditDialog {
-  readonly user = input.required<UserListItem>();
-  readonly saved = output<UserListItem>();
+  readonly user = input<UserListItem>();
+  readonly roles = input<string[]>([]);
+  readonly saved = output<void>();
   readonly closed = output<void>();
 
   private readonly userService = inject(UserService);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
-  protected readonly saveError = signal(false);
-
-  protected readonly model = signal({ lastName: '', firstName: '', email: '', active: true });
+  protected readonly saveFailed = signal(false);
+  protected readonly model = signal({
+    lastName: '',
+    firstName: '',
+    email: '',
+    role: '',
+    active: true,
+  });
   protected readonly userForm = form(this.model, (path) => {
     required(path.lastName, { message: 'Le nom est obligatoire.' });
     required(path.firstName, { message: 'Le prénom est obligatoire.' });
@@ -39,12 +45,15 @@ export class UserEditDialog {
   constructor() {
     afterNextRender(() => {
       const user = this.user();
-      this.model.set({
-        lastName: user.lastName,
-        firstName: user.firstName,
-        email: user.email,
-        active: user.personActive && (user.userActive ?? true),
-      });
+      if (user) {
+        this.model.set({
+          lastName: user.lastName,
+          firstName: user.firstName,
+          email: user.email,
+          role: user.role ?? '',
+          active: user.personActive && (user.userActive ?? true),
+        });
+      }
       this.dialog().nativeElement.showModal();
     });
   }
@@ -55,22 +64,28 @@ export class UserEditDialog {
 
   protected async save(event: Event): Promise<void> {
     event.preventDefault();
-    this.saveError.set(false);
+    this.saveFailed.set(false);
     await submit(this.userForm, async () => {
-      const { lastName, firstName, email, active } = this.model();
+      const { lastName, firstName, email, role, active } = this.model();
+      const data = {
+        lastName,
+        firstName,
+        email,
+        role: role || null,
+        personActive: active,
+        userActive: active,
+      };
       const user = this.user();
       try {
-        const updated = await this.userService.update(user.id, {
-          lastName: lastName.trim(),
-          firstName: firstName.trim(),
-          email: email.trim(),
-          personActive: active,
-          ...(user.userActive === null ? {} : { userActive: active }),
-        });
-        this.saved.emit(updated);
+        if (user) {
+          await this.userService.update(user.id, data);
+        } else {
+          await this.userService.create(data);
+        }
+        this.saved.emit();
         this.close();
       } catch {
-        this.saveError.set(true);
+        this.saveFailed.set(true);
       }
     });
   }

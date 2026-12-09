@@ -5,6 +5,7 @@ import { lucideSearch } from '@ng-icons/lucide';
 import { UserListItem } from '../../../models/user-list.models';
 import { UserService } from '../../../services/data/user/user.service';
 import { DataTable, DataTableColumn } from '../../../shared/ui/data-table/data-table';
+import { SaveButton } from '../../../shared/ui/button/save-button/save-button';
 import { UserEditDialog } from '../user-edit-dialog/user-edit-dialog';
 
 type UserRow = {
@@ -27,7 +28,7 @@ function toRow(user: UserListItem): UserRow {
 }
 
 @Component({
-  imports: [DataTable, UserEditDialog, FormField, NgIcon],
+  imports: [DataTable, UserEditDialog, FormField, NgIcon, SaveButton],
   providers: [provideIcons({ lucideSearch })],
   selector: 'app-users-page',
   templateUrl: './users-page.html',
@@ -67,6 +68,7 @@ export class UsersPage {
     this.users.isLoading() ? 'Chargement...' : 'Aucun utilisateur trouvé.',
   );
 
+  protected readonly creating = signal(false);
   protected readonly editing = signal<UserListItem | undefined>(undefined);
   protected readonly editLabel = (row: UserRow) => `Modifier ${row.name}`;
 
@@ -94,6 +96,11 @@ export class UsersPage {
 
   protected edit(row: UserRow): void {
     this.editing.set(this.items().find((user) => user.id === row.id));
+  }
+
+  protected closeDialog(): void {
+    this.creating.set(false);
+    this.editing.set(undefined);
   }
 
   protected onSaved(): void {
