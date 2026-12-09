@@ -9,7 +9,13 @@ export const routes: Routes = [
     canMatch: [guestGuard],
     loadComponent: () => import('./components/auth/sign-in/sign-in').then((m) => m.SignIn),
   },
-  // { path: 'forgot-password', loadComponent: () => import('./components/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword) }, // TODO: à créer
+  {
+    path: 'forgot-password',
+    title: 'Mot de passe oublié · Kinetik',
+    canMatch: [guestGuard],
+    loadComponent: () =>
+      import('./components/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
+  },
   // { path: 'sign-up', loadComponent: () => import('./components/auth/sign-up/sign-up').then((m) => m.SignUp) }, // TODO: à créer
 
   // Gérant / patron / admin / coach

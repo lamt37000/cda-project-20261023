@@ -8,9 +8,9 @@ export const STAFF_ROUTES: Routes = [
     path: '',
     component: ManagersCoach,
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'backoffice' },
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
-        path: 'backoffice',
+        path: 'dashboard',
         children: [
           // Page principale : gérant et patron
           {

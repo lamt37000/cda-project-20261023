@@ -1,6 +1,4 @@
-/**
- * MOK while waiting for profile management by the backend
- **/
+
 export type AccessRole = 'MANAGER' | 'COACH' | 'MEMBER' | 'ADMIN' | 'OWNER';
 
 export type MenuEntry = {
@@ -10,53 +8,49 @@ export type MenuEntry = {
   accessRoles: readonly AccessRole[];
 };
 
-/**
- * To be completed with the members' and coaches' menu
- */
 export const MENU_ENTRIES: readonly MenuEntry[] = [
-  { label: 'Accueil', icon: 'lucideHome', link: '/', accessRoles: ['MEMBER'] },
+  { label: 'Accueil', icon: 'lucideHome', link: '/home', accessRoles: ['MEMBER'] },
   { label: 'Séances', icon: 'lucideCalendarCheck', link: '/reservations', accessRoles: ['MEMBER'] },
   { label: 'Suivi', icon: 'lucideActivity', link: '/activities-view', accessRoles: ['MEMBER'] },
   { label: 'formules', icon: 'lucideCreditCard', link: '/subscriptions', accessRoles: ['MEMBER'] },
-
   {
     label: 'Tableau de bord',
     icon: 'lucideLayoutDashboard',
-    link: '/backoffice',
+    link: '/dashboard',
     accessRoles: ['MANAGER', 'OWNER'],
   },
-  { label: 'Utilisateurs', icon: 'lucideUsers', link: '/backoffice/users', accessRoles: ['MANAGER', 'OWNER'] },
+  { label: 'Utilisateurs', icon: 'lucideUsers', link: '/users', accessRoles: ['MANAGER', 'OWNER'] },
   {
     label: 'Abonnements',
     icon: 'lucideCreditCard',
-    link: '/backoffice/subscriptions',
+    link: '/subscriptions',
     accessRoles: ['MANAGER'],
   },
-  { label: 'Finances', icon: 'lucideWallet', link: '/backoffice/payments', accessRoles: ['MANAGER', 'OWNER'] },
-  { label: 'Matériel', icon: 'lucideDumbbell', link: '/backoffice/resources', accessRoles: ['MANAGER', 'OWNER'] },
-  { label: 'Salles', icon: 'lucideDoorOpen', link: '/backoffice/rooms', accessRoles: ['MANAGER', 'OWNER'] },
+  { label: 'Finances', icon: 'lucideWallet', link: '/payments', accessRoles: ['MANAGER', 'OWNER'] },
+  { label: 'Matériel', icon: 'lucideDumbbell', link: '/resources', accessRoles: ['MANAGER', 'OWNER'] },
+  { label: 'Salles', icon: 'lucideDoorOpen', link: '/rooms', accessRoles: ['MANAGER', 'OWNER'] },
   {
     label: 'Cours',
     icon: 'lucideMessageSquare',
-    link: '/backoffice/lessons',
+    link: '/lessons',
     accessRoles: ['MANAGER', 'OWNER'],
   },
   {
     label: 'Plannings',
     icon: 'lucideCalendar',
-    link: '/backoffice/sessions',
+    link: '/sessions',
     accessRoles: ['MANAGER', 'OWNER'],
   },
   {
     label: 'Statistiques',
     icon: 'lucideChartColumn',
-    link: '/backoffice',
+    link: '/statistics',
     accessRoles: ['MANAGER','OWNER'],
   },
   {
     label: 'Mon profil',
     icon: 'lucideUser',
-    link: '/backoffice/profile',
+    link: '/profile',
     accessRoles: ['MANAGER', 'COACH', 'MEMBER', 'ADMIN', 'OWNER'],
   },
 ];
