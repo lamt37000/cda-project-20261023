@@ -35,6 +35,5 @@
     "source=claude-code-config-${devcontainerId},target=/home/node/.claude,type=volume",
     "source=copilot-config-${devcontainerId},target=/home/node/.copilot,type=volume"
   ],
-  "postCreateCommand": "bash /workspace/.devcontainer/postCreateCommand.sh",
-  "postStartCommand": "bash /workspace/.devcontainer/postStartCommand.sh"
+  "postCreateCommand": "bash /workspace/.devcontainer/postCreateCommand.sh"
 }

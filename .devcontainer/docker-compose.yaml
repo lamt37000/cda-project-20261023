@@ -8,7 +8,7 @@ services:
       - frontend-node-modules:/workspace/frontend/node_modules
     working_dir: /workspace/frontend
     # Runs the start script (npm install if needed + ng serve), then keeps the container alive.
-    command: ["bash", "-c", "bash /workspace/.devcontainer/postStartCommand.sh; exec sleep infinity"]
+    command: ["bash", "-c", "bash /workspace/.devcontainer/start.sh; exec sleep infinity"]
     init: true
     ports:
       - "4200:4200"

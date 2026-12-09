@@ -6,6 +6,7 @@ RUN apt-get update \
         openssh-client \
         ca-certificates \
         curl \
+        procps \
         && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /workspace/frontend/node_modules \
