@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideFrenchLocale } from '../../../shared/locale';
 import { HomePage } from './home-page';
 import { MemberHomeData } from './member-home-data';
 import {
@@ -22,25 +23,26 @@ function fakeData() {
     }),
     nextSession: signal<NextSession | undefined>({
       course: 'Cross training',
-      details: 'Lun. 9 novembre · 09:00 · Salle 1',
+      start: '2026-11-09T09:00:00',
+      room: 'Salle 1',
       coach: 'Camille R.',
       status: 'CONFIRMED',
     }),
     subscription: signal<SubscriptionSummary | undefined>({
       name: 'Mensuel',
-      endDate: '1 décembre 2026',
+      endDate: '2026-12-01',
     }),
     bookings: signal<BookingRow[]>([
       {
         id: 1,
         course: 'Cross training',
-        when: 'Lun. 9 nov. · 09:00',
+        start: '2026-11-09T09:00:00',
         room: 'Salle 1',
         status: 'CONFIRMED',
       },
     ]),
     activities: signal<ActivityRow[]>([
-      { id: 1, title: 'Cross training', details: 'Lun. 2 nov. · 60 min' },
+      { id: 1, title: 'Cross training', date: '2026-11-02', durationMinutes: 60 },
     ]),
   };
 }
@@ -54,7 +56,11 @@ describe('HomePage', () => {
     data = fakeData();
     await TestBed.configureTestingModule({
       imports: [HomePage],
-      providers: [provideRouter([]), { provide: MemberHomeData, useValue: data }],
+      providers: [
+        provideRouter([]),
+        provideFrenchLocale(),
+        { provide: MemberHomeData, useValue: data },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomePage);
@@ -77,7 +83,7 @@ describe('HomePage', () => {
 
   it('displays the data of MemberHomeData', () => {
     expect(element.querySelector('app-goal-card')?.textContent).toContain('2/3');
-    expect(element.textContent).toContain('Lun. 9 novembre · 09:00 · Salle 1');
+    expect(element.textContent).toContain('lun. 9 novembre · 09:00 · Salle 1');
     expect(element.textContent).toContain('Avec Camille R.');
     expect(element.textContent).toContain("Actif jusqu'au 1 décembre 2026");
     expect(element.querySelectorAll('app-upcoming-bookings tbody tr').length).toBe(1);

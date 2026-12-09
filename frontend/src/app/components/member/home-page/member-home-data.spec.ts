@@ -10,16 +10,17 @@ describe('MemberHomeData', () => {
   });
 
   it('lists the planned bookings of the member, soonest first', () => {
-    expect(service.bookings().map((row) => [row.course, row.when, row.room, row.status])).toEqual([
-      ['Cross training', 'Lun. 9 nov. · 09:00', 'Salle 1', 'CONFIRMED'],
-      ['Musculation', 'Mer. 11 nov. · 17:00', 'Salle principale', 'PENDING'],
+    expect(service.bookings().map((row) => [row.course, row.start, row.room, row.status])).toEqual([
+      ['Cross training', '2026-11-09T09:00:00', 'Salle 1', 'CONFIRMED'],
+      ['Musculation', '2026-11-11T17:00:00', 'Salle principale', 'PENDING'],
     ]);
   });
 
   it('gives the next session', () => {
     expect(service.nextSession()).toEqual({
       course: 'Cross training',
-      details: 'Lun. 9 novembre · 09:00 · Salle 1',
+      start: '2026-11-09T09:00:00',
+      room: 'Salle 1',
       coach: expect.stringMatching(/^\S+ \S\.$/),
       status: 'CONFIRMED',
     });
@@ -34,6 +35,6 @@ describe('MemberHomeData', () => {
   });
 
   it('gives the active subscription', () => {
-    expect(service.subscription()).toEqual({ name: 'Mensuel', endDate: '1 décembre 2026' });
+    expect(service.subscription()).toEqual({ name: 'Mensuel', endDate: '2026-12-01' });
   });
 });

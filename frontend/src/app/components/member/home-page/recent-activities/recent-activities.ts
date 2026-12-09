@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -6,7 +7,7 @@ import { ActivityRow } from '../member-home.models';
 
 /** "Activité récente" list with the link to record a new activity. */
 @Component({
-  imports: [RouterLink, HlmButtonImports, HlmCardImports],
+  imports: [DatePipe, RouterLink, HlmButtonImports, HlmCardImports],
   selector: 'app-recent-activities',
   host: { class: 'block' },
   template: `
@@ -20,7 +21,9 @@ import { ActivityRow } from '../member-home.models';
             @for (row of rows(); track row.id) {
               <li class="border-t py-2.5">
                 <p class="text-[15px] font-semibold">{{ row.title }}</p>
-                <p class="text-muted-foreground text-[13px]">{{ row.details }}</p>
+                <p class="text-muted-foreground text-[13px]">
+                  {{ row.date | date: 'EEE d MMM' }} · {{ row.durationMinutes }} min
+                </p>
               </li>
             }
           </ul>

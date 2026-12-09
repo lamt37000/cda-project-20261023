@@ -21,7 +21,9 @@
     <div hlmCardContent>
       @if (data.nextSession(); as session) {
         <p class="text-xl font-semibold">{{ session.course }}</p>
-        <p class="text-muted-foreground">{{ session.details }}</p>
+        <p class="text-muted-foreground">
+          {{ session.start | date: 'EEE d MMMM · HH:mm' }} · {{ session.room }}
+        </p>
         @if (session.coach) {
           <p class="text-muted-foreground">Avec {{ session.coach }}</p>
         }
@@ -39,7 +41,7 @@
       @if (data.subscription(); as sub) {
         <div>
           <p class="text-xl font-semibold">{{ sub.name }}</p>
-          <p class="text-muted-foreground">Actif jusqu'au {{ sub.endDate }}</p>
+          <p class="text-muted-foreground">Actif jusqu'au {{ sub.endDate | date: 'd MMMM y' }}</p>
         </div>
         <a routerLink="/subscriptions" class="text-info font-medium underline"
           >Gérer mon abonnement</a

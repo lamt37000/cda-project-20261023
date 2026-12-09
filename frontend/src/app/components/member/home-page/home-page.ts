@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -14,6 +15,7 @@ import { UpcomingBookings } from './upcoming-bookings/upcoming-bookings';
 /** Member home: goal, next session, subscription, bookings and recent activity (#53). */
 @Component({
   imports: [
+    DatePipe,
     RouterLink,
     NgIcon,
     HlmBadgeImports,

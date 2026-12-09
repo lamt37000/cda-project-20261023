@@ -85,6 +85,14 @@ Before you consider a change done, run `npm run lint`, `npm test` and `npm run b
 - Use the async pipe for observables.
 - Do not assume globals such as `new Date()` are available in templates.
 
+### Locale (dates, numbers, prices)
+
+- The default locale is French: `provideFrenchLocale()` (`src/app/shared/locale.ts`) sets `LOCALE_ID` to `fr-FR` in `app.config.ts`.
+- Format dates, numbers and prices with Angular pipes (`date`, `currency`, `number`, `percent`) or `formatDate` / `formatCurrency`. Do not write custom date or number formatting helpers.
+- Pass raw values (ISO date strings, numbers) to the template and format them there, e.g. `{{ start | date: 'EEE d MMM · HH:mm' }}` → `lun. 9 nov. · 09:00`.
+- A page that needs another locale passes it to the pipe (`date: 'short' : undefined : 'en-US'`) or provides its own `LOCALE_ID`.
+- In the tests of a component that uses these pipes, add `provideFrenchLocale()` to the `providers`; otherwise the output is in English.
+
 ### Services
 
 - Single responsibility per service.

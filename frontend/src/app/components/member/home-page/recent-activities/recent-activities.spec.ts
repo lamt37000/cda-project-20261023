@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideFrenchLocale } from '../../../../shared/locale';
 import { RecentActivities } from './recent-activities';
 
 describe('RecentActivities', () => {
@@ -8,7 +9,7 @@ describe('RecentActivities', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RecentActivities],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), provideFrenchLocale()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RecentActivities);
@@ -16,13 +17,13 @@ describe('RecentActivities', () => {
 
   it('lists the activities', async () => {
     fixture.componentRef.setInput('rows', [
-      { id: 1, title: 'Cross training', details: 'Lun. 2 nov. · 60 min · ressenti 4/5' },
+      { id: 1, title: 'Cross training', date: '2026-11-02', durationMinutes: 60 },
     ]);
     await fixture.whenStable();
     const items = (fixture.nativeElement as HTMLElement).querySelectorAll('li');
 
     expect(items.length).toBe(1);
-    expect(items[0].textContent).toContain('60 min · ressenti 4/5');
+    expect(items[0].textContent).toContain('lun. 2 nov. · 60 min');
   });
 
   it('shows an empty state and keeps the record link', async () => {

@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
@@ -7,7 +8,7 @@ import { BookingRow } from '../member-home.models';
 
 /** "Mes prochaines réservations" table. */
 @Component({
-  imports: [RouterLink, HlmBadgeImports, HlmCardImports],
+  imports: [DatePipe, RouterLink, HlmBadgeImports, HlmCardImports],
   selector: 'app-upcoming-bookings',
   host: { class: 'block' },
   template: `
@@ -35,7 +36,7 @@ import { BookingRow } from '../member-home.models';
               @for (row of rows(); track row.id) {
                 <tr class="border-t">
                   <td class="py-3.5 pr-2 font-medium">{{ row.course }}</td>
-                  <td class="px-2 py-3.5">{{ row.when }}</td>
+                  <td class="px-2 py-3.5">{{ row.start | date: 'EEE d MMM · HH:mm' }}</td>
                   <td class="px-2 py-3.5">{{ row.room }}</td>
                   <td class="py-3 pl-2">
                     @if (row.status === 'CONFIRMED') {

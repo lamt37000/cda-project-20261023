@@ -3,6 +3,7 @@ import { BookingStatus } from '../../../models/booking.models';
 /**
  * Display data of the member home page.
  * Cards only read these types: when the data model changes, only MemberHomeData has to change.
+ * Dates are ISO strings: the templates format them with the `date` pipe.
  */
 
 export type GoalSummary = {
@@ -15,23 +16,24 @@ export type GoalSummary = {
 
 export type NextSession = {
   course: string;
-  /** `Lun. 9 novembre · 09:00 · Salle 1` */
-  details: string;
+  /** ISO date-time */
+  start: string;
+  room: string;
   coach: string;
   status: BookingStatus;
 };
 
 export type SubscriptionSummary = {
   name: string;
-  /** `1 décembre 2026` */
+  /** ISO date */
   endDate: string;
 };
 
 export type BookingRow = {
   id: number;
   course: string;
-  /** `Lun. 9 nov. · 09:00` */
-  when: string;
+  /** ISO date-time */
+  start: string;
   room: string;
   status: BookingStatus;
 };
@@ -39,6 +41,7 @@ export type BookingRow = {
 export type ActivityRow = {
   id: number;
   title: string;
-  /** `Lun. 2 nov. · 60 min` */
-  details: string;
+  /** ISO date */
+  date: string;
+  durationMinutes: number;
 };

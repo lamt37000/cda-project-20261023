@@ -7,7 +7,6 @@ import { PersonSubscriptionMock } from '../../../services/mock/person-subscripti
 import { RoomMock } from '../../../services/mock/room-mock';
 import { SessionMock } from '../../../services/mock/session-mock';
 import { SubscriptionMock } from '../../../services/mock/subscription-mock';
-import { formatDay, formatFullDate, formatTime } from './date-format';
 import {
   ActivityRow,
   BookingRow,
@@ -45,8 +44,8 @@ export class MemberHomeData {
 
   // TODO(#53): read SESSION_HISTORY once the data model is settled. Example values until then.
   readonly activities = signal<ActivityRow[]>([
-    { id: 1, title: 'Cross training', details: 'Lun. 2 nov. · 60 min' },
-    { id: 2, title: 'Entraînement libre', details: 'Jeu. 29 oct. · 45 min' },
+    { id: 1, title: 'Cross training', date: '2026-11-02', durationMinutes: 60 },
+    { id: 2, title: 'Entraînement libre', date: '2026-10-29', durationMinutes: 45 },
   ]).asReadonly();
 
   /** Not cancelled bookings of planned sessions, soonest first. */
@@ -65,7 +64,7 @@ export class MemberHomeData {
     this.upcoming().map(({ booking, session }) => ({
       id: booking.id,
       course: this.courseMock.getById(session.courseId)?.name ?? '',
-      when: `${formatDay(session.startDatetime)} · ${formatTime(session.startDatetime)}`,
+      start: session.startDatetime,
       room: this.roomMock.getById(session.roomId)?.label ?? '',
       status: booking.status,
     })),
@@ -80,11 +79,8 @@ export class MemberHomeData {
     const coach = this.personMock.getById(session.professorId);
     return {
       course: this.courseMock.getById(session.courseId)?.name ?? '',
-      details: [
-        formatDay(session.startDatetime, true),
-        formatTime(session.startDatetime),
-        this.roomMock.getById(session.roomId)?.label ?? '',
-      ].join(' · '),
+      start: session.startDatetime,
+      room: this.roomMock.getById(session.roomId)?.label ?? '',
       coach: coach ? `${coach.firstName} ${coach.lastName.charAt(0)}.` : '',
       status: booking.status,
     };
@@ -97,7 +93,7 @@ export class MemberHomeData {
     }
     return {
       name: this.subscriptionMock.getById(current.subscriptionId)?.name ?? '',
-      endDate: formatFullDate(current.endDate),
+      endDate: current.endDate,
     };
   });
 }
