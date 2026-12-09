@@ -1,12 +1,31 @@
-<div class="grid gap-6 xl:grid-row-3">
-  <div class="flex flex-row gap-6">
-   
-    
-  </div>
-  
-  <div class="flex flex-row gap-6">
+<app-container-header class="mb-[15px] block"
+  headerTitle="Tableau de bord"
+  headerSubTitle="Bienvenue sur votre espace KINETIK"
+/>
 
-    <app-chart-card [data]="userMock.weeklyActivity()" />
-    <app-chart-card [data]="userMock.subscriptionsBreakdown()" />
+<div class="grid gap-4">
+  <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+    @for (card of cards(); track card.title) {
+      <app-stat-card
+        [icon]="card.icon"
+        [label]="card.title"
+        [value]="card.value"
+        [trend]="card.trend"
+      />
+    }
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+    <app-chart-card
+      class="min-w-0 md:col-span-2"
+      [data]="userMock.weeklyActivity()"
+      [height]="140"
+    />
+    <app-chart-card class="min-w-0" [data]="userMock.subscriptionsBreakdown()" [height]="130" />
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+    <app-upcoming-sessions class="min-w-0 md:col-span-2" />
+    <app-alerts-card class="min-w-0" />
   </div>
 </div>
