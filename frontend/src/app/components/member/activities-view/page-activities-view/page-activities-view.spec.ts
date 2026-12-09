@@ -35,7 +35,7 @@ describe('PageActivitiesView', () => {
   });
 
   it('should display the activity table', () => {
-    expect(element.querySelector('app-activity-table')).toBeTruthy();
+    expect(element.querySelector('app-data-table')).toBeTruthy();
   });
 
   it('should display the goal card in the sidebar', () => {

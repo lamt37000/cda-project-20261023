@@ -14,7 +14,15 @@
 
     <app-chart-card [data]="data.chart()" />
 
-    <app-activity-table [rows]="data.rows()" />
+    <section>
+      <h2 class="mb-4 text-lg font-semibold">Historique de mes activités</h2>
+      <app-data-table
+        caption="Historique de mes activités"
+        [data]="data.rows()"
+        [columns]="data.columns"
+        [totalItems]="data.rows().length"
+      />
+    </section>
   </div>
 
   <aside class="flex flex-col gap-6">

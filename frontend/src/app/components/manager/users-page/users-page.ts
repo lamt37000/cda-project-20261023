@@ -83,7 +83,7 @@ export class UsersPage {
     {
       accessorKey: 'status',
       header: 'Statut',
-      style: { tone: (status) => (status === 'Actif' ? 'success' : 'danger') },
+      style: { tone: (status: string) => (status === 'Actif' ? 'success' : 'danger') },
     },
   ];
 
