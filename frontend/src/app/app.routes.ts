@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { guestGuard, MEMBER_ROLES, roleGuard, STAFF_ROLES } from './guards/role.guard';
+import { MEMBER_ROLES, roleGuard, STAFF_ROLES } from './guards/role.guard';
 
 export const routes: Routes = [
   // Pages sans mise en page : AVANT les profils, sinon le '**' d'un profil les attrape
