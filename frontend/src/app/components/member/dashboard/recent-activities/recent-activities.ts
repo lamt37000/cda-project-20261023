@@ -3,7 +3,7 @@ import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
-import { ActivityRow } from '../member-home.models';
+import { ActivityRow } from '../member-dashboard.models';
 
 /** "Activité récente" list with the link to record a new activity. */
 @Component({

@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { BOOKING_STATUS_LABELS } from '../../../../models/booking.models';
-import { BookingRow } from '../member-home.models';
+import { BookingRow } from '../member-dashboard.models';
 
 /** "Mes prochaines réservations" table. */
 @Component({

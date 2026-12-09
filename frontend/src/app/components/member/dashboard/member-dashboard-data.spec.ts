@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { BookingMock } from '../../../services/mock/booking-mock';
-import { MemberHomeData } from './member-home-data';
+import { MemberDashboardData } from './member-dashboard-data';
 
-describe('MemberHomeData', () => {
-  let service: MemberHomeData;
+describe('MemberDashboardData', () => {
+  let service: MemberDashboardData;
 
   beforeEach(() => {
-    service = TestBed.inject(MemberHomeData);
+    service = TestBed.inject(MemberDashboardData);
   });
 
   it('lists the planned bookings of the member, soonest first', () => {

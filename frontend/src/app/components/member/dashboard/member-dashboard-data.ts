@@ -13,14 +13,14 @@ import {
   GoalSummary,
   NextSession,
   SubscriptionSummary,
-} from './member-home.models';
+} from './member-dashboard.models';
 
 /**
- * Single source of the member home page data.
+ * Single source of the member dashboard data.
  * Replace the content of this service (mocks → API) without touching the cards.
  */
 @Service()
-export class MemberHomeData {
+export class MemberDashboardData {
   // Only the current member's rows are read (until there is a backend and a session).
   private readonly personId = CURRENT_MEMBER_ID;
 

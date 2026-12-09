@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmCardImports } from '@spartan-ng/helm/card';
-import { GoalSummary } from '../member-home.models';
+import { GoalSummary } from '../member-dashboard.models';
 
 /** Dark card with a progress ring: result of the member's current goal. */
 @Component({

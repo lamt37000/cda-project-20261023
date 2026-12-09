@@ -8,7 +8,7 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { BOOKING_STATUS_LABELS } from '../../../models/booking.models';
 import { ContainerHeader } from '../../Shared/container-header/container-header';
 import { GoalCard } from './goal-card/goal-card';
-import { MemberHomeData } from './member-home-data';
+import { MemberDashboardData } from './member-dashboard-data';
 import { RecentActivities } from './recent-activities/recent-activities';
 import { UpcomingBookings } from './upcoming-bookings/upcoming-bookings';
 
@@ -26,10 +26,10 @@ import { UpcomingBookings } from './upcoming-bookings/upcoming-bookings';
     RecentActivities,
   ],
   providers: [provideIcons({ lucideCheck })],
-  selector: 'app-home-page',
-  templateUrl: './home-page.html',
+  selector: 'app-member-dashboard',
+  templateUrl: './dashboard.html',
 })
-export class HomePage {
-  protected readonly data = inject(MemberHomeData);
+export class MemberDashboard {
+  protected readonly data = inject(MemberDashboardData);
   protected readonly statusLabels = BOOKING_STATUS_LABELS;
 }

@@ -1,8 +1,8 @@
 import { BookingStatus } from '../../../models/booking.models';
 
 /**
- * Display data of the member home page.
- * Cards only read these types: when the data model changes, only MemberHomeData has to change.
+ * Display data of the member dashboard.
+ * Cards only read these types: when the data model changes, only MemberDashboardData has to change.
  * Dates are ISO strings: the templates format them with the `date` pipe.
  */
 

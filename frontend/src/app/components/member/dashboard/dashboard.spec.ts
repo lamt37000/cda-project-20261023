@@ -1,15 +1,15 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { HomePage } from './home-page';
-import { MemberHomeData } from './member-home-data';
+import { MemberDashboard } from './dashboard';
+import { MemberDashboardData } from './member-dashboard-data';
 import {
   ActivityRow,
   BookingRow,
   GoalSummary,
   NextSession,
   SubscriptionSummary,
-} from './member-home.models';
+} from './member-dashboard.models';
 
 function fakeData() {
   return {
@@ -46,19 +46,19 @@ function fakeData() {
   };
 }
 
-describe('HomePage', () => {
-  let fixture: ComponentFixture<HomePage>;
+describe('MemberDashboard', () => {
+  let fixture: ComponentFixture<MemberDashboard>;
   let element: HTMLElement;
   let data: ReturnType<typeof fakeData>;
 
   beforeEach(async () => {
     data = fakeData();
     await TestBed.configureTestingModule({
-      imports: [HomePage],
-      providers: [provideRouter([]), { provide: MemberHomeData, useValue: data }],
+      imports: [MemberDashboard],
+      providers: [provideRouter([]), { provide: MemberDashboardData, useValue: data }],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(HomePage);
+    fixture = TestBed.createComponent(MemberDashboard);
     await fixture.whenStable();
     element = fixture.nativeElement as HTMLElement;
   });
@@ -76,7 +76,7 @@ describe('HomePage', () => {
     ]);
   });
 
-  it('displays the data of MemberHomeData', () => {
+  it('displays the data of MemberDashboardData', () => {
     expect(element.querySelector('app-goal-card')?.textContent).toContain('2/3');
     expect(element.textContent).toContain('lun. 9 novembre · 09:00 · Salle 1');
     expect(element.textContent).toContain('Avec Camille R.');
