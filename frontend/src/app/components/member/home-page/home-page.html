@@ -1,12 +1,12 @@
 <app-container-header headerTitle="Bonjour !" headerSubTitle="Prêt pour votre prochaine séance ?" />
 
 <div class="mt-5 grid gap-4 lg:grid-cols-3">
-  <app-goal-card [progress]="goalProgress()" />
+  <app-goal-card [goal]="data.goal()" />
 
   <section hlmCard>
     <div hlmCardHeader>
       <h2 hlmCardTitle class="font-semibold">Prochaine séance</h2>
-      @if (nextSession(); as session) {
+      @if (data.nextSession(); as session) {
         <div hlmCardAction>
           @if (session.status === 'CONFIRMED') {
             <span hlmBadge class="bg-success-light text-success">
@@ -19,7 +19,7 @@
       }
     </div>
     <div hlmCardContent>
-      @if (nextSession(); as session) {
+      @if (data.nextSession(); as session) {
         <p class="text-xl font-semibold">{{ session.course }}</p>
         <p class="text-muted-foreground">{{ session.details }}</p>
         @if (session.coach) {
@@ -36,7 +36,7 @@
       <h2 hlmCardTitle class="font-semibold">Mon abonnement</h2>
     </div>
     <div hlmCardContent class="flex flex-col gap-2">
-      @if (subscription(); as sub) {
+      @if (data.subscription(); as sub) {
         <div>
           <p class="text-xl font-semibold">{{ sub.name }}</p>
           <p class="text-muted-foreground">Actif jusqu'au {{ sub.endDate }}</p>
@@ -53,6 +53,6 @@
 </div>
 
 <div class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-  <app-upcoming-bookings [rows]="bookingRows()" />
-  <app-recent-activities [rows]="activityRows()" />
+  <app-upcoming-bookings [rows]="data.bookings()" />
+  <app-recent-activities [rows]="data.activities()" />
 </div>

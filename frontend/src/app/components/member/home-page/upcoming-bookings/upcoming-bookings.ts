@@ -2,16 +2,8 @@ import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmCardImports } from '@spartan-ng/helm/card';
-import { BOOKING_STATUS_LABELS, BookingStatus } from '../../../../models/booking.models';
-
-export type BookingRow = {
-  id: number;
-  course: string;
-  /** `Lun. 9 nov. · 09:00` */
-  when: string;
-  room: string;
-  status: BookingStatus;
-};
+import { BOOKING_STATUS_LABELS } from '../../../../models/booking.models';
+import { BookingRow } from '../member-home.models';
 
 /** "Mes prochaines réservations" table. */
 @Component({

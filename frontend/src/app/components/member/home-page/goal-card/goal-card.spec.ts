@@ -15,12 +15,11 @@ describe('GoalCard', () => {
   });
 
   it('shows the goal result with an accessible ring', async () => {
-    fixture.componentRef.setInput('progress', {
+    fixture.componentRef.setInput('goal', {
       title: 'Objectif de la semaine',
       achieved: 2,
       target: 3,
       unit: 'séances / semaine',
-      percent: 67,
       message: "Plus qu'une séance pour l'atteindre",
     });
     await fixture.whenStable();
@@ -38,7 +37,7 @@ describe('GoalCard', () => {
   });
 
   it('shows an empty state without goal', async () => {
-    fixture.componentRef.setInput('progress', undefined);
+    fixture.componentRef.setInput('goal', undefined);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
 

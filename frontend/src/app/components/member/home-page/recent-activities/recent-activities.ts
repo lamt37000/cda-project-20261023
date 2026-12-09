@@ -2,13 +2,7 @@ import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
-
-export type ActivityRow = {
-  id: number;
-  title: string;
-  /** `Lun. 2 nov. · 60 min · ressenti 4/5 · Kettlebell` */
-  details: string;
-};
+import { ActivityRow } from '../member-home.models';
 
 /** "Activité récente" list with the link to record a new activity. */
 @Component({
