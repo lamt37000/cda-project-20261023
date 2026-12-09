@@ -66,7 +66,7 @@ Configuration files live in `.devcontainer/`:
 | `devcontainer.json` | Main Dev Container settings (extensions, env vars, mounts) |
 | `docker-compose.yaml` | Service, volume and port definitions |
 | `Dockerfile` | Image definition |
-| `postCreateCommand.sh` | Runs once after the container is created (installs Angular skills) |
+| `postCreateCommand.sh` | Runs once after the container is created (restores Angular skills from `skills-lock.json`) |
 | `start.sh` | Runs on every start from the compose `command`: `npm install` if the lockfile changed, then `ng serve` |
 
 ### Common tasks
@@ -151,7 +151,7 @@ MCP servers are configured at the repository root, one file per tool (same conte
 
 Current servers: `angular-cli` (official Angular CLI MCP, read-only) and `serena` (code navigation, installed in the Dev Container). Both target `frontend/`, so they work wherever the agent is started. Claude Code asks you to approve project MCP servers the first time.
 
-Angular skills (`frontend/.claude/skills/`) are installed by the Dev Container's `postCreateCommand.sh`.
+Angular skills (`frontend/.claude/skills/`) are not committed: the Dev Container's `postCreateCommand.sh` restores them at the versions pinned in `frontend/skills-lock.json` (`npx skills install`). To upgrade them, run `npx skills update` in `frontend/` and commit `skills-lock.json`.
 
 #### 4. Auth
 le même mot de passe de test : Kinetik2026!
