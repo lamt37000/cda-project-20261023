@@ -152,3 +152,18 @@ MCP servers are configured at the repository root, one file per tool (same conte
 Current servers: `angular-cli` (official Angular CLI MCP, read-only) and `serena` (code navigation, installed in the Dev Container). Both target `frontend/`, so they work wherever the agent is started. Claude Code asks you to approve project MCP servers the first time.
 
 Angular skills (`frontend/.claude/skills/`) are installed by the Dev Container's `postCreateCommand.sh`.
+
+#### 4. Auth
+le même mot de passe de test : Kinetik2026!
+
+E-mail	Nom	Rôle	Remarque
+helene.garnier@mail.fr	Hélène Garnier	Patron (OWNER)	Back-office complet
+thomas.petit@mail.fr	Thomas Petit	Manager	Back-office complet
+sophie.martin@mail.fr	Sophie Martin	Coach	Back-office
+camille.rousseau@mail.fr	Camille Rousseau	Coach	Back-office
+thomas.bernard@mail.fr	Thomas Bernard	Coach	Back-office
+jean.dupont@mail.fr	Jean Dupont	Adhérent	Espace adhérent
+marie.durand@mail.fr	Marie Durand	Adhérent	Espace adhérent
+alice.doe@mail.fr	Alice Doe	Adhérent	Espace adhérent
+michel.doe@mail.fr	Michel Doe	Adhérent	Espace adhérent
+paul.leroy@mail.fr	Paul Leroy	Adhérent	Compte inactif : la connexion est refusée
