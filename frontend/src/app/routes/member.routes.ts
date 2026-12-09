@@ -12,6 +12,7 @@ export const MEMBER_ROUTES: Routes = [
       {
         path: '',
         pathMatch: 'full',
+        canMatch: [roleGuard(MEMBER_ROLES)],
         component: MemberDashboard,
       },
     ],
