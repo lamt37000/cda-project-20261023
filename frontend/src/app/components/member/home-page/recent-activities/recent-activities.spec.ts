@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideFrenchLocale } from '../../../../shared/locale';
 import { RecentActivities } from './recent-activities';
 
 describe('RecentActivities', () => {
@@ -9,7 +8,7 @@ describe('RecentActivities', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RecentActivities],
-      providers: [provideRouter([]), provideFrenchLocale()],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RecentActivities);

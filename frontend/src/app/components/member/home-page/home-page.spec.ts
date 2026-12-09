@@ -1,7 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideFrenchLocale } from '../../../shared/locale';
 import { HomePage } from './home-page';
 import { MemberHomeData } from './member-home-data';
 import {
@@ -56,11 +55,7 @@ describe('HomePage', () => {
     data = fakeData();
     await TestBed.configureTestingModule({
       imports: [HomePage],
-      providers: [
-        provideRouter([]),
-        provideFrenchLocale(),
-        { provide: MemberHomeData, useValue: data },
-      ],
+      providers: [provideRouter([]), { provide: MemberHomeData, useValue: data }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomePage);

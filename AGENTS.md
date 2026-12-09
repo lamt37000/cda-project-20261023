@@ -87,11 +87,11 @@ Before you consider a change done, run `npm run lint`, `npm test` and `npm run b
 
 ### Locale (dates, numbers, prices)
 
-- The default locale is French: `provideFrenchLocale()` (`src/app/shared/locale.ts`) sets `LOCALE_ID` to `fr-FR` in `app.config.ts`.
+- The source locale is French: `"i18n": { "sourceLocale": "fr" }` in `angular.json`. The CLI registers the locale data, sets `LOCALE_ID` to `fr` (in the app and in unit tests) and sets `<html lang="fr">`. Do not provide `LOCALE_ID` or call `registerLocaleData` for French.
 - Format dates, numbers and prices with Angular pipes (`date`, `currency`, `number`, `percent`) or `formatDate` / `formatCurrency`. Do not write custom date or number formatting helpers.
 - Pass raw values (ISO date strings, numbers) to the template and format them there, e.g. `{{ start | date: 'EEE d MMM · HH:mm' }}` → `lun. 9 nov. · 09:00`.
 - A page that needs another locale passes it to the pipe (`date: 'short' : undefined : 'en-US'`) or provides its own `LOCALE_ID`.
-- In the tests of a component that uses these pipes, add `provideFrenchLocale()` to the `providers`; otherwise the output is in English.
+- To read the active locale in code, inject `LOCALE_ID`.
 
 ### Services
 

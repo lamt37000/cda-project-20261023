@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideFrenchLocale } from '../../../../shared/locale';
 import { UpcomingBookings } from './upcoming-bookings';
 
 describe('UpcomingBookings', () => {
@@ -9,7 +8,7 @@ describe('UpcomingBookings', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [UpcomingBookings],
-      providers: [provideRouter([]), provideFrenchLocale()],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UpcomingBookings);
