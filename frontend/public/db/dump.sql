@@ -363,18 +363,19 @@ INSERT INTO persons (id, title_id, last_name, first_name, date_of_birth, email, 
   (9, 1, 'Doe', 'Michel', '1979-04-17', 'michel.doe@mail.fr', '06 00 00 00 09', 1, '2026-01-01 00:00:00', NULL),
   (10, 2, 'Garnier', 'Hélène', '1975-10-05', 'helene.garnier@mail.fr', '06 00 00 00 10', 1, '2026-01-01 00:00:00', NULL);
 
--- '!' is not a valid hash: seed accounts cannot sign in.
+-- Every seeded account uses the test password "Kinetik2026!" (PBKDF2-SHA256, see
+-- src/app/services/auth/password-hasher.ts). Paul Leroy (user 5) is inactive.
 INSERT INTO users (id, person_id, password_hash, is_active, email_verified, last_login_at, failed_login_attempts, locked_until, password_changed_at, gdpr_accepted_at, created_at, updated_at) VALUES
-  (1, 1, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (2, 2, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (3, 3, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (4, 4, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (5, 5, '!', 0, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (6, 6, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (7, 7, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (8, 8, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (9, 9, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (10, 10, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL);
+  (1, 1, 'pbkdf2-sha256$100000$MP4WGWI28NBoMwZmufxYBQ==$oYXgA3Ffig0G3OajFpyY9LEzqfzFUEhVB8D9YwVxcAw=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (2, 2, 'pbkdf2-sha256$100000$jYJv982AV3P/k6hJWHsooQ==$3zLKArXvssD4k5uE4Y/1Yp3W7yRST7pTv5XJo7OPwYg=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (3, 3, 'pbkdf2-sha256$100000$p3GARHCwnNL8nZNzkFznTw==$lWyuZY83oLqwOXIrJ007dHA6Rp+eyywZ4SDn3yfoh18=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (4, 4, 'pbkdf2-sha256$100000$ohpEG7cybeWGzXPiu3PCRQ==$ovRtPhOKpDx0gKBf152G7yuTXZuXF+vYMIdqpBT78PU=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (5, 5, 'pbkdf2-sha256$100000$BxLoe1Px88NeWxYL2OAXCw==$tk0MbqKTwnyZ51KY+54N0Bxoo0aJbXrG5dREcVER4QU=', 0, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (6, 6, 'pbkdf2-sha256$100000$/5dHEEI0NgpULgYruTTkuQ==$IXabVjhXkn61f/dVhgEp8ti28FQSbFB0k0WVe6Y9/3k=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (7, 7, 'pbkdf2-sha256$100000$EZRDOJakFcYiU71cJFUS0g==$asalugkz81nzjQ7Qi+6Cb4qQIli0JXx/DmHivI6vabM=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (8, 8, 'pbkdf2-sha256$100000$mmc13EvvHH+xxQRvu9C35g==$tSL8zdHUFYmA2S30rAhgnRpkzRakSHRujhujCdB4S4M=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (9, 9, 'pbkdf2-sha256$100000$+OVVqwobEAI6kpagKyQ2wA==$PsHwH/STf2A5HP6eMp0yBhC1TfHkWYvECnGw+HdpQ/4=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (10, 10, 'pbkdf2-sha256$100000$/2nWikakpzSEzku/PFk2bA==$xudx27NV8TdBp9DY+stniM1rMRtkninTMTYRNfDTpBQ=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL);
 
 INSERT INTO user_security_roles (id, user_id, security_role_id, assigned_at, assigned_by_id) VALUES
   (1, 1, 5, '2026-01-01 00:00:00', NULL),
