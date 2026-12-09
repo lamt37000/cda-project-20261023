@@ -25,6 +25,7 @@ const USERS: UserListItem[] = [
 ];
 
 type FakeService = UserService & {
+  create: ReturnType<typeof vi.fn<UserService['create']>>;
   search: ReturnType<typeof vi.fn<UserService['search']>>;
   update: ReturnType<typeof vi.fn<UserService['update']>>;
 };
@@ -34,7 +35,7 @@ function fakeService(users: UserListItem[]): FakeService {
   return {
     getAll: vi.fn(async () => users),
     getById: vi.fn(),
-    create: vi.fn(),
+    create: vi.fn<UserService['create']>(),
     update: vi.fn<UserService['update']>(async (id, changes) => ({
       ...(users.find((u) => u.id === id) as UserListItem),
       ...changes,
@@ -228,6 +229,40 @@ describe('UsersPage', () => {
     await fixture.whenStable();
 
     expect(service.update).toHaveBeenCalledWith(1, expect.objectContaining({ lastName: 'Dupont' }));
+    expect(service.search.mock.calls.length).toBe(callsBefore + 1);
+    expect(el.querySelector('app-user-edit-dialog')).toBeNull();
+  });
+
+  it('opens the empty dialog from the new user button and reloads the list after creating', async () => {
+    HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    });
+    HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
+    });
+    const service = fakeService(USERS);
+    service.create.mockImplementation(async (data) => ({ ...data, id: 99 }));
+    const fixture = await createPage(service);
+    const el: HTMLElement = fixture.nativeElement;
+    const callsBefore = service.search.mock.calls.length;
+
+    el.querySelector<HTMLButtonElement>('app-save-button button')?.click();
+    await fixture.whenStable();
+    expect(el.querySelector('dialog h2')?.textContent).toContain('Nouvel utilisateur');
+
+    const type = (id: string, value: string): void => {
+      const input = el.querySelector<HTMLInputElement>(`#${id}`) as HTMLInputElement;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    };
+    type('user-last-name', 'Nouveau');
+    type('user-first-name', 'Membre');
+    type('user-email', 'nouveau@mail.fr');
+    el.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(service.create).toHaveBeenCalledWith(expect.objectContaining({ lastName: 'Nouveau' }));
     expect(service.search.mock.calls.length).toBe(callsBefore + 1);
     expect(el.querySelector('app-user-edit-dialog')).toBeNull();
   });

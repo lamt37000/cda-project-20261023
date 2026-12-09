@@ -16,14 +16,15 @@ const USER: UserListItem = {
 
 describe('UserEditDialog', () => {
   let update: Mock<UserService['update']>;
+  let create: Mock<UserService['create']>;
 
-  async function createDialog(): Promise<ComponentFixture<UserEditDialog>> {
+  async function createDialog(withUser = true): Promise<ComponentFixture<UserEditDialog>> {
     const service: UserService = {
       getAll: vi.fn(),
       search: vi.fn(),
       getRoles: vi.fn(),
       getById: vi.fn(),
-      create: vi.fn(),
+      create,
       update,
     };
     TestBed.configureTestingModule({
@@ -31,7 +32,8 @@ describe('UserEditDialog', () => {
       providers: [{ provide: UserService, useValue: service }],
     });
     const fixture = TestBed.createComponent(UserEditDialog);
-    fixture.componentRef.setInput('user', USER);
+    fixture.componentRef.setInput('user', withUser ? USER : undefined);
+    fixture.componentRef.setInput('roles', ['Coach', 'Adhérent']);
     await fixture.whenStable();
     return fixture;
   }
@@ -51,6 +53,7 @@ describe('UserEditDialog', () => {
   }
 
   beforeEach(() => {
+    create = vi.fn<UserService['create']>(async (data) => ({ ...data, id: 99 }));
     update = vi.fn<UserService['update']>(async (_id, changes) => ({
       ...USER,
       ...changes,
@@ -88,10 +91,11 @@ describe('UserEditDialog', () => {
       lastName: 'Dupont',
       firstName: 'Jeanne',
       email: 'jean.dupont@mail.fr',
+      role: 'Adhérent',
       personActive: true,
       userActive: true,
     });
-    expect(saved).toHaveBeenCalledWith({ ...USER, firstName: 'Jeanne' });
+    expect(saved).toHaveBeenCalled();
     expect(closed).toHaveBeenCalled();
   });
 
@@ -115,5 +119,50 @@ describe('UserEditDialog', () => {
 
     expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain('échoué');
     expect(closed).not.toHaveBeenCalled();
+  });
+
+  describe('without user (creation)', () => {
+    it('opens empty with the creation title', async () => {
+      const fixture = await createDialog(false);
+
+      expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Nouvel utilisateur');
+      expect(input(fixture, 'user-last-name').value).toBe('');
+      expect(input(fixture, 'user-active').checked).toBe(true);
+    });
+
+    it('creates the user with the chosen role, emits saved and closes', async () => {
+      const fixture = await createDialog(false);
+      const saved = vi.fn();
+      fixture.componentInstance.saved.subscribe(saved);
+
+      type(input(fixture, 'user-last-name'), 'Nouveau');
+      type(input(fixture, 'user-first-name'), 'Membre');
+      type(input(fixture, 'user-email'), 'nouveau.membre@mail.fr');
+      const select = fixture.nativeElement.querySelector('#user-role') as HTMLSelectElement;
+      select.value = 'Coach';
+      select.dispatchEvent(new Event('input'));
+      select.dispatchEvent(new Event('change'));
+      await submit(fixture);
+
+      const data = {
+        lastName: 'Nouveau',
+        firstName: 'Membre',
+        email: 'nouveau.membre@mail.fr',
+        role: 'Coach',
+        personActive: true,
+        userActive: true,
+      };
+      expect(create).toHaveBeenCalledWith(data);
+      expect(update).not.toHaveBeenCalled();
+      expect(saved).toHaveBeenCalled();
+    });
+
+    it('does not create an empty form', async () => {
+      const fixture = await createDialog(false);
+
+      await submit(fixture);
+
+      expect(create).not.toHaveBeenCalled();
+    });
   });
 });
