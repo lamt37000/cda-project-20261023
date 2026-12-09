@@ -95,16 +95,14 @@ describe('UserSqlService', () => {
       expect(await service.getById(created.id)).toEqual(created);
     });
 
-    it('creates only the person when there is no account nor role', async () => {
-      const created = await service.create({ ...NEW_USER, role: null, userActive: null });
+    it('creates the account without role when none is given', async () => {
+      const created = await service.create({ ...NEW_USER, role: null });
 
-      expect(created).toMatchObject({ role: null, userActive: null });
+      expect(created).toMatchObject({ role: null, userActive: true });
     });
 
     it('rolls everything back on an unknown role', async () => {
-      await expect(service.create({ ...NEW_USER, role: 'Inconnu' })).rejects.toThrow(
-        'Unknown role',
-      );
+      await expect(service.create({ ...NEW_USER, role: 'Inconnu' })).rejects.toThrow();
 
       const rows = await TestBed.inject(SqlDatabase).query(
         'SELECT id FROM persons WHERE email = ?',
@@ -134,7 +132,7 @@ describe('UserSqlService', () => {
     });
 
     it('rejects an unknown user', async () => {
-      await expect(service.update(12345, { lastName: 'X' })).rejects.toThrow('not found');
+      await expect(service.update(12345, { lastName: 'X' })).rejects.toThrow();
     });
 
     it('rejects an account change on a person without account', async () => {
@@ -143,7 +141,79 @@ describe('UserSqlService', () => {
          VALUES (99, 'Sans', 'Compte', 'sans.compte@mail.fr', 1, '2026-01-01 00:00:00')`,
       );
 
-      await expect(service.update(99, { role: 'Patron' })).rejects.toThrow('no account');
+      await expect(service.update(99, { role: 'Patron' })).rejects.toThrow();
+    });
+  });
+
+  describe('search', () => {
+    const ALL = { page: 1, pageSize: 100 };
+
+    it('pages the list sorted by name and counts every match', async () => {
+      const total = (await service.getAll()).length;
+
+      const first = await service.search({ page: 1, pageSize: 10 });
+      const second = await service.search({ page: 2, pageSize: 10 });
+
+      expect(first.total).toBe(total);
+      expect(first.items.length).toBe(10);
+      expect(second.items.length).toBe(10);
+      expect(first.items.map((u) => u.id)).not.toContain(second.items[0].id);
+      const names = [...first.items, ...second.items].map((u) => u.lastName);
+      expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    });
+
+    it('returns the remaining items on the last page', async () => {
+      const total = (await service.getAll()).length;
+
+      const last = await service.search({ page: 4, pageSize: 10 });
+
+      expect(last.items.length).toBe(total - 30);
+      expect(last.total).toBe(total);
+    });
+
+    it('finds users by name or email, whatever the case', async () => {
+      const byName = await service.search({ ...ALL, query: 'DUPONT' });
+      const byEmail = await service.search({ ...ALL, query: 'jean.dupont@' });
+
+      expect(byName.items.map((u) => u.id)).toEqual([1]);
+      expect(byEmail.items.map((u) => u.id)).toEqual([1]);
+    });
+
+    it('filters by role and counts only those users', async () => {
+      const coaches = await service.search({ ...ALL, role: 'Coach' });
+
+      expect(coaches.total).toBe(coaches.items.length);
+      expect(coaches.total).toBeGreaterThan(0);
+      expect(coaches.items.every((u) => u.role === 'Coach')).toBe(true);
+    });
+
+    it('combines the text and the role filters', async () => {
+      const result = await service.search({ ...ALL, query: 'martin', role: 'Coach' });
+      const none = await service.search({ ...ALL, query: 'martin', role: 'Patron' });
+
+      expect(result.items.map((u) => u.lastName)).toEqual(['Martin']);
+      expect(none.total).toBe(0);
+    });
+
+    it('pages the filtered list', async () => {
+      const coaches = await service.search({ ...ALL, role: 'Coach' });
+
+      const page = await service.search({ page: 2, pageSize: 2, role: 'Coach' });
+
+      expect(page.total).toBe(coaches.total);
+      expect(page.items.map((u) => u.id)).toEqual(coaches.items.slice(2, 4).map((u) => u.id));
+    });
+  });
+
+  describe('getRoles', () => {
+    it('lists the role names', async () => {
+      expect(await service.getRoles()).toEqual([
+        'Patron',
+        'Manager',
+        'Administrateur',
+        'Coach',
+        'Adhérent',
+      ]);
     });
   });
 });

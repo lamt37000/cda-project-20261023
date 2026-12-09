@@ -1,4 +1,39 @@
 <h1 class="mb-6 text-3xl font-bold">Gestion des utilisateurs</h1>
+
+<div class="mb-6 flex gap-4">
+  <div class="relative flex-1">
+    <label for="users-search" class="sr-only">Rechercher un utilisateur</label>
+    <ng-icon
+      name="lucideSearch"
+      size="16"
+      class="text-muted-foreground pointer-events-none absolute top-1/2 left-4 -translate-y-1/2"
+      aria-hidden="true"
+    />
+    <input
+      id="users-search"
+      type="search"
+      autocomplete="off"
+      placeholder="Rechercher un utilisateur..."
+      class="border-border bg-card placeholder:text-muted-foreground h-11 w-full rounded-xl border pr-4 pl-11 text-sm focus-visible:outline-2 focus-visible:outline-brand-night-2"
+      [formField]="filters.query"
+    />
+  </div>
+
+  <div>
+    <label for="users-role" class="sr-only">Filtrer par rôle</label>
+    <select
+      id="users-role"
+      class="border-border bg-card h-11 w-52 rounded-xl border px-4 text-sm focus-visible:outline-2 focus-visible:outline-brand-night-2"
+      [formField]="filters.role"
+    >
+      <option value="">Tous les rôles</option>
+      @for (role of roles(); track role) {
+        <option [value]="role">{{ role }}</option>
+      }
+    </select>
+  </div>
+</div>
+
 @if (loadFailed()) {
   <p role="alert" class="text-destructive mb-4 text-sm">Impossible de charger les utilisateurs.</p>
 }
@@ -6,6 +41,10 @@
   caption="Liste des utilisateurs"
   [data]="rows()"
   [columns]="columns"
+  [pageSize]="pageSize"
+  [totalItems]="total()"
+  [(page)]="page"
+  [emptyMessage]="emptyMessage()"
   [editLabel]="editLabel"
   (edit)="edit($event)"
 />

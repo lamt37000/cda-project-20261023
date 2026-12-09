@@ -87,4 +87,35 @@ describe('UserApiService', () => {
 
     expect(await result).toMatchObject({ firstName: 'Jeanne' });
   });
+
+  it('searches with GET /api/users and the page, filters in the query string', async () => {
+    const result = service.search({ query: ' dupont ', role: 'Coach', page: 2, pageSize: 10 });
+
+    const request = http.expectOne((r) => r.url === '/api/users');
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('page')).toBe('2');
+    expect(request.request.params.get('pageSize')).toBe('10');
+    expect(request.request.params.get('query')).toBe('dupont');
+    expect(request.request.params.get('role')).toBe('Coach');
+    request.flush({ items: [USER], total: 11 });
+
+    expect(await result).toEqual({ items: [USER], total: 11 });
+  });
+
+  it('leaves empty filters out of the query string', async () => {
+    const result = service.search({ query: '', role: null, page: 1, pageSize: 10 });
+
+    const request = http.expectOne((r) => r.url === '/api/users');
+    expect(request.request.params.keys().sort()).toEqual(['page', 'pageSize']);
+    request.flush({ items: [], total: 0 });
+    await result;
+  });
+
+  it('gets the roles from GET /api/roles', async () => {
+    const result = service.getRoles();
+
+    http.expectOne({ method: 'GET', url: '/api/roles' }).flush(['Patron', 'Coach']);
+
+    expect(await result).toEqual(['Patron', 'Coach']);
+  });
 });
