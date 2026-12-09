@@ -56,4 +56,4 @@ export const MEMBER_ROUTES: Routes = [
       { path: '**', loadComponent: () => import('../not-found/not-found').then((m) => m.NotFound) },
     ],
   },
-];
+];*/
