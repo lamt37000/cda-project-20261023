@@ -110,7 +110,7 @@ function lineDefinition(data: ChartData) {
 
   return defineChart({
     marks: [
-      lineY(rows, { x: 'label', y: 'value', z: 'series', stroke: (row) => row.color }),
+      lineY(rows, { x: 'label', y: 'value', z: 'series', stroke: (row: ChartRow) => row.color }),
       dot(markers, { x: 'label', y: 'value', r: 6, fill: MARKER_COLOR }),
       ...goalRule(data),
     ],
@@ -145,8 +145,8 @@ function barDefinition(data: ChartData) {
         x: 'label',
         y: 'value',
         radius: 6,
-        fill: (row) => row.color,
-        stroke: (row) => (row.highlighted ? 'var(--chart-1)' : 'none'),
+        fill: (row: ChartRow) => row.color,
+        stroke: (row: ChartRow) => (row.highlighted ? 'var(--chart-1)' : 'none'),
         strokeWidth: 1.5,
       }),
       ...goalRule(data),
@@ -187,9 +187,9 @@ function donutDefinition(data: ChartData) {
         },
         marks: [
           radialArc(pie(rows, { value: 'value' }), {
-            innerRadius: ({ radius }) => radius * DONUT_HOLE,
+            innerRadius: ({ radius }: { radius: number }) => radius * DONUT_HOLE,
             key: 'label',
-            fill: (slice) => slice.color,
+            fill: (slice: ChartRow) => slice.color,
           }),
           radialText([{ ...rows[0], tooltip: center }], {
             angle: 0,

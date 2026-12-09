@@ -1,0 +1,33 @@
+<div hlmCard>
+  <div hlmCardHeader>
+    <h2 hlmCardTitle>Historique des activités</h2>
+  </div>
+  <div hlmCardContent>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-muted-foreground border-b">
+            <th class="py-2 text-left font-medium">Date</th>
+            <th class="py-2 text-left font-medium">Activité</th>
+            <th class="py-2 text-left font-medium">Durée</th>
+            <th class="py-2 text-left font-medium">Ressenti</th>
+            <th class="py-2 text-left font-medium">Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.id) {
+            <tr class="border-b last:border-0">
+              <td class="py-3">{{ row.date }}</td>
+              <td class="py-3 font-medium">{{ row.title }}</td>
+              <td class="py-3">{{ row.duration }}</td>
+              <td class="py-3">{{ row.effort }}</td>
+              <td class="py-3">
+                <span hlmBadge class="bg-success-light text-success">Finalisée</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -13,6 +13,13 @@ export const MEMBER_ROUTES: Routes = [
         pathMatch: 'full',
         component: MemberDashboard,
       },
+      {
+        path: 'activities-view',
+        loadComponent: () =>
+          import('../components/member/page-activities-view/page-activities-view').then(
+            (m) => m.PageActivitiesView,
+          ),
+      },
     ],
   },
   { path: '**', loadComponent: () => import('../not-found/not-found').then((m) => m.NotFound) },

@@ -1,0 +1,30 @@
+<app-container-header
+  headerTitle="Mon suivi"
+  [headerSubTitle]="subtitle()"
+  headerButtonLabel="+ Enregistrer une activité"
+/>
+
+<div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
+  <div class="flex flex-col gap-6">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      @for (stat of stats(); track stat.title) {
+        <app-stat-card [title]="stat.title" [value]="stat.value" />
+      }
+    </div>
+
+    <app-chart-card [data]="weeklyChart()" />
+
+    <app-activity-table [rows]="activityRows()" />
+  </div>
+
+  <aside class="flex flex-col gap-6">
+    @if (goal(); as g) {
+      <app-goal-sidebar
+        [label]="goalLabel()"
+        [endDate]="goalEndDate()"
+        [progress]="weeklyProgress()"
+      />
+    }
+  </aside>
+
+</div>
