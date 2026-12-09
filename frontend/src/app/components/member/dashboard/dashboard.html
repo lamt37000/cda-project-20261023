@@ -1,0 +1,60 @@
+<app-container-header headerTitle="Bonjour !" headerSubTitle="Prêt pour votre prochaine séance ?" />
+
+<div class="mt-5 grid gap-4 lg:grid-cols-3">
+  <app-goal-card [goal]="data.goal()" />
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h2 hlmCardTitle class="font-semibold">Prochaine séance</h2>
+      @if (data.nextSession(); as session) {
+        <div hlmCardAction>
+          @if (session.status === 'CONFIRMED') {
+            <span hlmBadge class="bg-success-light text-success">
+              <ng-icon name="lucideCheck" aria-hidden="true" />{{ statusLabels[session.status] }}
+            </span>
+          } @else {
+            <span hlmBadge class="bg-info-light text-info">{{ statusLabels[session.status] }}</span>
+          }
+        </div>
+      }
+    </div>
+    <div hlmCardContent>
+      @if (data.nextSession(); as session) {
+        <p class="text-xl font-semibold">{{ session.course }}</p>
+        <p class="text-muted-foreground">
+          {{ session.start | date: 'EEE d MMMM · HH:mm' }} · {{ session.room }}
+        </p>
+        @if (session.coach) {
+          <p class="text-muted-foreground">Avec {{ session.coach }}</p>
+        }
+      } @else {
+        <p class="text-muted-foreground">Aucune séance réservée.</p>
+      }
+    </div>
+  </section>
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h2 hlmCardTitle class="font-semibold">Mon abonnement</h2>
+    </div>
+    <div hlmCardContent class="flex flex-col gap-2">
+      @if (data.subscription(); as sub) {
+        <div>
+          <p class="text-xl font-semibold">{{ sub.name }}</p>
+          <p class="text-muted-foreground">Actif jusqu'au {{ sub.endDate | date: 'd MMMM y' }}</p>
+        </div>
+        <a routerLink="/subscriptions" class="text-info font-medium underline"
+          >Gérer mon abonnement</a
+        >
+      } @else {
+        <p class="text-muted-foreground">Aucun abonnement actif.</p>
+        <a routerLink="/subscriptions" class="text-info font-medium underline">Voir les formules</a>
+      }
+    </div>
+  </section>
+</div>
+
+<div class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+  <app-upcoming-bookings [rows]="data.bookings()" />
+  <app-recent-activities [rows]="data.activities()" />
+</div>
