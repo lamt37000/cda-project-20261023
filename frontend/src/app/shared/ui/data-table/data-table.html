@@ -77,39 +77,35 @@
         type="button"
         class="border-border bg-card hover:bg-muted flex size-8 items-center justify-center rounded-lg border disabled:opacity-50"
         aria-label="Page précédente"
-        [disabled]="currentPage() === 1"
-        (click)="goTo(currentPage() - 1)"
+        [disabled]="page() === 1"
+        (click)="page.set(page() - 1)"
       >
         <ng-icon name="lucideChevronLeft" size="16" aria-hidden="true" />
       </button>
 
-      @for (page of pages(); track $index) {
-        @if (page === 'ellipsis') {
-          <span class="text-muted-foreground flex size-8 items-center justify-center">…</span>
-        } @else {
-          <button
-            type="button"
-            class="flex size-8 items-center justify-center rounded-lg border text-[13px] font-semibold"
-            [class]="
-              page === currentPage()
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'border-border bg-card hover:bg-muted'
-            "
-            [attr.aria-label]="'Page ' + page"
-            [attr.aria-current]="page === currentPage() ? 'page' : null"
-            (click)="goTo(page)"
-          >
-            {{ page }}
-          </button>
-        }
+      @for (number of pages(); track number) {
+        <button
+          type="button"
+          class="flex size-8 items-center justify-center rounded-lg border text-[13px] font-semibold"
+          [class]="
+            number === page()
+              ? 'border-primary bg-primary text-primary-foreground'
+              : 'border-border bg-card hover:bg-muted'
+          "
+          [attr.aria-label]="'Page ' + number"
+          [attr.aria-current]="number === page() ? 'page' : null"
+          (click)="page.set(number)"
+        >
+          {{ number }}
+        </button>
       }
 
       <button
         type="button"
         class="border-border bg-card hover:bg-muted flex size-8 items-center justify-center rounded-lg border disabled:opacity-50"
         aria-label="Page suivante"
-        [disabled]="currentPage() === pageCount()"
-        (click)="goTo(currentPage() + 1)"
+        [disabled]="page() === pageCount()"
+        (click)="page.set(page() + 1)"
       >
         <ng-icon name="lucideChevronRight" size="16" aria-hidden="true" />
       </button>

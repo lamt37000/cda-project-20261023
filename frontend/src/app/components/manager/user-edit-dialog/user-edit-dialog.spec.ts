@@ -20,6 +20,8 @@ describe('UserEditDialog', () => {
   async function createDialog(): Promise<ComponentFixture<UserEditDialog>> {
     const service: UserService = {
       getAll: vi.fn(),
+      search: vi.fn(),
+      getRoles: vi.fn(),
       getById: vi.fn(),
       create: vi.fn(),
       update,
