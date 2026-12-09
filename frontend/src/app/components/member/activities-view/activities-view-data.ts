@@ -7,27 +7,16 @@ import { GoalProgress } from './goal-sidebar/goal-sidebar';
 export class ActivitiesViewData {
   readonly subtitle = signal('Novembre 2026').asReadonly();
 
-  // TODO(#53): compute from ActivityMock once the data model is settled
   readonly stats = signal([
     { title: 'Séances ce mois-ci', value: '9' },
     { title: "Temps d'entraînement", value: '7 h 30' },
     { title: 'Ressenti moyen', value: '3,3 / 5' },
   ]).asReadonly();
 
-  // TODO(#53): compute from GoalMock once the data model is settled
-  readonly goal = signal({ type: 'REGULARITY', value: 3 } as const).asReadonly();
-
   readonly goalLabel = signal('3 séances / semaine').asReadonly();
-
   readonly goalEndDate = signal('31 décembre 2026').asReadonly();
+  readonly goalProgress = signal<GoalProgress>({ done: 2, target: 3, percent: 67 }).asReadonly();
 
-  readonly weeklyProgress = signal<GoalProgress>({
-    done: 2,
-    target: 3,
-    percent: 67,
-  }).asReadonly();
-
-  // TODO(#53): compute from ActivityMock once the data model is settled
   readonly chart = signal<ChartData>({
     title: 'Séances par semaine',
     description: 'Objectif : 3 séances',
@@ -39,7 +28,6 @@ export class ActivitiesViewData {
     unit: 'séances',
   }).asReadonly();
 
-  // TODO(#53): compute from ActivityMock once the data model is settled
   readonly rows = signal<ActivityRow[]>([
     { id: 1, date: 'Lun. 2 nov.', title: 'Cross training', duration: '60 min', effort: '4 / 5' },
     { id: 2, date: 'Jeu. 30 oct.', title: 'Renforcement musculaire', duration: '45 min', effort: '3 / 5' },
