@@ -1,15 +1,9 @@
 import { Routes } from '@angular/router';
-import { guestGuard, MEMBER_ROLES, roleGuard, STAFF_ROLES } from './guards/role.guard';
+import { MEMBER_ROLES, roleGuard, STAFF_ROLES } from './guards/role.guard';
 
 export const routes: Routes = [
   // Pages sans mise en page : AVANT les profils, sinon le '**' d'un profil les attrape
-  {
-    path: 'sign-in',
-    title: 'Connexion · Kinetik',
-    canMatch: [guestGuard],
-    loadComponent: () => import('./components/auth/sign-in/sign-in').then((m) => m.SignIn),
-  },
-  // { path: 'forgot-password', loadComponent: () => import('./components/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword) }, // TODO: à créer
+  // { path: 'sign-in', loadComponent: () => import('./components/auth/sign-in/sign-in').then((m) => m.SignIn) }, // TODO: à créer
   // { path: 'sign-up', loadComponent: () => import('./components/auth/sign-up/sign-up').then((m) => m.SignUp) }, // TODO: à créer
 
   // Gérant / patron / admin / coach
