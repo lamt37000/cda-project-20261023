@@ -68,6 +68,9 @@ describe('UserApiService', () => {
       role: USER.role,
       personActive: true,
       userActive: true,
+      titleId: 1,
+      birthDate: '1990-05-14',
+      addresses: [],
     };
     const result = service.create(data);
 
@@ -109,6 +112,14 @@ describe('UserApiService', () => {
     expect(request.request.params.keys().sort()).toEqual(['page', 'pageSize']);
     request.flush({ items: [], total: 0 });
     await result;
+  });
+
+  it('gets the titles from GET /api/titles', async () => {
+    const result = service.getTitles();
+
+    http.expectOne({ method: 'GET', url: '/api/titles' }).flush([{ id: 1, label: 'M.' }]);
+
+    expect(await result).toEqual([{ id: 1, label: 'M.' }]);
   });
 
   it('gets the roles from GET /api/roles', async () => {

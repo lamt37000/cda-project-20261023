@@ -1,7 +1,15 @@
 import { inject, Service } from '@angular/core';
 import { SqlValue } from 'sql.js';
 import { Page } from '../../../models/page.models';
-import { UserListItem, UserSearch } from '../../../models/user-list.models';
+import {
+  Address,
+  AddressType,
+  UserDetails,
+  UserInput,
+  UserListItem,
+  UserSearch,
+  UserTitle,
+} from '../../../models/user-list.models';
 import { SqlDatabase } from '../sql/sql-database';
 import { UserService } from './user.service';
 
@@ -13,6 +21,16 @@ type UserRow = {
   roles: string | null;
   personActive: number;
   userActive: number | null;
+};
+
+type AddressRow = {
+  type: AddressType;
+  line2: string | null;
+  line3: string | null;
+  line4: string | null;
+  line5: string | null;
+  postalCode: string | null;
+  city: string | null;
 };
 
 const FROM_USERS = `FROM persons p
@@ -69,22 +87,63 @@ export class UserSqlService extends UserService {
     return rows.map((row) => row.name);
   }
 
-  async getById(id: number): Promise<UserListItem | undefined> {
-    const rows = await this.database.query<UserRow>(
-      `${SELECT_USERS} WHERE p.id = ? ${GROUP_USERS}`,
-      [id],
-    );
-    return rows.length > 0 ? toUserListItem(rows[0]) : undefined;
+  async getTitles(): Promise<UserTitle[]> {
+    return this.database.query<UserTitle>('SELECT id, label FROM titles ORDER BY id');
   }
 
-  /** Adds the person, its account and its role. The account has no usable password. */
-  create(data: Omit<UserListItem, 'id'>): Promise<UserListItem> {
+  async getById(id: number): Promise<UserDetails | undefined> {
+    const rows = await this.database.query<
+      UserRow & { titleId: number | null; birthDate: string | null }
+    >(
+      `SELECT p.id AS id, p.last_name AS lastName, p.first_name AS firstName, p.email AS email,
+              p.is_active AS personActive, u.is_active AS userActive,
+              p.title_id AS titleId, p.date_of_birth AS birthDate,
+              (SELECT GROUP_CONCAT(sr.name, ', ')
+                 FROM user_security_roles usr
+                 JOIN security_roles sr ON sr.id = usr.security_role_id
+                WHERE usr.user_id = u.id) AS roles
+         FROM persons p
+         LEFT JOIN users u ON u.person_id = p.id
+        WHERE p.id = ?`,
+      [id],
+    );
+    if (rows.length === 0) {
+      return undefined;
+    }
+    const addresses = await this.database.query<AddressRow>(
+      `SELECT t.code AS type, a.address_line_2 AS line2, a.address_line_3 AS line3,
+              a.address_line_4 AS line4, a.address_line_5 AS line5,
+              a.postal_code AS postalCode, a.city AS city
+         FROM addresses a
+         JOIN address_types t ON t.id = a.address_type_id
+        WHERE a.person_id = ?
+        ORDER BY t.id`,
+      [id],
+    );
+    return {
+      ...toUserListItem(rows[0]),
+      titleId: rows[0].titleId,
+      birthDate: rows[0].birthDate,
+      addresses: addresses.map(toAddress),
+    };
+  }
+
+  /** Adds the person, its account, its role and its addresses. The account has no usable password. */
+  create(data: UserInput): Promise<UserDetails> {
     return this.database.transaction(async () => {
       const now = new Date().toISOString();
       await this.database.run(
-        `INSERT INTO persons (last_name, first_name, email, is_active, created_at)
-         VALUES (?, ?, ?, ?, ?)`,
-        [data.lastName, data.firstName, data.email, data.personActive ? 1 : 0, now],
+        `INSERT INTO persons (title_id, last_name, first_name, date_of_birth, email, is_active, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [
+          data.titleId,
+          data.lastName,
+          data.firstName,
+          data.birthDate || null,
+          data.email,
+          data.personActive ? 1 : 0,
+          now,
+        ],
       );
       const [{ id }] = await this.database.query<{ id: number }>(
         'SELECT last_insert_rowid() AS id',
@@ -97,12 +156,13 @@ export class UserSqlService extends UserService {
       if (data.role) {
         await this.setRole(id, data.role, now);
       }
+      await this.setAddresses(id, data.addresses);
       return this.getExisting(id);
     });
   }
 
-  /** Only the given fields change. */
-  update(id: number, changes: Partial<Omit<UserListItem, 'id'>>): Promise<UserListItem> {
+  /** Only the given fields change. A null title or birth date clears it. */
+  update(id: number, changes: Partial<UserInput>): Promise<UserDetails> {
     return this.database.transaction(async () => {
       const now = new Date().toISOString();
       await this.database.run(
@@ -111,6 +171,8 @@ export class UserSqlService extends UserService {
              first_name = COALESCE(?, first_name),
              email = COALESCE(?, email),
              is_active = COALESCE(?, is_active),
+             title_id = CASE WHEN ? THEN ? ELSE title_id END,
+             date_of_birth = CASE WHEN ? THEN ? ELSE date_of_birth END,
              updated_at = ?
          WHERE id = ?`,
         [
@@ -118,6 +180,10 @@ export class UserSqlService extends UserService {
           changes.firstName ?? null,
           changes.email ?? null,
           changes.personActive === undefined ? null : changes.personActive ? 1 : 0,
+          changes.titleId === undefined ? 0 : 1,
+          changes.titleId ?? null,
+          changes.birthDate === undefined ? 0 : 1,
+          changes.birthDate || null,
           now,
           id,
         ],
@@ -135,8 +201,29 @@ export class UserSqlService extends UserService {
         );
         await this.setRole(id, changes.role, now);
       }
+      if (changes.addresses) {
+        await this.setAddresses(id, changes.addresses);
+      }
       return this.getExisting(id);
     });
+  }
+
+  /** Replaces the addresses of the person. An address with no field filled in is not saved. */
+  private async setAddresses(personId: number, addresses: Address[]): Promise<void> {
+    await this.database.run('DELETE FROM addresses WHERE person_id = ?', [personId]);
+    for (const a of addresses) {
+      if (
+        ![a.line2, a.line3, a.line4, a.line5, a.postalCode, a.city].some((value) => value.trim())
+      ) {
+        continue;
+      }
+      await this.database.run(
+        `INSERT INTO addresses (person_id, address_type_id, address_line_2, address_line_3,
+                                address_line_4, address_line_5, postal_code, city)
+         VALUES (?, (SELECT id FROM address_types WHERE code = ?), ?, ?, ?, ?, ?, ?)`,
+        [personId, a.type, a.line2, a.line3, a.line4, a.line5, a.postalCode, a.city],
+      );
+    }
   }
 
   private setRole(personId: number, roleName: string, now: string): Promise<number> {
@@ -150,7 +237,7 @@ export class UserSqlService extends UserService {
     );
   }
 
-  private async getExisting(id: number): Promise<UserListItem> {
+  private async getExisting(id: number): Promise<UserDetails> {
     const user = await this.getById(id);
     if (!user) {
       throw new Error(`User ${id} not found`);
@@ -186,5 +273,17 @@ function toUserListItem(row: UserRow): UserListItem {
     role: row.roles,
     personActive: row.personActive === 1,
     userActive: row.userActive === null ? null : row.userActive === 1,
+  };
+}
+
+function toAddress(row: AddressRow): Address {
+  return {
+    type: row.type,
+    line2: row.line2 ?? '',
+    line3: row.line3 ?? '',
+    line4: row.line4 ?? '',
+    line5: row.line5 ?? '',
+    postalCode: row.postalCode ?? '',
+    city: row.city ?? '',
   };
 }

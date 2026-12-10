@@ -5,6 +5,28 @@
 -- INTEGER PRIMARY KEY, tinyint(1) becomes BOOLEAN, plain KEY indexes dropped, flyway_schema_history left out.
 -- See "Browser database" in the README.
 
+CREATE TABLE address_types (
+  id INTEGER PRIMARY KEY NOT NULL,
+  code varchar(10) NOT NULL,
+  label varchar(50) NOT NULL,
+  CONSTRAINT uk_address_types_code UNIQUE (code)
+);
+
+CREATE TABLE addresses (
+  id INTEGER PRIMARY KEY NOT NULL,
+  person_id INTEGER NOT NULL,
+  address_type_id INTEGER NOT NULL,
+  address_line_2 varchar(38) DEFAULT NULL,
+  address_line_3 varchar(38) DEFAULT NULL,
+  address_line_4 varchar(38) DEFAULT NULL,
+  address_line_5 varchar(38) DEFAULT NULL,
+  postal_code varchar(15) DEFAULT NULL,
+  city varchar(38) DEFAULT NULL,
+  country varchar(38) DEFAULT NULL,
+  CONSTRAINT fk_addresses_person FOREIGN KEY (person_id) REFERENCES persons (id),
+  CONSTRAINT fk_addresses_type FOREIGN KEY (address_type_id) REFERENCES address_types (id)
+);
+
 CREATE TABLE analysis_results (
   id INTEGER PRIMARY KEY NOT NULL,
   person_id INTEGER NOT NULL,
@@ -300,6 +322,10 @@ INSERT INTO titles (id, code, label) VALUES
   (1, 'M', 'M.'),
   (2, 'MME', 'Mme');
 
+INSERT INTO address_types (id, code, label) VALUES
+  (1, 'MAIN', 'Principale'),
+  (2, 'BILLING', 'Facturation');
+
 INSERT INTO statuses (id, code, name, description, domain, is_active) VALUES
   (1, 'CONFIRMED', 'Confirmée', NULL, 'BOOKING', 1),
   (2, 'PENDING', 'En attente', NULL, 'BOOKING', 1),
@@ -385,6 +411,12 @@ INSERT INTO persons (id, title_id, last_name, first_name, date_of_birth, email, 
   (31, 1, 'Admin', 'Alex', '1984-02-20', 'alex.admin@mail.fr', '06 00 00 00 31', 1, '2026-01-01 00:00:00', NULL);
 
 -- '!' is not a valid hash: seed accounts cannot sign in.
+INSERT INTO addresses (id, person_id, address_type_id, address_line_2, address_line_3, address_line_4, address_line_5, postal_code, city, country) VALUES
+  (1, 1, 1, NULL, 'Résidence Les Tilleuls', '12 rue du Sport', NULL, '69000', 'Lyon', 'France'),
+  (2, 1, 2, 'Bureau 3', NULL, '8 avenue de la République', NULL, '69003', 'Lyon', 'France'),
+  (3, 2, 1, 'Appartement 4', NULL, '4 avenue de la Gare', NULL, '69003', 'Lyon', 'France'),
+  (4, 3, 1, NULL, NULL, '25 rue des Lilas', 'Le Petit Bois', '69100', 'Villeurbanne', 'France');
+
 INSERT INTO users (id, person_id, password_hash, is_active, email_verified, last_login_at, failed_login_attempts, locked_until, password_changed_at, gdpr_accepted_at, created_at, updated_at) VALUES
   (1, 1, 'pbkdf2-sha256$100000$MP4WGWI28NBoMwZmufxYBQ==$oYXgA3Ffig0G3OajFpyY9LEzqfzFUEhVB8D9YwVxcAw=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
   (2, 2, 'pbkdf2-sha256$100000$jYJv982AV3P/k6hJWHsooQ==$3zLKArXvssD4k5uE4Y/1Yp3W7yRST7pTv5XJo7OPwYg=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),

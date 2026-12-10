@@ -34,12 +34,15 @@ type FakeService = UserService & {
 function fakeService(users: UserListItem[]): FakeService {
   return {
     getAll: vi.fn(async () => users),
-    getById: vi.fn(),
-    create: vi.fn<UserService['create']>(),
-    update: vi.fn<UserService['update']>(async (id, changes) => ({
+    getById: vi.fn(async (id: number) => ({
       ...(users.find((u) => u.id === id) as UserListItem),
-      ...changes,
+      titleId: null,
+      birthDate: null,
+      addresses: [],
     })),
+    getTitles: vi.fn(async () => []),
+    create: vi.fn<UserService['create']>(),
+    update: vi.fn<UserService['update']>(),
     getRoles: vi.fn(async () => ['Patron', 'Coach', 'Adhérent']),
     search: vi.fn<UserService['search']>(
       async ({ query, role, page, pageSize }: UserSearch): Promise<Page<UserListItem>> => {
@@ -222,6 +225,8 @@ describe('UsersPage', () => {
     const callsBefore = service.search.mock.calls.length;
 
     el.querySelector<HTMLButtonElement>('button[aria-label="Modifier Dupont Jean"]')?.click();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve));
     await fixture.whenStable();
     expect(el.querySelector<HTMLInputElement>('#user-last-name')?.value).toBe('Dupont');
 

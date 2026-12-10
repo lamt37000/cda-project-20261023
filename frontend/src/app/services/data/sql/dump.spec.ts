@@ -28,7 +28,7 @@ describe('public/db/dump.sql', () => {
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
     );
 
-    expect(tables.length).toBe(22);
+    expect(tables.length).toBe(24);
     for (const { name } of tables) {
       const [{ total }] = await db.query<{ total: number }>(
         `SELECT COUNT(*) AS total FROM ${name}`,

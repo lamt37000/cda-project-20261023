@@ -2,6 +2,7 @@ import { Component, computed, input, model, output } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft, lucideChevronRight, lucidePencil } from '@ng-icons/lucide';
 import { ColumnDef, FlexRender, injectTable, tableFeatures } from '@tanstack/angular-table';
+import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
 const features = tableFeatures({});
@@ -26,7 +27,7 @@ const TONE_CLASSES: Record<DataTableTone, string> = {
 
 @Component({
   selector: 'app-data-table',
-  imports: [FlexRender, HlmTableImports, NgIcon],
+  imports: [FlexRender, HlmTableImports, NgIcon, HlmButton],
   providers: [provideIcons({ lucideChevronLeft, lucideChevronRight, lucidePencil })],
   templateUrl: './data-table.html',
 })
