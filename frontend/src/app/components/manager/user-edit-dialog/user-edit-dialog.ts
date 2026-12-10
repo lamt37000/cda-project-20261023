@@ -64,9 +64,9 @@ export class UserEditDialog {
       const details = user && (await this.userService.getById(user.id));
       if (details) {
         const address = (type: string): AddressForm => {
-          const { line2, line3, line4, line5, postalCode, city } =
+          const { line2, line3, line4, line5, postalCode, city, country } =
             details.addresses.find((a) => a.type === type) ?? emptyAddress();
-          return { line2, line3, line4, line5, postalCode, city };
+          return { line2, line3, line4, line5, postalCode, city, country };
         };
         this.model.set({
           titleId: details.titleId ? String(details.titleId) : '',

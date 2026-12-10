@@ -9,6 +9,7 @@ export type AddressForm = {
   line5: string;
   postalCode: string;
   city: string;
+  country: string;
 };
 
 export const emptyAddress = (): AddressForm => ({
@@ -18,6 +19,7 @@ export const emptyAddress = (): AddressForm => ({
   line5: '',
   postalCode: '',
   city: '',
+  country: '',
 });
 
 @Component({

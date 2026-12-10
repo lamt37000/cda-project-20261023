@@ -7,6 +7,7 @@ import {
   UserInput,
   UserListItem,
   UserSearch,
+  UserSubscription,
   UserTitle,
 } from '../../../models/user-list.models';
 import { API_BASE_URL } from '../api/api-config';
@@ -58,5 +59,23 @@ export class UserApiService extends UserService {
 
   update(id: number, changes: Partial<UserInput>): Promise<UserDetails> {
     return firstValueFrom(this.http.patch<UserDetails>(`${this.url}/${id}`, changes));
+  }
+
+  getSubscriptions(personId: number): Promise<UserSubscription[]> {
+    return firstValueFrom(
+      this.http.get<UserSubscription[]>(`${this.url}/${personId}/subscriptions`),
+    );
+  }
+
+  async terminateSubscription(
+    personId: number,
+    subscriptionId: number,
+    endDate: string,
+  ): Promise<void> {
+    await firstValueFrom(
+      this.http.patch<void>(`${this.url}/${personId}/subscriptions/${subscriptionId}`, {
+        endDate,
+      }),
+    );
   }
 }

@@ -1,0 +1,163 @@
+<h1 class="mb-4 text-xl font-bold">Mon profil</h1>
+
+<form novalidate (submit)="save($event)">
+  <div class="grid gap-8 md:grid-cols-2">
+    <div class="flex flex-col gap-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div class="flex flex-col gap-2">
+          <label for="profile-title" class="text-sm leading-none font-medium">Civilité</label>
+          <select
+            id="profile-title"
+            class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
+            [formField]="profileForm.titleId"
+          >
+            <option value="">Civilité</option>
+            @for (title of titles(); track title.id) {
+              <option [value]="title.id">{{ title.label }}</option>
+            }
+          </select>
+        </div>
+        <app-input-field
+          inputId="profile-birth-date"
+          label="Date de naissance"
+          type="date"
+          [formField]="profileForm.birthDate"
+        />
+      </div>
+
+      <app-input-field
+        inputId="profile-last-name"
+        label="Nom"
+        placeholder="Le nom de "
+        [formField]="profileForm.lastName"
+      />
+      <app-input-field
+        inputId="profile-first-name"
+        label="Prénom"
+        placeholder="Le prénom de "
+        [formField]="profileForm.firstName"
+      />
+      <app-input-field
+        inputId="profile-email"
+        label="Adresse mail"
+        type="email"
+        placeholder="exemple@mail.fr"
+        [formField]="profileForm.email"
+      />
+
+      <app-input-field
+        inputId="profile-phone"
+        label="Téléphone"
+        type="tel"
+        placeholder="06 00 00 00 00"
+        [formField]="profileForm.phone"
+      />
+    </div>
+
+    <section aria-labelledby="profile-addresses-title" class="flex flex-col gap-3">
+      <h3 id="profile-addresses-title" class="text-sm leading-none font-medium">Adresses</h3>
+      <div role="tablist" aria-label="Type d'adresse" class="border-border flex gap-2 border-b">
+        <button
+          hlmBtn
+          variant="ghost"
+          size="sm"
+          type="button"
+          role="tab"
+          id="tab-main"
+          aria-controls="panel-address"
+          class="-mb-px rounded-none border-0 border-b-2"
+          [class.border-b-brand-night]="addressTab() === 'main'"
+          [class.font-semibold]="addressTab() === 'main'"
+          [attr.aria-selected]="addressTab() === 'main'"
+          (click)="addressTab.set('main')"
+        >
+          Principale
+        </button>
+        <button
+          hlmBtn
+          variant="ghost"
+          size="sm"
+          type="button"
+          role="tab"
+          id="tab-billing"
+          aria-controls="panel-address"
+          class="-mb-px rounded-none border-0 border-b-2"
+          [class.border-b-brand-night]="addressTab() === 'billing'"
+          [class.font-semibold]="addressTab() === 'billing'"
+          [attr.aria-selected]="addressTab() === 'billing'"
+          (click)="addressTab.set('billing')"
+        >
+          Facturation
+        </button>
+      </div>
+      <div id="panel-address" role="tabpanel" [attr.aria-labelledby]="'tab-' + addressTab()">
+        @if (addressTab() === 'main') {
+          <app-address-fields [address]="profileForm.main" idPrefix="main-address" />
+        } @else {
+          <label for="same-billing" class="mb-3 flex items-center gap-2 text-sm">
+            <input
+              id="same-billing"
+              type="checkbox"
+              class="accent-primary size-4"
+              [formField]="profileForm.sameBilling"
+            />
+            Identique à l'adresse principale
+          </label>
+          @if (!model().sameBilling) {
+            <app-address-fields [address]="profileForm.billing" idPrefix="billing-address" />
+          }
+        }
+      </div>
+    </section>
+  </div>
+
+  @if (saveFailed()) {
+    <p role="alert" class="text-destructive mt-4 text-sm">L'enregistrement a échoué.</p>
+  }
+
+  <div class="mt-6 flex justify-end gap-2">
+    @if (editing()) {
+      <app-cancel-button (clicked)="cancel()" />
+      <app-save-button type="submit" />
+    } @else {
+      <button hlmBtn type="button" (click)="edit()">Modifier</button>
+    }
+  </div>
+</form>
+
+<section aria-labelledby="profile-subscriptions-title" class="mt-10 flex flex-col gap-3">
+  <h2 id="profile-subscriptions-title" class="text-lg font-semibold">Mes abonnements</h2>
+  @if (subscriptions().length === 0) {
+    <p class="text-sm">Aucun abonnement.</p>
+  } @else {
+    <app-input-field
+      inputId="profile-end-date"
+      label="Date de fin de résiliation"
+      type="date"
+      [(value)]="endDate"
+    />
+    <ul class="flex flex-col gap-2">
+      @for (subscription of subscriptions(); track subscription.id) {
+        <li class="border-border flex items-center justify-between gap-4 rounded-md border p-3">
+          <span class="text-sm">
+            {{ subscription.name }} · {{ statusLabel(subscription.status) }} ·
+            {{ subscription.startDate | date: 'd MMM y' }} →
+            {{ subscription.endDate | date: 'd MMM y' }}
+          </span>
+          @if (canTerminate(subscription)) {
+            <app-danger-button
+              label="Résilier"
+              [ariaLabel]="'Résilier ' + subscription.name"
+              (clicked)="terminate(subscription)"
+            />
+          }
+        </li>
+      }
+    </ul>
+    @if (terminateFailed()) {
+      <p role="alert" class="text-destructive text-sm">
+        La résiliation a échoué : vérifiez la date de fin.
+      </p>
+    }
+  }
+</section>

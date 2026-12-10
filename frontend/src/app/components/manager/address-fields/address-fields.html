@@ -38,3 +38,9 @@
     />
   </div>
 </div>
+<app-input-field
+  [inputId]="idPrefix() + '-country'"
+  label="Pays"
+  placeholder="France"
+  [formField]="address().country"
+/>

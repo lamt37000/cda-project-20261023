@@ -8,7 +8,9 @@ import {
   UserInput,
   UserListItem,
   UserSearch,
+  UserSubscription,
   UserTitle,
+  CANCELLED_STATUS,
 } from '../../../models/user-list.models';
 import { SqlDatabase } from '../sql/sql-database';
 import { UserService } from './user.service';
@@ -31,6 +33,7 @@ type AddressRow = {
   line5: string | null;
   postalCode: string | null;
   city: string | null;
+  country: string | null;
 };
 
 const FROM_USERS = `FROM persons p
@@ -93,11 +96,11 @@ export class UserSqlService extends UserService {
 
   async getById(id: number): Promise<UserDetails | undefined> {
     const rows = await this.database.query<
-      UserRow & { titleId: number | null; birthDate: string | null }
+      UserRow & { titleId: number | null; birthDate: string | null; phone: string | null }
     >(
       `SELECT p.id AS id, p.last_name AS lastName, p.first_name AS firstName, p.email AS email,
               p.is_active AS personActive, u.is_active AS userActive,
-              p.title_id AS titleId, p.date_of_birth AS birthDate,
+              p.title_id AS titleId, p.date_of_birth AS birthDate, p.phone AS phone,
               (SELECT GROUP_CONCAT(sr.name, ', ')
                  FROM user_security_roles usr
                  JOIN security_roles sr ON sr.id = usr.security_role_id
@@ -113,7 +116,7 @@ export class UserSqlService extends UserService {
     const addresses = await this.database.query<AddressRow>(
       `SELECT t.code AS type, a.address_line_2 AS line2, a.address_line_3 AS line3,
               a.address_line_4 AS line4, a.address_line_5 AS line5,
-              a.postal_code AS postalCode, a.city AS city
+              a.postal_code AS postalCode, a.city AS city, a.country AS country
          FROM addresses a
          JOIN address_types t ON t.id = a.address_type_id
         WHERE a.person_id = ?
@@ -124,6 +127,7 @@ export class UserSqlService extends UserService {
       ...toUserListItem(rows[0]),
       titleId: rows[0].titleId,
       birthDate: rows[0].birthDate,
+      phone: rows[0].phone,
       addresses: addresses.map(toAddress),
     };
   }
@@ -133,14 +137,15 @@ export class UserSqlService extends UserService {
     return this.database.transaction(async () => {
       const now = new Date().toISOString();
       await this.database.run(
-        `INSERT INTO persons (title_id, last_name, first_name, date_of_birth, email, is_active, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO persons (title_id, last_name, first_name, date_of_birth, email, phone, is_active, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           data.titleId,
           data.lastName,
           data.firstName,
           data.birthDate || null,
           data.email,
+          data.phone || null,
           data.personActive ? 1 : 0,
           now,
         ],
@@ -173,6 +178,7 @@ export class UserSqlService extends UserService {
              is_active = COALESCE(?, is_active),
              title_id = CASE WHEN ? THEN ? ELSE title_id END,
              date_of_birth = CASE WHEN ? THEN ? ELSE date_of_birth END,
+             phone = CASE WHEN ? THEN ? ELSE phone END,
              updated_at = ?
          WHERE id = ?`,
         [
@@ -184,6 +190,8 @@ export class UserSqlService extends UserService {
           changes.titleId ?? null,
           changes.birthDate === undefined ? 0 : 1,
           changes.birthDate || null,
+          changes.phone === undefined ? 0 : 1,
+          changes.phone || null,
           now,
           id,
         ],
@@ -219,9 +227,19 @@ export class UserSqlService extends UserService {
       }
       await this.database.run(
         `INSERT INTO addresses (person_id, address_type_id, address_line_2, address_line_3,
-                                address_line_4, address_line_5, postal_code, city)
-         VALUES (?, (SELECT id FROM address_types WHERE code = ?), ?, ?, ?, ?, ?, ?)`,
-        [personId, a.type, a.line2, a.line3, a.line4, a.line5, a.postalCode, a.city],
+                                address_line_4, address_line_5, postal_code, city, country)
+         VALUES (?, (SELECT id FROM address_types WHERE code = ?), ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          personId,
+          a.type,
+          a.line2,
+          a.line3,
+          a.line4,
+          a.line5,
+          a.postalCode,
+          a.city,
+          a.country ?? '',
+        ],
       );
     }
   }
@@ -235,6 +253,34 @@ export class UserSqlService extends UserService {
          ?)`,
       [personId, roleName, now],
     );
+  }
+
+  async getSubscriptions(personId: number): Promise<UserSubscription[]> {
+    return this.database.query<UserSubscription>(
+      `SELECT ps.id AS id, s.name AS name, ps.start_date AS startDate,
+              ps.end_date AS endDate, ps.status AS status
+         FROM person_subscriptions ps
+         JOIN subscriptions s ON s.id = ps.subscription_id
+        WHERE ps.person_id = ?
+        ORDER BY ps.start_date DESC, ps.id DESC`,
+      [personId],
+    );
+  }
+
+  /** Payments are kept: only the status and the end date of the subscription change. */
+  async terminateSubscription(
+    personId: number,
+    subscriptionId: number,
+    endDate: string,
+  ): Promise<void> {
+    const changed = await this.database.run(
+      `UPDATE person_subscriptions SET status = ?, end_date = ?
+        WHERE id = ? AND person_id = ?`,
+      [CANCELLED_STATUS, endDate, subscriptionId, personId],
+    );
+    if (changed === 0) {
+      throw new Error(`Subscription ${subscriptionId} not found for person ${personId}`);
+    }
   }
 
   private async getExisting(id: number): Promise<UserDetails> {
@@ -285,5 +331,6 @@ function toAddress(row: AddressRow): Address {
     line5: row.line5 ?? '',
     postalCode: row.postalCode ?? '',
     city: row.city ?? '',
+    country: row.country ?? '',
   };
 }

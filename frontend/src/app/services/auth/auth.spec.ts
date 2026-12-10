@@ -53,6 +53,7 @@ describe('Auth', () => {
       ok: true,
       user: {
         id: 3,
+        personId: 3,
         firstName: 'Thomas',
         lastName: 'Petit',
         email: 'thomas.petit@mail.fr',

@@ -3,7 +3,15 @@ import { TestBed } from '@angular/core/testing';
 import { SQL_DATABASE_CONFIG, SqlDatabase } from '../sql/sql-database';
 import { UserSqlService } from './user-sql.service';
 
-const EMPTY_ADDRESS = { line2: '', line3: '', line4: '', line5: '', postalCode: '', city: '' };
+const EMPTY_ADDRESS = {
+  line2: '',
+  line3: '',
+  line4: '',
+  line5: '',
+  postalCode: '',
+  city: '',
+  country: '',
+};
 
 describe('UserSqlService', () => {
   let service: UserSqlService;
@@ -134,6 +142,7 @@ describe('UserSqlService', () => {
 
       expect(created).toEqual({
         ...NEW_USER,
+        phone: null,
         addresses: [NEW_USER.addresses[0]],
         id: expect.any(Number),
       });

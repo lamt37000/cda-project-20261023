@@ -15,6 +15,7 @@ const DUMMY_HASH =
 
 type AccountRow = {
   id: number;
+  person_id: number;
   password_hash: string;
   is_active: number;
   failed_login_attempts: number;
@@ -51,7 +52,7 @@ export class Auth {
   async signIn(email: string, password: string, remember = false): Promise<SignInResult> {
     try {
       const [account] = await this.db.query<AccountRow>(
-        `SELECT u.id, u.password_hash, u.is_active, u.failed_login_attempts, u.locked_until,
+        `SELECT u.id, u.person_id, u.password_hash, u.is_active, u.failed_login_attempts, u.locked_until,
                 p.first_name, p.last_name, p.email
          FROM users u JOIN persons p ON p.id = u.person_id
          WHERE LOWER(p.email) = LOWER(?)`,
@@ -87,6 +88,7 @@ export class Auth {
 
       const user: SignedInUser = {
         id: account.id,
+        personId: account.person_id,
         firstName: account.first_name,
         lastName: account.last_name,
         email: account.email,
@@ -171,6 +173,7 @@ function readSavedSession(): SignedInUser | null {
   try {
     const user = JSON.parse(saved) as Partial<SignedInUser>;
     return typeof user.id === 'number' &&
+      typeof user.personId === 'number' &&
       Array.isArray(user.roles) &&
       user.roles.every(isAccessRole)
       ? (user as SignedInUser)
