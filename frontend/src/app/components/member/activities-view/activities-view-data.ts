@@ -48,12 +48,4 @@ export class ActivitiesViewData {
       style: { tone: (status: string) => (status === 'Finalisée' ? 'success' : 'warning') },
     },
   ];
-
-  readonly rows = signal<ActivityRow[]>([
-    { id: 1, date: 'Lun. 2 nov.', title: 'Cross training', duration: '60 min', effort: '4 / 5', status: 'Finalisée' },
-    { id: 2, date: 'Jeu. 30 oct.', title: 'Renforcement musculaire', duration: '45 min', effort: '3 / 5', status: 'Finalisée' },
-    { id: 3, date: 'Mar. 28 oct.', title: 'Cardio HIIT', duration: '30 min', effort: '5 / 5', status: 'Finalisée' },
-    { id: 4, date: 'Lun. 27 oct.', title: 'Yoga', duration: '60 min', effort: '2 / 5', status: 'Finalisée' },
-    { id: 5, date: 'Ven. 24 oct.', title: 'Entraînement libre', duration: '50 min', effort: '3 / 5', status: 'Finalisée' },
-  ]).asReadonly();
 }

@@ -16,11 +16,17 @@
 
     <section>
       <h2 class="mb-4 text-lg font-semibold">Historique de mes activités</h2>
+      @if (loadFailed()) {
+        <p role="alert" class="text-destructive mb-4 text-sm">
+          Impossible de charger les activités.
+        </p>
+      }
       <app-data-table
         caption="Historique de mes activités"
-        [data]="data.rows()"
+        [data]="rows()"
         [columns]="data.columns"
-        [totalItems]="data.rows().length"
+        [totalItems]="rows().length"
+        [emptyMessage]="emptyMessage()"
       />
     </section>
   </div>
