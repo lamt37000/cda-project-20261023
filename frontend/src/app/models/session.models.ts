@@ -16,3 +16,14 @@ export const SESSION_STATUS_LABELS: Record<SessionStatus, string> = {
   DONE: 'Terminée',
   CANCELLED: 'Annulée',
 };
+
+export type SessionListItem = {
+  id: number;
+  date: string;
+  startAt: string;
+  endAt: string;
+  courseTitle: string;
+  room: string;
+  duration: string;
+  status: string;
+};
