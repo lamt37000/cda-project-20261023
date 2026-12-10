@@ -1,0 +1,23 @@
+<section hlmCard size="sm" class="h-full" aria-labelledby="alerts-card-title">
+  <header hlmCardHeader class="px-4 py-2">
+    <h2 hlmCardTitle id="alerts-card-title" class="text-base font-semibold">Alertes</h2>
+  </header>
+
+  <div hlmCardContent class="px-4 pb-2">
+    <ul aria-label="Liste des alertes" class="flex flex-col gap-1">
+      @for (alert of alerts(); track alert.id) {
+        <li class="flex items-center gap-2">
+          <span
+            class="flex size-6 shrink-0 items-center justify-center rounded-lg"
+            [class]="alert.iconClass"
+          >
+            <ng-icon [name]="alert.icon" size="14" aria-hidden="true" />
+          </span>
+          <p class="text-sm">{{ alert.message }}</p>
+        </li>
+      } @empty {
+        <li class="py-2 text-sm text-muted-foreground">Aucune alerte.</li>
+      }
+    </ul>
+  </div>
+</section>

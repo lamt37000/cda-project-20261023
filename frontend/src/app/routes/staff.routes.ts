@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { dashboard } from '../components/manager/dashboard/dashboard';
+import { Dashboard } from '../components/manager/dashboard/dashboard';
 import { ManagersCoach } from '../components/Shared/FormBase/managers-coach/managers-coach';
 import { MANAGEMENT_ROLES, roleGuard } from '../guards/role.guard';
 
@@ -8,16 +8,16 @@ export const STAFF_ROUTES: Routes = [
     path: '',
     component: ManagersCoach,
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'backoffice' },
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
-        path: 'backoffice',
+        path: '',
         children: [
           // Page principale : gérant et patron
           {
-            path: '',
+            path: 'dashboard',
             pathMatch: 'full',
             canMatch: [roleGuard(MANAGEMENT_ROLES)],
-            component: dashboard,
+            component: Dashboard,
           },
 
           { path: '', pathMatch: 'full', redirectTo: 'profile' },

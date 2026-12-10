@@ -18,8 +18,8 @@ Development happens inside a Dev Container, so every member uses the same Node.j
    code <repository-name>
    ```
 2. Open the Command Palette (`Ctrl/Cmd + Shift + P`) and run **"Dev Containers: Reopen in Container"**
-3. On first launch, the image is built and `npm ci` runs automatically (`.devcontainer/postCreateCommand.sh`). Wait for it to finish.
-4. The dev server starts by itself (`.devcontainer/postStartCommand.sh`), so you do not need to run `npm start`. Its logs are in `/tmp/ng-serve.log` inside the container.
+3. On first launch, the image is built and dependencies are installed automatically (`.devcontainer/start.sh`). Wait for it to finish.
+4. The dev server starts by itself (same script), so you do not need to run `npm start`. Its logs are in `/tmp/ng-serve.log` inside the container.
 5. Open http://localhost:4200 in your browser
 
 ### Getting started with Docker Compose (no IDE needed)
@@ -66,8 +66,8 @@ Configuration files live in `.devcontainer/`:
 | `devcontainer.json` | Main Dev Container settings (extensions, env vars, mounts) |
 | `docker-compose.yaml` | Service, volume and port definitions |
 | `Dockerfile` | Image definition |
-| `postCreateCommand.sh` | Runs after the container is created (`npm ci`) |
-| `postStartCommand.sh` | Runs on every start: `npm install` if the lockfile changed, then `ng serve` |
+| `postCreateCommand.sh` | Runs once after the container is created (restores Angular skills from `skills-lock.json`) |
+| `start.sh` | Runs on every start from the compose `command`: `npm install` if the lockfile changed, then `ng serve` |
 
 ### Common tasks
 
@@ -174,4 +174,4 @@ MCP servers are configured at the repository root, one file per tool (same conte
 
 Current servers: `angular-cli` (official Angular CLI MCP, read-only) and `serena` (code navigation, installed in the Dev Container). Both target `frontend/`, so they work wherever the agent is started. Claude Code asks you to approve project MCP servers the first time.
 
-Angular skills (`frontend/.claude/skills/`) are installed by the Dev Container's `postCreateCommand.sh`.
+Angular skills (`frontend/.claude/skills/`) are not committed: the Dev Container's `postCreateCommand.sh` restores them at the versions pinned in `frontend/skills-lock.json` (`npx skills install`). To upgrade them, run `npx skills update` in `frontend/` and commit `skills-lock.json`.

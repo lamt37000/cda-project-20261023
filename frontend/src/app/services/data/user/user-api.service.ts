@@ -2,7 +2,13 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Page } from '../../../models/page.models';
-import { UserListItem, UserSearch } from '../../../models/user-list.models';
+import {
+  UserDetails,
+  UserInput,
+  UserListItem,
+  UserSearch,
+  UserTitle,
+} from '../../../models/user-list.models';
 import { API_BASE_URL } from '../api/api-config';
 import { UserService } from './user.service';
 
@@ -31,9 +37,13 @@ export class UserApiService extends UserService {
     return firstValueFrom(this.http.get<string[]>(`${this.baseUrl}/roles`));
   }
 
-  async getById(id: number): Promise<UserListItem | undefined> {
+  getTitles(): Promise<UserTitle[]> {
+    return firstValueFrom(this.http.get<UserTitle[]>(`${this.baseUrl}/titles`));
+  }
+
+  async getById(id: number): Promise<UserDetails | undefined> {
     try {
-      return await firstValueFrom(this.http.get<UserListItem>(`${this.url}/${id}`));
+      return await firstValueFrom(this.http.get<UserDetails>(`${this.url}/${id}`));
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 404) {
         return undefined;
@@ -42,11 +52,11 @@ export class UserApiService extends UserService {
     }
   }
 
-  create(data: Omit<UserListItem, 'id'>): Promise<UserListItem> {
-    return firstValueFrom(this.http.post<UserListItem>(this.url, data));
+  create(data: UserInput): Promise<UserDetails> {
+    return firstValueFrom(this.http.post<UserDetails>(this.url, data));
   }
 
-  update(id: number, changes: Partial<Omit<UserListItem, 'id'>>): Promise<UserListItem> {
-    return firstValueFrom(this.http.patch<UserListItem>(`${this.url}/${id}`, changes));
+  update(id: number, changes: Partial<UserInput>): Promise<UserDetails> {
+    return firstValueFrom(this.http.patch<UserDetails>(`${this.url}/${id}`, changes));
   }
 }

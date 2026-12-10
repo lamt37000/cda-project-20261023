@@ -1,6 +1,7 @@
 import {
   afterNextRender,
   Component,
+  computed,
   ElementRef,
   inject,
   input,
@@ -8,14 +9,18 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { HlmButton } from '@spartan-ng/helm/button';
 import { email, form, FormField, required, submit } from '@angular/forms/signals';
-import { UserListItem } from '../../../models/user-list.models';
+import { UserListItem, UserTitle } from '../../../models/user-list.models';
 import { UserService } from '../../../services/data/user/user.service';
+import { AddressFields, AddressForm, emptyAddress } from '../address-fields/address-fields';
 import { FORM_CONTROLS } from '../../../shared/ui/form-controls';
+
+const DEFAULT_ROLE = 'Adhérent';
 
 @Component({
   selector: 'app-user-edit-dialog',
-  imports: [FormField, FORM_CONTROLS],
+  imports: [FormField, FORM_CONTROLS, AddressFields, HlmButton],
   templateUrl: './user-edit-dialog.html',
 })
 export class UserEditDialog {
@@ -27,13 +32,22 @@ export class UserEditDialog {
   private readonly userService = inject(UserService);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
+  protected readonly hasAccount = computed(() => this.user()?.userActive !== null);
   protected readonly saveFailed = signal(false);
+  protected readonly titles = signal<UserTitle[]>([]);
+  protected readonly addressTab = signal<'main' | 'billing'>('main');
   protected readonly model = signal({
+    titleId: '',
+    birthDate: '',
     lastName: '',
     firstName: '',
     email: '',
-    role: '',
-    active: true,
+    role: DEFAULT_ROLE,
+    personActive: true,
+    userActive: true,
+    main: emptyAddress(),
+    billing: emptyAddress(),
+    sameBilling: false,
   });
   protected readonly userForm = form(this.model, (path) => {
     required(path.lastName, { message: 'Le nom est obligatoire.' });
@@ -43,18 +57,31 @@ export class UserEditDialog {
   });
 
   constructor() {
-    afterNextRender(() => {
+    afterNextRender(async () => {
+      this.dialog().nativeElement.showModal();
+      this.titles.set(await this.userService.getTitles());
       const user = this.user();
-      if (user) {
+      const details = user && (await this.userService.getById(user.id));
+      if (details) {
+        const address = (type: string): AddressForm => {
+          const { line2, line3, line4, line5, postalCode, city } =
+            details.addresses.find((a) => a.type === type) ?? emptyAddress();
+          return { line2, line3, line4, line5, postalCode, city };
+        };
         this.model.set({
-          lastName: user.lastName,
-          firstName: user.firstName,
-          email: user.email,
-          role: user.role ?? '',
-          active: user.personActive && (user.userActive ?? true),
+          titleId: details.titleId ? String(details.titleId) : '',
+          birthDate: details.birthDate ?? '',
+          lastName: details.lastName,
+          firstName: details.firstName,
+          email: details.email,
+          role: details.role ?? DEFAULT_ROLE,
+          personActive: details.personActive,
+          userActive: details.userActive ?? true,
+          main: address('MAIN'),
+          billing: address('BILLING'),
+          sameBilling: JSON.stringify(address('MAIN')) === JSON.stringify(address('BILLING')),
         });
       }
-      this.dialog().nativeElement.showModal();
     });
   }
 
@@ -66,14 +93,32 @@ export class UserEditDialog {
     event.preventDefault();
     this.saveFailed.set(false);
     await submit(this.userForm, async () => {
-      const { lastName, firstName, email, role, active } = this.model();
-      const data = {
+      const {
+        titleId,
+        birthDate,
         lastName,
         firstName,
         email,
-        role: role || null,
-        personActive: active,
-        userActive: active,
+        role,
+        personActive,
+        userActive,
+        main,
+        billing,
+        sameBilling,
+      } = this.model();
+      const data = {
+        titleId: titleId ? Number(titleId) : null,
+        birthDate: birthDate || null,
+        addresses: [
+          { type: 'MAIN' as const, ...main },
+          { type: 'BILLING' as const, ...(sameBilling ? main : billing) },
+        ],
+        lastName,
+        firstName,
+        email,
+        role: this.hasAccount() ? role : null,
+        personActive,
+        userActive: this.hasAccount() ? userActive : null,
       };
       const user = this.user();
       try {

@@ -7,31 +7,50 @@
   </label>
 }
 
-<input
-  #field
-  hlmInput
-  [id]="inputId()"
-  [type]="type()"
-  [value]="type() === 'checkbox' ? null : value()"
-  [checked]="type() === 'checkbox' ? value() === true : null"
-  [placeholder]="placeholder()"
-  [min]="minValue()"
-  [max]="maxValue()"
-  [step]="stepValue()"
-  [attr.minlength]="minlength()"
-  [attr.maxlength]="maxlength()"
-  [pattern]="inputPattern()"
-  [autocomplete]="autocomplete()"
-  [multiple]="multiple()"
-  [accept]="accept()"
-  [disabled]="disabled()"
-  [readonly]="readonly()"
-  [required]="required()"
-  [forceInvalid]="invalid() && touched()"
-  [aria-describedby]="invalid() && touched() ? inputId() + '-error' : null"
-  (input)="updateValue(field)"
-  (blur)="touch.emit()"
-/>
+<div class="relative">
+  <input
+    #field
+    hlmInput
+    [id]="inputId()"
+    [type]="inputType()"
+    [class.pr-10]="isPassword()"
+    [value]="type() === 'checkbox' ? null : value()"
+    [checked]="type() === 'checkbox' ? value() === true : null"
+    [placeholder]="placeholder()"
+    [min]="minValue()"
+    [max]="maxValue()"
+    [step]="stepValue()"
+    [attr.minlength]="minlength()"
+    [attr.maxlength]="maxlength()"
+    [pattern]="inputPattern()"
+    [autocomplete]="autocomplete()"
+    [multiple]="multiple()"
+    [accept]="accept()"
+    [disabled]="disabled()"
+    [readonly]="readonly()"
+    [required]="required()"
+    [forceInvalid]="invalid() && touched()"
+    [aria-describedby]="invalid() && touched() ? inputId() + '-error' : null"
+    (input)="updateValue(field)"
+    (blur)="touch.emit()"
+  />
+  @if (isPassword()) {
+    <button
+      type="button"
+      class="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+      [attr.aria-label]="passwordVisible() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+      [attr.aria-controls]="inputId()"
+      [disabled]="disabled()"
+      (click)="passwordVisible.set(!passwordVisible())"
+    >
+      <ng-icon
+        [name]="passwordVisible() ? 'lucideEyeOff' : 'lucideEye'"
+        size="18"
+        aria-hidden="true"
+      />
+    </button>
+  }
+</div>
 
 @if (invalid() && touched() && errors().length > 0) {
   <p [id]="inputId() + '-error'" role="alert" class="text-sm text-destructive">

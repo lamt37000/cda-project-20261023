@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { Auth } from '../../../services/auth/auth';
 import { UserMock } from '../../../services/user-mock';
 import { Sidebar } from './sidebar';
 
@@ -41,5 +42,22 @@ describe('Sidebar', () => {
     const userTag: HTMLElement = fixture.nativeElement.querySelector('app-user-tag');
     expect(userTag.textContent).toContain('Marie Martin');
     expect(userTag.textContent).toContain('Manager');
+  });
+
+  it('signs out and goes back to the sign-in page', async () => {
+    const auth = TestBed.inject(Auth);
+    const signOut = vi.spyOn(auth, 'signOut');
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    await fixture.whenStable();
+
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+      'button[aria-label="Se déconnecter"]',
+    );
+    expect(button.querySelector('ng-icon')?.getAttribute('name')).toBe('lucideLogOut');
+    button.click();
+    await fixture.whenStable();
+
+    expect(signOut).toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith('/sign-in');
   });
 });

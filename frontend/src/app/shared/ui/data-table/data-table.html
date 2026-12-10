@@ -13,7 +13,7 @@
               <th
                 hlmTh
                 scope="col"
-                class="text-muted-foreground h-11 px-6 text-xs font-semibold"
+                class="text-muted-foreground h-11 px-6 text-xs font-semibold tracking-wide uppercase"
                 [style.width]="styleOf(header.column.id)?.width"
               >
                 @if (!header.isPlaceholder) {
@@ -29,7 +29,7 @@
       </thead>
       <tbody hlmTBody>
         @for (row of table.getRowModel().rows; track row.id) {
-          <tr hlmTr class="h-[60px]">
+          <tr hlmTr class="hover:bg-muted/50 h-[60px]">
             @for (cell of row.getAllCells(); track cell.id) {
               <td hlmTd class="px-6 text-sm {{ styleOf(cell.column.id)?.cellClass }}">
                 <ng-container *flexRenderCell="cell; let value">
@@ -50,8 +50,11 @@
             @if (editLabel(); as label) {
               <td hlmTd class="px-6">
                 <button
+                  hlmBtn
+                  variant="ghost"
+                  size="icon-sm"
                   type="button"
-                  class="text-muted-foreground hover:bg-muted hover:text-foreground flex size-8 items-center justify-center rounded-lg"
+                  class="text-muted-foreground"
                   [attr.aria-label]="label(row.original)"
                   (click)="edit.emit(row.original)"
                 >
@@ -72,10 +75,15 @@
   </div>
 
   @if (pageCount() > 1) {
-    <nav class="flex items-center justify-end gap-2 p-4" aria-label="Pagination">
+    <nav
+      class="border-border flex items-center justify-end gap-2 border-t px-6 py-4"
+      aria-label="Pagination"
+    >
       <button
+        hlmBtn
+        variant="outline"
+        size="icon-sm"
         type="button"
-        class="border-border bg-card hover:bg-muted flex size-8 items-center justify-center rounded-lg border disabled:opacity-50"
         aria-label="Page précédente"
         [disabled]="page() === 1"
         (click)="page.set(page() - 1)"
@@ -85,13 +93,10 @@
 
       @for (number of pages(); track number) {
         <button
+          hlmBtn
+          size="icon-sm"
           type="button"
-          class="flex size-8 items-center justify-center rounded-lg border text-[13px] font-semibold"
-          [class]="
-            number === page()
-              ? 'border-primary bg-primary text-primary-foreground'
-              : 'border-border bg-card hover:bg-muted'
-          "
+          [variant]="number === page() ? 'default' : 'outline'"
           [attr.aria-label]="'Page ' + number"
           [attr.aria-current]="number === page() ? 'page' : null"
           (click)="page.set(number)"
@@ -101,8 +106,10 @@
       }
 
       <button
+        hlmBtn
+        variant="outline"
+        size="icon-sm"
         type="button"
-        class="border-border bg-card hover:bg-muted flex size-8 items-center justify-center rounded-lg border disabled:opacity-50"
         aria-label="Page suivante"
         [disabled]="page() === pageCount()"
         (click)="page.set(page() + 1)"

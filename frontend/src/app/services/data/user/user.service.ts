@@ -1,20 +1,26 @@
 import { Page } from '../../../models/page.models';
-import { UserListItem, UserSearch } from '../../../models/user-list.models';
-import { CrudService } from '../crud.service';
-
-type UserOperations = Pick<CrudService<UserListItem>, 'getAll' | 'getById' | 'create' | 'update'>;
+import {
+  UserDetails,
+  UserInput,
+  UserListItem,
+  UserSearch,
+  UserTitle,
+} from '../../../models/user-list.models';
 
 /**
  * Users data access. Components inject this class; `provideSqlData()` / `provideApiData()`
  * choose the implementation (`UserSqlService` or `UserApiService`).
  */
-export abstract class UserService implements UserOperations {
+export abstract class UserService {
   abstract getAll(): Promise<UserListItem[]>;
   /** One page of the users matching `criteria`, sorted by name, with the total count. */
   abstract search(criteria: UserSearch): Promise<Page<UserListItem>>;
   /** Names of the roles a user can have. */
   abstract getRoles(): Promise<string[]>;
-  abstract getById(id: number): Promise<UserListItem | undefined>;
-  abstract create(data: Omit<UserListItem, 'id'>): Promise<UserListItem>;
-  abstract update(id: number, changes: Partial<Omit<UserListItem, 'id'>>): Promise<UserListItem>;
+  /** Titles (civilités) a person can have. */
+  abstract getTitles(): Promise<UserTitle[]>;
+  abstract getById(id: number): Promise<UserDetails | undefined>;
+  abstract create(data: UserInput): Promise<UserDetails>;
+  /** Only the given fields change. */
+  abstract update(id: number, changes: Partial<UserInput>): Promise<UserDetails>;
 }

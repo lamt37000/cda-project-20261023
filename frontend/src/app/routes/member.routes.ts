@@ -2,27 +2,30 @@
 import { Routes } from '@angular/router';
 import { MemberLayout } from '../components/Shared/FormBase/member-layout/member-layout';
 import { MemberDashboard } from '../components/member/dashboard/dashboard';
+import { MEMBER_ROLES, roleGuard } from '../guards/role.guard';
 
 export const MEMBER_ROUTES: Routes = [
-  {
+ {
     path: '',
     component: MemberLayout,
     children: [
+      { path: '', pathMatch: 'full', redirectTo: 'MemberDashboard' },
       {
-        path: '',
-        pathMatch: 'full',
-        component: MemberDashboard,
+        path: 'home',
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            canMatch: [roleGuard(MEMBER_ROLES)],
+            component: MemberDashboard,
+            },
+  
+            { path: '', pathMatch: 'full', redirectTo: 'profile' },
+        ],
       },
-      {
-        path: 'activities-view',
-        loadComponent: () =>
-          import('../components/member/activities-view/page-activities-view/page-activities-view').then(
-            (m) => m.PageActivitiesView,
-          ),
-      },
+      { path: '**', loadComponent: () => import('../not-found/not-found').then((m) => m.NotFound) },
     ],
   },
-  { path: '**', loadComponent: () => import('../not-found/not-found').then((m) => m.NotFound) },
 ];
 
 /*

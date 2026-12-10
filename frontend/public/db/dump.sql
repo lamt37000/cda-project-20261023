@@ -5,6 +5,28 @@
 -- INTEGER PRIMARY KEY, tinyint(1) becomes BOOLEAN, plain KEY indexes dropped, flyway_schema_history left out.
 -- See "Browser database" in the README.
 
+CREATE TABLE address_types (
+  id INTEGER PRIMARY KEY NOT NULL,
+  code varchar(10) NOT NULL,
+  label varchar(50) NOT NULL,
+  CONSTRAINT uk_address_types_code UNIQUE (code)
+);
+
+CREATE TABLE addresses (
+  id INTEGER PRIMARY KEY NOT NULL,
+  person_id INTEGER NOT NULL,
+  address_type_id INTEGER NOT NULL,
+  address_line_2 varchar(38) DEFAULT NULL,
+  address_line_3 varchar(38) DEFAULT NULL,
+  address_line_4 varchar(38) DEFAULT NULL,
+  address_line_5 varchar(38) DEFAULT NULL,
+  postal_code varchar(15) DEFAULT NULL,
+  city varchar(38) DEFAULT NULL,
+  country varchar(38) DEFAULT NULL,
+  CONSTRAINT fk_addresses_person FOREIGN KEY (person_id) REFERENCES persons (id),
+  CONSTRAINT fk_addresses_type FOREIGN KEY (address_type_id) REFERENCES address_types (id)
+);
+
 CREATE TABLE analysis_results (
   id INTEGER PRIMARY KEY NOT NULL,
   person_id INTEGER NOT NULL,
@@ -300,6 +322,10 @@ INSERT INTO titles (id, code, label) VALUES
   (1, 'M', 'M.'),
   (2, 'MME', 'Mme');
 
+INSERT INTO address_types (id, code, label) VALUES
+  (1, 'MAIN', 'Principale'),
+  (2, 'BILLING', 'Facturation');
+
 INSERT INTO statuses (id, code, name, description, domain, is_active) VALUES
   (1, 'CONFIRMED', 'Confirmée', NULL, 'BOOKING', 1),
   (2, 'PENDING', 'En attente', NULL, 'BOOKING', 1),
@@ -384,18 +410,26 @@ INSERT INTO persons (id, title_id, last_name, first_name, date_of_birth, email, 
   (30, 2, 'Chevalier', 'Laura', '1998-12-14', 'laura.chevalier@mail.fr', '06 00 00 00 30', 1, '2026-01-01 00:00:00', NULL),
   (31, 1, 'Admin', 'Alex', '1984-02-20', 'alex.admin@mail.fr', '06 00 00 00 31', 1, '2026-01-01 00:00:00', NULL);
 
+-- Every seeded account uses the test password "Kinetik2026!" (PBKDF2-SHA256, see
+-- src/app/services/auth/password-hasher.ts). Paul Leroy (user 5) is inactive.
 -- '!' is not a valid hash: seed accounts cannot sign in.
+INSERT INTO addresses (id, person_id, address_type_id, address_line_2, address_line_3, address_line_4, address_line_5, postal_code, city, country) VALUES
+  (1, 1, 1, NULL, 'Résidence Les Tilleuls', '12 rue du Sport', NULL, '69000', 'Lyon', 'France'),
+  (2, 1, 2, 'Bureau 3', NULL, '8 avenue de la République', NULL, '69003', 'Lyon', 'France'),
+  (3, 2, 1, 'Appartement 4', NULL, '4 avenue de la Gare', NULL, '69003', 'Lyon', 'France'),
+  (4, 3, 1, NULL, NULL, '25 rue des Lilas', 'Le Petit Bois', '69100', 'Villeurbanne', 'France');
+
 INSERT INTO users (id, person_id, password_hash, is_active, email_verified, last_login_at, failed_login_attempts, locked_until, password_changed_at, gdpr_accepted_at, created_at, updated_at) VALUES
-  (1, 1, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (2, 2, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (3, 3, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (4, 4, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (5, 5, '!', 0, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (6, 6, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (7, 7, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (8, 8, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (9, 9, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (10, 10, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (1, 1, 'pbkdf2-sha256$100000$MP4WGWI28NBoMwZmufxYBQ==$oYXgA3Ffig0G3OajFpyY9LEzqfzFUEhVB8D9YwVxcAw=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (2, 2, 'pbkdf2-sha256$100000$jYJv982AV3P/k6hJWHsooQ==$3zLKArXvssD4k5uE4Y/1Yp3W7yRST7pTv5XJo7OPwYg=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (3, 3, 'pbkdf2-sha256$100000$p3GARHCwnNL8nZNzkFznTw==$lWyuZY83oLqwOXIrJ007dHA6Rp+eyywZ4SDn3yfoh18=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (4, 4, 'pbkdf2-sha256$100000$ohpEG7cybeWGzXPiu3PCRQ==$ovRtPhOKpDx0gKBf152G7yuTXZuXF+vYMIdqpBT78PU=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (5, 5, 'pbkdf2-sha256$100000$BxLoe1Px88NeWxYL2OAXCw==$tk0MbqKTwnyZ51KY+54N0Bxoo0aJbXrG5dREcVER4QU=', 0, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (6, 6, 'pbkdf2-sha256$100000$/5dHEEI0NgpULgYruTTkuQ==$IXabVjhXkn61f/dVhgEp8ti28FQSbFB0k0WVe6Y9/3k=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (7, 7, 'pbkdf2-sha256$100000$EZRDOJakFcYiU71cJFUS0g==$asalugkz81nzjQ7Qi+6Cb4qQIli0JXx/DmHivI6vabM=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (8, 8, 'pbkdf2-sha256$100000$mmc13EvvHH+xxQRvu9C35g==$tSL8zdHUFYmA2S30rAhgnRpkzRakSHRujhujCdB4S4M=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (9, 9, 'pbkdf2-sha256$100000$+OVVqwobEAI6kpagKyQ2wA==$PsHwH/STf2A5HP6eMp0yBhC1TfHkWYvECnGw+HdpQ/4=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (10, 10, 'pbkdf2-sha256$100000$/2nWikakpzSEzku/PFk2bA==$xudx27NV8TdBp9DY+stniM1rMRtkninTMTYRNfDTpBQ=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
   (11, 11, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
   (12, 12, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
   (13, 13, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),

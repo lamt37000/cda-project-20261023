@@ -7,11 +7,23 @@
   <div class="min-h-0 overflow-y-auto">
     <app-menu-list [role]="user.role" />
   </div>
-  <div class="mt-auto">
+  <div class="mt-auto flex items-center justify-between gap-2">
     <app-user-tag
       [firstName]="user.firstName"
       [lastName]="user.lastName"
       [role]="userService.roleLabel()"
     />
+    <button
+      hlmBtn
+      variant="ghost"
+      size="icon"
+      type="button"
+      class="shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-ring"
+      aria-label="Se déconnecter"
+      title="Se déconnecter"
+      (click)="signOut()"
+    >
+      <ng-icon name="lucideLogOut" size="20" aria-hidden="true" />
+    </button>
   </div>
 </section>

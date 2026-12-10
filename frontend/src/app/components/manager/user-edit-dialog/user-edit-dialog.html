@@ -1,6 +1,6 @@
 <dialog
   #dialog
-  class="bg-card m-auto w-full max-w-md rounded-2xl p-6 shadow-xl backdrop:bg-black/50"
+  class="bg-card m-auto max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl p-6 shadow-xl backdrop:bg-black/50"
   aria-labelledby="user-dialog-title"
   (close)="closed.emit()"
 >
@@ -8,40 +8,153 @@
     {{ user() ? "Modifier l'utilisateur" : 'Nouvel utilisateur' }}
   </h2>
 
-  <form class="flex flex-col gap-4" novalidate (submit)="save($event)">
-    <app-input-field inputId="user-last-name" label="Nom" [formField]="userForm.lastName" />
-    <app-input-field inputId="user-first-name" label="Prénom" [formField]="userForm.firstName" />
-    <app-input-field inputId="user-email" label="Email" type="email" [formField]="userForm.email" />
+  <form novalidate (submit)="save($event)">
+    <div class="grid gap-8 md:grid-cols-2">
+      <div class="flex flex-col gap-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="flex flex-col gap-2">
+            <label for="user-title" class="text-sm leading-none font-medium">Civilité</label>
+            <select
+              id="user-title"
+              class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
+              [formField]="userForm.titleId"
+            >
+              <option value="">Civilité</option>
+              @for (title of titles(); track title.id) {
+                <option [value]="title.id">{{ title.label }}</option>
+              }
+            </select>
+          </div>
+          <app-input-field
+            inputId="user-birth-date"
+            label="Date de naissance"
+            type="date"
+            [formField]="userForm.birthDate"
+          />
+        </div>
 
-    <div class="flex flex-col gap-2">
-      <label for="user-role" class="text-sm font-medium">Rôle</label>
-      <select
-        id="user-role"
-        class="border-border bg-card h-11 rounded-xl border px-4 text-sm"
-        [formField]="userForm.role"
-      >
-        <option value="">Aucun rôle</option>
-        @for (role of roles(); track role) {
-          <option [value]="role">{{ role }}</option>
+        <app-input-field
+          inputId="user-last-name"
+          label="Nom"
+          placeholder="Le nom de l'utilisateur"
+          [formField]="userForm.lastName"
+        />
+        <app-input-field
+          inputId="user-first-name"
+          label="Prénom"
+          placeholder="Le prénom de l'utilisateur"
+          [formField]="userForm.firstName"
+        />
+        <app-input-field
+          inputId="user-email"
+          label="Adresse mail"
+          type="email"
+          placeholder="exemple@mail.fr"
+          [formField]="userForm.email"
+        />
+
+        @if (hasAccount()) {
+          <div class="flex flex-col gap-2">
+            <label for="user-role" class="text-sm leading-none font-medium">Rôle</label>
+            <select
+              id="user-role"
+              class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
+              [formField]="userForm.role"
+            >
+              @for (role of roles(); track role) {
+                <option [value]="role">{{ role }}</option>
+              }
+            </select>
+          </div>
         }
-      </select>
+
+        <fieldset class="flex flex-col gap-2">
+          <legend class="mb-2 text-sm leading-none font-medium">État</legend>
+          <label for="user-person-active" class="flex items-center gap-2 text-sm">
+            <input
+              id="user-person-active"
+              type="checkbox"
+              class="accent-primary size-4"
+              [formField]="userForm.personActive"
+            />
+            Actif dans la salle
+          </label>
+          @if (hasAccount()) {
+            <label for="user-account-active" class="flex items-center gap-2 text-sm">
+              <input
+                id="user-account-active"
+                type="checkbox"
+                class="accent-primary size-4"
+                [formField]="userForm.userActive"
+              />
+              Accès à l'application
+            </label>
+          }
+        </fieldset>
+      </div>
+
+      <section aria-labelledby="user-addresses-title" class="flex flex-col gap-3">
+        <h3 id="user-addresses-title" class="text-sm leading-none font-medium">Adresses</h3>
+        <div role="tablist" aria-label="Type d'adresse" class="border-border flex gap-2 border-b">
+          <button
+            hlmBtn
+            variant="ghost"
+            size="sm"
+            type="button"
+            role="tab"
+            id="tab-main"
+            aria-controls="panel-address"
+            class="-mb-px rounded-none border-0 border-b-2"
+            [class.border-b-brand-night]="addressTab() === 'main'"
+            [class.font-semibold]="addressTab() === 'main'"
+            [attr.aria-selected]="addressTab() === 'main'"
+            (click)="addressTab.set('main')"
+          >
+            Principale
+          </button>
+          <button
+            hlmBtn
+            variant="ghost"
+            size="sm"
+            type="button"
+            role="tab"
+            id="tab-billing"
+            aria-controls="panel-address"
+            class="-mb-px rounded-none border-0 border-b-2"
+            [class.border-b-brand-night]="addressTab() === 'billing'"
+            [class.font-semibold]="addressTab() === 'billing'"
+            [attr.aria-selected]="addressTab() === 'billing'"
+            (click)="addressTab.set('billing')"
+          >
+            Facturation
+          </button>
+        </div>
+        <div id="panel-address" role="tabpanel" [attr.aria-labelledby]="'tab-' + addressTab()">
+          @if (addressTab() === 'main') {
+            <app-address-fields [address]="userForm.main" idPrefix="main-address" />
+          } @else {
+            <label for="same-billing" class="mb-3 flex items-center gap-2 text-sm">
+              <input
+                id="same-billing"
+                type="checkbox"
+                class="accent-primary size-4"
+                [formField]="userForm.sameBilling"
+              />
+              Identique à l'adresse principale
+            </label>
+            @if (!model().sameBilling) {
+              <app-address-fields [address]="userForm.billing" idPrefix="billing-address" />
+            }
+          }
+        </div>
+      </section>
     </div>
 
-    <label for="user-active" class="flex items-center gap-2 text-sm font-medium">
-      <input
-        id="user-active"
-        type="checkbox"
-        class="accent-primary size-4"
-        [formField]="userForm.active"
-      />
-      Actif
-    </label>
-
     @if (saveFailed()) {
-      <p role="alert" class="text-destructive text-sm">L'enregistrement a échoué.</p>
+      <p role="alert" class="text-destructive mt-4 text-sm">L'enregistrement a échoué.</p>
     }
 
-    <div class="flex justify-end gap-2">
+    <div class="mt-6 flex justify-end gap-2">
       <app-cancel-button (clicked)="close()" />
       <app-save-button type="submit" />
     </div>

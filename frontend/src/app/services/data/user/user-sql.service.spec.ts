@@ -3,6 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { SQL_DATABASE_CONFIG, SqlDatabase } from '../sql/sql-database';
 import { UserSqlService } from './user-sql.service';
 
+const EMPTY_ADDRESS = { line2: '', line3: '', line4: '', line5: '', postalCode: '', city: '' };
+
 describe('UserSqlService', () => {
   let service: UserSqlService;
 
@@ -78,6 +80,33 @@ describe('UserSqlService', () => {
     expect(await count()).toBe(before);
   });
 
+  describe('getTitles', () => {
+    it('lists the titles', async () => {
+      expect(await service.getTitles()).toEqual([
+        { id: 1, label: 'M.' },
+        { id: 2, label: 'Mme' },
+      ]);
+    });
+  });
+
+  describe('getById', () => {
+    it('returns the title, the birth date and the addresses', async () => {
+      const user = await service.getById(1);
+
+      expect(user).toMatchObject({ titleId: 1, birthDate: '1990-05-14' });
+      expect(user?.addresses.map((a) => a.type)).toEqual(['MAIN', 'BILLING']);
+      expect(user?.addresses[0]).toMatchObject({
+        line4: '12 rue du Sport',
+        city: 'Lyon',
+        line2: '',
+      });
+    });
+
+    it('returns an empty list for a person without address', async () => {
+      expect((await service.getById(4))?.addresses).toEqual([]);
+    });
+  });
+
   describe('create', () => {
     const NEW_USER = {
       lastName: 'Nouveau',
@@ -86,13 +115,40 @@ describe('UserSqlService', () => {
       role: 'Adhérent',
       personActive: true,
       userActive: true,
+      titleId: 2,
+      birthDate: '1995-04-02',
+      addresses: [
+        {
+          ...EMPTY_ADDRESS,
+          type: 'MAIN' as const,
+          line4: '3 rue Neuve',
+          postalCode: '37000',
+          city: 'Tours',
+        },
+        { ...EMPTY_ADDRESS, type: 'BILLING' as const },
+      ],
     };
 
-    it('inserts the person, the account and the role', async () => {
+    it('inserts the person, the account, the role and the filled addresses', async () => {
       const created = await service.create(NEW_USER);
 
-      expect(created).toEqual({ ...NEW_USER, id: expect.any(Number) });
+      expect(created).toEqual({
+        ...NEW_USER,
+        addresses: [NEW_USER.addresses[0]],
+        id: expect.any(Number),
+      });
       expect(await service.getById(created.id)).toEqual(created);
+    });
+
+    it('accepts a person without title, birth date or address', async () => {
+      const created = await service.create({
+        ...NEW_USER,
+        titleId: null,
+        birthDate: null,
+        addresses: [],
+      });
+
+      expect(created).toMatchObject({ titleId: null, birthDate: null, addresses: [] });
     });
 
     it('creates the account without role when none is given', async () => {
@@ -129,6 +185,27 @@ describe('UserSqlService', () => {
       const updated = await service.update(1, { userActive: false, role: 'Patron' });
 
       expect(updated).toMatchObject({ userActive: false, role: 'Patron' });
+    });
+
+    it('replaces the addresses and drops the empty ones', async () => {
+      const updated = await service.update(1, {
+        addresses: [
+          { ...EMPTY_ADDRESS, type: 'MAIN', line4: '1 rue Neuve', city: 'Tours' },
+          { ...EMPTY_ADDRESS, type: 'BILLING' },
+        ],
+      });
+
+      expect(updated.addresses).toEqual([
+        { ...EMPTY_ADDRESS, type: 'MAIN', line4: '1 rue Neuve', city: 'Tours' },
+      ]);
+    });
+
+    it('clears the title and the birth date when null, keeps them when absent', async () => {
+      const cleared = await service.update(1, { titleId: null, birthDate: null });
+      const kept = await service.update(1, { firstName: 'Jeanne' });
+
+      expect(cleared).toMatchObject({ titleId: null, birthDate: null });
+      expect(kept).toMatchObject({ titleId: null, birthDate: null });
     });
 
     it('rejects an unknown user', async () => {

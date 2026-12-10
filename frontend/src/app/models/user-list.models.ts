@@ -17,3 +17,27 @@ export type UserSearch = {
   page: number;
   pageSize: number;
 };
+
+export type AddressType = 'MAIN' | 'BILLING';
+
+/** An address: the empty string means "not filled in". */
+export type Address = {
+  type: AddressType;
+  line2: string;
+  line3: string;
+  line4: string;
+  line5: string;
+  postalCode: string;
+  city: string;
+};
+
+export type UserTitle = { id: number; label: string };
+
+/** A user with every field of the edit form. */
+export type UserDetails = UserListItem & {
+  titleId: number | null;
+  birthDate: string | null;
+  addresses: Address[];
+};
+
+export type UserInput = Omit<UserDetails, 'id'>;

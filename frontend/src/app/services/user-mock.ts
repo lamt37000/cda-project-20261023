@@ -1,5 +1,6 @@
 import { computed, Service, signal } from '@angular/core';
 import { ChartData } from '../models/chart.models';
+import { DashboardStats } from '../models/dashboard.models';
 import { ROLE_LABELS, User } from '../models/user.models';
 
 /**
@@ -8,10 +9,22 @@ import { ROLE_LABELS, User } from '../models/user.models';
  */
 @Service()
 export class UserMock {
-  private readonly _user = signal<User>({ firstName: 'Ludovic', lastName: 'FORESTIER', role: 'MEMBER' });
+  private readonly _user = signal<User>({
+    firstName: 'Ludovic',
+    lastName: 'FORESTIER',
+    role: 'MANAGER',
+  });
 
   readonly user = this._user.asReadonly();
   readonly roleLabel = computed(() => ROLE_LABELS[this._user().role]);
+
+  /** Key figures of the manager dashboard (trend: 0.082 = +8.2 %). */
+  readonly dashboardStats = signal<DashboardStats>({
+    activeMembers: { value: 248, trend: 0.082 },
+    sessionsThisWeek: { value: 36, trend: 0.12 },
+    monthlyRevenue: { value: 12850, trend: 0.052 },
+    occupancyRate: { value: 0.92, trend: 0.004 },
+  });
 
   /** Line chart: activity of the last 7 days. */
   readonly weeklyActivity = signal<ChartData>({
