@@ -10,11 +10,11 @@ export const STAFF_ROUTES: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
-        path: 'dashboard',
+        path: '',
         children: [
           // Page principale : gérant et patron
           {
-            path: '',
+            path: 'dashboard',
             pathMatch: 'full',
             canMatch: [roleGuard(MANAGEMENT_ROLES)],
             component: Dashboard,
