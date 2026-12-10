@@ -1,5 +1,7 @@
-import { Component, input, model, output } from '@angular/core';
+import { Component, computed, input, model, output, signal } from '@angular/core';
 import { FormValueControl, ValidationError, WithOptionalFieldTree } from '@angular/forms/signals';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideEye, lucideEyeOff } from '@ng-icons/lucide';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 
@@ -28,7 +30,8 @@ export type InputValue = string | number | boolean;
 
 @Component({
   selector: 'app-input-field',
-  imports: [HlmInput, HlmLabel],
+  imports: [HlmInput, HlmLabel, NgIcon],
+  providers: [provideIcons({ lucideEye, lucideEyeOff })],
   templateUrl: './input-field.html',
   host: { class: 'flex w-full flex-col gap-2' },
 })
@@ -62,6 +65,13 @@ export class InputField implements FormValueControl<InputValue> {
 
   readonly errors = input<readonly WithOptionalFieldTree<ValidationError>[]>([]);
   readonly touch = output<void>();
+
+  // Affichage en clair d'un mot de passe (bouton « œil »)
+  protected readonly passwordVisible = signal(false);
+  protected readonly isPassword = computed(() => this.type() === 'password');
+  protected readonly inputType = computed(() =>
+    this.isPassword() && this.passwordVisible() ? 'text' : this.type(),
+  );
 
   protected updateValue(field: HTMLInputElement): void {
     switch (this.type()) {

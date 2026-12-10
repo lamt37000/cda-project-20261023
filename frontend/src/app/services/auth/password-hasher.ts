@@ -1,3 +1,9 @@
+/**
+ * Password hashing with PBKDF2-SHA256 (Web Crypto API).
+ * Stored format: `pbkdf2-sha256$<iterations>$<salt base64>$<hash base64>`.
+ *
+ * Hashing in the browser is temporary: it moves to the backend when there is one.
+ */
 const ALGORITHM = 'pbkdf2-sha256';
 const ITERATIONS = 100_000;
 const SALT_BYTES = 16;

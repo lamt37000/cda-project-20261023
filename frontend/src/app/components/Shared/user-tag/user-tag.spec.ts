@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { UserTag } from './user-tag';
 
 describe('UserTag', () => {
@@ -10,6 +11,7 @@ describe('UserTag', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [UserTag],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UserTag);
@@ -23,6 +25,12 @@ describe('UserTag', () => {
     expect(circle().textContent?.trim()).toBe('JD');
     expect(text()).toContain('Jean Dupont');
     expect(text()).toContain('Patron');
+  });
+
+  it('links to the profile page', () => {
+    const link: HTMLAnchorElement = fixture.nativeElement.querySelector('a');
+
+    expect(link.getAttribute('href')).toBe('/profile');
   });
 
   it('hides the role when showRole is false', async () => {

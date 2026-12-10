@@ -410,6 +410,8 @@ INSERT INTO persons (id, title_id, last_name, first_name, date_of_birth, email, 
   (30, 2, 'Chevalier', 'Laura', '1998-12-14', 'laura.chevalier@mail.fr', '06 00 00 00 30', 1, '2026-01-01 00:00:00', NULL),
   (31, 1, 'Admin', 'Alex', '1984-02-20', 'alex.admin@mail.fr', '06 00 00 00 31', 1, '2026-01-01 00:00:00', NULL);
 
+-- Every seeded account uses the test password "Kinetik2026!" (PBKDF2-SHA256, see
+-- src/app/services/auth/password-hasher.ts). Paul Leroy (user 5) is inactive.
 -- '!' is not a valid hash: seed accounts cannot sign in.
 INSERT INTO addresses (id, person_id, address_type_id, address_line_2, address_line_3, address_line_4, address_line_5, postal_code, city, country) VALUES
   (1, 1, 1, NULL, 'Résidence Les Tilleuls', '12 rue du Sport', NULL, '69000', 'Lyon', 'France'),

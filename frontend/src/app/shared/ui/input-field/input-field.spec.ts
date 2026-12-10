@@ -69,6 +69,28 @@ describe('InputField', () => {
     expect(host.touched()).toBe(true);
   });
 
+  it('n’affiche le bouton œil que pour un mot de passe', () => {
+    expect(fixture.nativeElement.querySelector('button')).toBeNull();
+  });
+
+  it('affiche puis masque le mot de passe avec le bouton œil', async () => {
+    host.type.set('password');
+    await fixture.whenStable();
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    expect(input.type).toBe('password');
+    expect(button.getAttribute('aria-label')).toBe('Afficher le mot de passe');
+
+    button.click();
+    await fixture.whenStable();
+    expect(input.type).toBe('text');
+    expect(button.getAttribute('aria-label')).toBe('Masquer le mot de passe');
+
+    button.click();
+    await fixture.whenStable();
+    expect(input.type).toBe('password');
+  });
+
   it('convertit une saisie numérique en nombre', async () => {
     host.type.set('number');
     await fixture.whenStable();
