@@ -5,6 +5,28 @@
 -- INTEGER PRIMARY KEY, tinyint(1) becomes BOOLEAN, plain KEY indexes dropped, flyway_schema_history left out.
 -- See "Browser database" in the README.
 
+CREATE TABLE address_types (
+  id INTEGER PRIMARY KEY NOT NULL,
+  code varchar(10) NOT NULL,
+  label varchar(50) NOT NULL,
+  CONSTRAINT uk_address_types_code UNIQUE (code)
+);
+
+CREATE TABLE addresses (
+  id INTEGER PRIMARY KEY NOT NULL,
+  person_id INTEGER NOT NULL,
+  address_type_id INTEGER NOT NULL,
+  address_line_2 varchar(38) DEFAULT NULL,
+  address_line_3 varchar(38) DEFAULT NULL,
+  address_line_4 varchar(38) DEFAULT NULL,
+  address_line_5 varchar(38) DEFAULT NULL,
+  postal_code varchar(15) DEFAULT NULL,
+  city varchar(38) DEFAULT NULL,
+  country varchar(38) DEFAULT NULL,
+  CONSTRAINT fk_addresses_person FOREIGN KEY (person_id) REFERENCES persons (id),
+  CONSTRAINT fk_addresses_type FOREIGN KEY (address_type_id) REFERENCES address_types (id)
+);
+
 CREATE TABLE analysis_results (
   id INTEGER PRIMARY KEY NOT NULL,
   person_id INTEGER NOT NULL,
@@ -300,6 +322,10 @@ INSERT INTO titles (id, code, label) VALUES
   (1, 'M', 'M.'),
   (2, 'MME', 'Mme');
 
+INSERT INTO address_types (id, code, label) VALUES
+  (1, 'MAIN', 'Principale'),
+  (2, 'BILLING', 'Facturation');
+
 INSERT INTO statuses (id, code, name, description, domain, is_active) VALUES
   (1, 'CONFIRMED', 'Confirmée', NULL, 'BOOKING', 1),
   (2, 'PENDING', 'En attente', NULL, 'BOOKING', 1),
@@ -361,10 +387,38 @@ INSERT INTO persons (id, title_id, last_name, first_name, date_of_birth, email, 
   (7, 1, 'Bernard', 'Thomas', '1987-12-12', 'thomas.bernard@mail.fr', '06 00 00 00 07', 1, '2026-01-01 00:00:00', NULL),
   (8, 2, 'Doe', 'Alice', '1995-06-25', 'alice.doe@mail.fr', '06 00 00 00 08', 1, '2026-01-01 00:00:00', NULL),
   (9, 1, 'Doe', 'Michel', '1979-04-17', 'michel.doe@mail.fr', '06 00 00 00 09', 1, '2026-01-01 00:00:00', NULL),
-  (10, 2, 'Garnier', 'Hélène', '1975-10-05', 'helene.garnier@mail.fr', '06 00 00 00 10', 1, '2026-01-01 00:00:00', NULL);
+  (10, 2, 'Garnier', 'Hélène', '1975-10-05', 'helene.garnier@mail.fr', '06 00 00 00 10', 1, '2026-01-01 00:00:00', NULL),
+  (11, 1, 'Moreau', 'Lucas', '1970-01-01', 'lucas.moreau@mail.fr', '06 00 00 00 11', 1, '2026-01-01 00:00:00', NULL),
+  (12, 2, 'Lefebvre', 'Emma', '1977-06-12', 'emma.lefebvre@mail.fr', '06 00 00 00 12', 1, '2026-01-01 00:00:00', NULL),
+  (13, 1, 'Girard', 'Hugo', '1984-11-23', 'hugo.girard@mail.fr', '06 00 00 00 13', 0, '2026-01-01 00:00:00', NULL),
+  (14, 2, 'Fournier', 'Léa', '1991-04-06', 'lea.fournier@mail.fr', '06 00 00 00 14', 1, '2026-01-01 00:00:00', NULL),
+  (15, 1, 'Mercier', 'Nathan', '1998-09-17', 'nathan.mercier@mail.fr', '06 00 00 00 15', 1, '2026-01-01 00:00:00', NULL),
+  (16, 2, 'Blanc', 'Chloé', '1970-02-28', 'chloe.blanc@mail.fr', '06 00 00 00 16', 1, '2026-01-01 00:00:00', NULL),
+  (17, 1, 'Guerin', 'Louis', '1977-07-11', 'louis.guerin@mail.fr', '06 00 00 00 17', 1, '2026-01-01 00:00:00', NULL),
+  (18, 2, 'Muller', 'Manon', '1984-12-22', 'manon.muller@mail.fr', '06 00 00 00 18', 1, '2026-01-01 00:00:00', NULL),
+  (19, 1, 'Henry', 'Arthur', '1991-05-05', 'arthur.henry@mail.fr', '06 00 00 00 19', 1, '2026-01-01 00:00:00', NULL),
+  (20, 2, 'Roussel', 'Inès', '1998-10-16', 'ines.roussel@mail.fr', '06 00 00 00 20', 1, '2026-01-01 00:00:00', NULL),
+  (21, 1, 'Nicolas', 'Jules', '1970-03-27', 'jules.nicolas@mail.fr', '06 00 00 00 21', 1, '2026-01-01 00:00:00', NULL),
+  (22, 2, 'Perrin', 'Sarah', '1977-08-10', 'sarah.perrin@mail.fr', '06 00 00 00 22', 1, '2026-01-01 00:00:00', NULL),
+  (23, 1, 'Morin', 'Gabriel', '1984-01-21', 'gabriel.morin@mail.fr', '06 00 00 00 23', 1, '2026-01-01 00:00:00', NULL),
+  (24, 2, 'Mathieu', 'Zoé', '1991-06-04', 'zoe.mathieu@mail.fr', '06 00 00 00 24', 0, '2026-01-01 00:00:00', NULL),
+  (25, 1, 'Clement', 'Raphaël', '1998-11-15', 'raphael.clement@mail.fr', '06 00 00 00 25', 1, '2026-01-01 00:00:00', NULL),
+  (26, 2, 'Gauthier', 'Camille', '1970-04-26', 'camille.gauthier@mail.fr', '06 00 00 00 26', 1, '2026-01-01 00:00:00', NULL),
+  (27, 1, 'Dumont', 'Maxime', '1977-09-09', 'maxime.dumont@mail.fr', '06 00 00 00 27', 1, '2026-01-01 00:00:00', NULL),
+  (28, 2, 'Lopez', 'Julie', '1984-02-20', 'julie.lopez@mail.fr', '06 00 00 00 28', 1, '2026-01-01 00:00:00', NULL),
+  (29, 1, 'Fontaine', 'Antoine', '1991-07-03', 'antoine.fontaine@mail.fr', '06 00 00 00 29', 1, '2026-01-01 00:00:00', NULL),
+  (30, 2, 'Chevalier', 'Laura', '1998-12-14', 'laura.chevalier@mail.fr', '06 00 00 00 30', 1, '2026-01-01 00:00:00', NULL),
+  (31, 1, 'Admin', 'Alex', '1984-02-20', 'alex.admin@mail.fr', '06 00 00 00 31', 1, '2026-01-01 00:00:00', NULL);
 
 -- Every seeded account uses the test password "Kinetik2026!" (PBKDF2-SHA256, see
 -- src/app/services/auth/password-hasher.ts). Paul Leroy (user 5) is inactive.
+-- '!' is not a valid hash: seed accounts cannot sign in.
+INSERT INTO addresses (id, person_id, address_type_id, address_line_2, address_line_3, address_line_4, address_line_5, postal_code, city, country) VALUES
+  (1, 1, 1, NULL, 'Résidence Les Tilleuls', '12 rue du Sport', NULL, '69000', 'Lyon', 'France'),
+  (2, 1, 2, 'Bureau 3', NULL, '8 avenue de la République', NULL, '69003', 'Lyon', 'France'),
+  (3, 2, 1, 'Appartement 4', NULL, '4 avenue de la Gare', NULL, '69003', 'Lyon', 'France'),
+  (4, 3, 1, NULL, NULL, '25 rue des Lilas', 'Le Petit Bois', '69100', 'Villeurbanne', 'France');
+
 INSERT INTO users (id, person_id, password_hash, is_active, email_verified, last_login_at, failed_login_attempts, locked_until, password_changed_at, gdpr_accepted_at, created_at, updated_at) VALUES
   (1, 1, 'pbkdf2-sha256$100000$MP4WGWI28NBoMwZmufxYBQ==$oYXgA3Ffig0G3OajFpyY9LEzqfzFUEhVB8D9YwVxcAw=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
   (2, 2, 'pbkdf2-sha256$100000$jYJv982AV3P/k6hJWHsooQ==$3zLKArXvssD4k5uE4Y/1Yp3W7yRST7pTv5XJo7OPwYg=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
@@ -375,8 +429,28 @@ INSERT INTO users (id, person_id, password_hash, is_active, email_verified, last
   (7, 7, 'pbkdf2-sha256$100000$EZRDOJakFcYiU71cJFUS0g==$asalugkz81nzjQ7Qi+6Cb4qQIli0JXx/DmHivI6vabM=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
   (8, 8, 'pbkdf2-sha256$100000$mmc13EvvHH+xxQRvu9C35g==$tSL8zdHUFYmA2S30rAhgnRpkzRakSHRujhujCdB4S4M=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
   (9, 9, 'pbkdf2-sha256$100000$+OVVqwobEAI6kpagKyQ2wA==$PsHwH/STf2A5HP6eMp0yBhC1TfHkWYvECnGw+HdpQ/4=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
-  (10, 10, 'pbkdf2-sha256$100000$/2nWikakpzSEzku/PFk2bA==$xudx27NV8TdBp9DY+stniM1rMRtkninTMTYRNfDTpBQ=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL);
-  
+  (10, 10, 'pbkdf2-sha256$100000$/2nWikakpzSEzku/PFk2bA==$xudx27NV8TdBp9DY+stniM1rMRtkninTMTYRNfDTpBQ=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (11, 11, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (12, 12, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (13, 13, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (14, 14, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (15, 15, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (16, 16, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (17, 17, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (18, 18, '!', 0, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (19, 19, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (20, 20, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (21, 21, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (22, 22, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (23, 23, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (24, 24, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (25, 25, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (26, 26, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (27, 27, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (28, 29, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (29, 30, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
+  (30, 31, '!', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL);
+
 INSERT INTO user_security_roles (id, user_id, security_role_id, assigned_at, assigned_by_id) VALUES
   (1, 1, 5, '2026-01-01 00:00:00', NULL),
   (2, 2, 4, '2026-01-01 00:00:00', NULL),
@@ -387,7 +461,27 @@ INSERT INTO user_security_roles (id, user_id, security_role_id, assigned_at, ass
   (7, 7, 4, '2026-01-01 00:00:00', NULL),
   (8, 8, 5, '2026-01-01 00:00:00', NULL),
   (9, 9, 5, '2026-01-01 00:00:00', NULL),
-  (10, 10, 1, '2026-01-01 00:00:00', NULL);
+  (10, 10, 1, '2026-01-01 00:00:00', NULL),
+  (11, 11, 5, '2026-01-01 00:00:00', NULL),
+  (12, 12, 5, '2026-01-01 00:00:00', NULL),
+  (13, 13, 4, '2026-01-01 00:00:00', NULL),
+  (14, 14, 5, '2026-01-01 00:00:00', NULL),
+  (15, 15, 5, '2026-01-01 00:00:00', NULL),
+  (16, 16, 4, '2026-01-01 00:00:00', NULL),
+  (17, 17, 5, '2026-01-01 00:00:00', NULL),
+  (18, 18, 5, '2026-01-01 00:00:00', NULL),
+  (19, 19, 5, '2026-01-01 00:00:00', NULL),
+  (20, 20, 4, '2026-01-01 00:00:00', NULL),
+  (21, 21, 5, '2026-01-01 00:00:00', NULL),
+  (22, 22, 5, '2026-01-01 00:00:00', NULL),
+  (23, 23, 4, '2026-01-01 00:00:00', NULL),
+  (24, 24, 5, '2026-01-01 00:00:00', NULL),
+  (25, 25, 5, '2026-01-01 00:00:00', NULL),
+  (26, 26, 4, '2026-01-01 00:00:00', NULL),
+  (27, 27, 5, '2026-01-01 00:00:00', NULL),
+  (28, 28, 5, '2026-01-01 00:00:00', NULL),
+  (29, 29, 2, '2026-01-01 00:00:00', NULL),
+  (30, 30, 3, '2026-01-01 00:00:00', NULL);
 
 INSERT INTO equipment (id, code, name, description, reference, tags, equipment_status_id, equipment_type_id, quantity, purchase_date, is_active, created_at, updated_at) VALUES
   (1, 'MAT-01', 'Tapis de course', 'Tapis de course électrique.', 'TC-2000', '["cardio"]', 1, 1, 12, '2024-02-10', 1, '2026-01-01 00:00:00', NULL),
