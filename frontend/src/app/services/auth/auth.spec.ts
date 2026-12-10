@@ -154,4 +154,45 @@ describe('Auth', () => {
     expect(auth.user()).toBeNull();
     expect(localStorage.getItem('kinetik.session')).toBeNull();
   });
+
+  describe('saved session', () => {
+    const SAVED = {
+      id: 1,
+      personId: 1,
+      firstName: 'Jean',
+      lastName: 'Dupont',
+      email: 'jean.dupont@mail.fr',
+      roles: ['MEMBER'],
+    };
+    const restore = (saved: object) => {
+      sessionStorage.setItem('kinetik.session', JSON.stringify(saved));
+      return TestBed.runInInjectionContext(() => new Auth());
+    };
+
+    it('ignores a session without personId', () => {
+      expect(restore({ ...SAVED, personId: undefined }).user()).toBeNull();
+    });
+
+    it('keeps a session whose person is the one of its account', async () => {
+      const restored = restore(SAVED);
+      await db.query('SELECT 1');
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(restored.user()?.personId).toBe(1);
+    });
+
+    it('closes a session edited to point to another person', async () => {
+      const restored = restore({ ...SAVED, personId: 2 });
+      await vi.waitFor(() => expect(restored.user()).toBeNull());
+      expect(sessionStorage.getItem('kinetik.session')).toBeNull();
+    });
+  });
+
+  it('updates the name and e-mail of the session', async () => {
+    await auth.signIn('jean.dupont@mail.fr', PASSWORD, true);
+
+    auth.updateProfile({ firstName: 'Jeanne', lastName: 'Dupond', email: 'jeanne@mail.fr' });
+
+    expect(auth.user()).toEqual(expect.objectContaining({ firstName: 'Jeanne', personId: 1 }));
+    expect(localStorage.getItem('kinetik.session')).toContain('Jeanne');
+  });
 });

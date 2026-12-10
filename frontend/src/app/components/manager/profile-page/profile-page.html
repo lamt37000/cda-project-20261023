@@ -104,10 +104,8 @@
         </div>
       </section>
 
-      @if (saveFailed()) {
-        <p role="alert" class="text-destructive text-sm">
-          L'enregistrement a échoué. Réessayez dans un instant.
-        </p>
+      @if (saveError()) {
+        <p role="alert" class="text-destructive text-sm">{{ saveError() }}</p>
       }
 
       @if (editing()) {

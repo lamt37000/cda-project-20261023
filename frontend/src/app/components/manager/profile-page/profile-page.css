@@ -1,10 +1,6 @@
-/* Read mode: the values stay readable (no greyed-out disabled style). */
+/* Read mode: a select or a checkbox is disabled, but its value stays readable. */
 select:disabled,
 input[type='checkbox']:disabled {
   opacity: 1;
   color: var(--foreground);
-}
-
-input:read-only:not([type='checkbox']) {
-  background: var(--muted);
 }

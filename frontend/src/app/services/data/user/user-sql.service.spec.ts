@@ -302,4 +302,66 @@ describe('UserSqlService', () => {
       ]);
     });
   });
+
+  describe('personal information (US #32)', () => {
+    const count = async (sql: string, params: (string | number)[] = []) =>
+      (await TestBed.inject(SqlDatabase).query<{ n: number }>(sql, params))[0].n;
+
+    it('saves the phone, the country and updated_at, never the id', async () => {
+      const updated = await service.update(1, {
+        phone: '0611223344',
+        addresses: [{ ...EMPTY_ADDRESS, type: 'MAIN', country: 'Belgique' }],
+      });
+
+      expect(updated.id).toBe(1);
+      expect(updated.phone).toBe('0611223344');
+      expect(updated.addresses).toEqual([{ ...EMPTY_ADDRESS, type: 'MAIN', country: 'Belgique' }]);
+      expect(
+        await count('SELECT COUNT(*) AS n FROM persons WHERE id = 1 AND updated_at IS NOT NULL'),
+      ).toBe(1);
+    });
+
+    it('refuses an e-mail used by another person, whatever its case', async () => {
+      await expect(service.update(2, { email: 'Jean.Dupont@MAIL.fr' })).rejects.toThrow(
+        'EMAIL_TAKEN',
+      );
+      await expect(service.update(1, { email: 'Jean.Dupont@MAIL.fr' })).resolves.toBeDefined();
+    });
+
+    it('lists the subscriptions of the person', async () => {
+      expect(await service.getSubscriptions(1)).toEqual([
+        {
+          id: 1,
+          name: expect.any(String),
+          startDate: '2026-11-01',
+          endDate: '2026-12-01',
+          status: 'ACTIVE',
+        },
+      ]);
+    });
+
+    it('terminates a subscription and keeps its payments', async () => {
+      const payments = await count('SELECT COUNT(*) AS n FROM payments');
+
+      await service.terminateSubscription(1, 1, '2026-11-20');
+
+      expect(await service.getSubscriptions(1)).toEqual([
+        expect.objectContaining({ id: 1, status: 'CANCELLED', endDate: '2026-11-20' }),
+      ]);
+      expect(await count('SELECT COUNT(*) AS n FROM payments')).toBe(payments);
+    });
+
+    it('refuses the subscription of another person', async () => {
+      await expect(service.terminateSubscription(2, 1, '2026-11-20')).rejects.toThrow();
+      expect(await service.getSubscriptions(1)).toEqual([
+        expect.objectContaining({ status: 'ACTIVE' }),
+      ]);
+    });
+
+    it('refuses an expired subscription or a date outside the subscription', async () => {
+      await expect(service.terminateSubscription(5, 3, '2026-08-01')).rejects.toThrow();
+      await expect(service.terminateSubscription(1, 1, '2027-01-01')).rejects.toThrow();
+      await expect(service.terminateSubscription(1, 1, '2026-10-01')).rejects.toThrow();
+    });
+  });
 });

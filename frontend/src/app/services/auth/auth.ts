@@ -42,7 +42,20 @@ export class Auth {
     const saved = readSavedSession();
     if (saved) {
       this.open(saved);
+      void this.checkSavedSession(saved);
     }
+  }
+
+  /** Keeps the session in step after the person changed its name or e-mail. */
+  updateProfile(changes: Pick<SignedInUser, 'firstName' | 'lastName' | 'email'>): void {
+    const user = this._user();
+    if (!user) {
+      return;
+    }
+    const updated = { ...user, ...changes };
+    const remember = localStorage.getItem(SESSION_KEY) !== null;
+    saveSession(updated, remember);
+    this.open(updated);
   }
 
   /**
@@ -122,6 +135,24 @@ export class Auth {
       lastName: user.lastName,
       role: ROLE_PRIORITY.find((role) => user.roles.includes(role)) ?? user.roles[0],
     });
+  }
+
+  /**
+   * A saved session can be edited in the browser: it is closed when its person is not the one
+   * of its account any more, or when the account is disabled.
+   */
+  private async checkSavedSession(saved: SignedInUser): Promise<void> {
+    try {
+      const [account] = await this.db.query<{ person_id: number }>(
+        'SELECT person_id FROM users WHERE id = ? AND is_active = 1',
+        [saved.id],
+      );
+      if (account?.person_id !== saved.personId) {
+        this.signOut();
+      }
+    } catch (error) {
+      console.error('Session check failed', error);
+    }
   }
 
   private async recordFailure(account: AccountRow, now: Date): Promise<void> {

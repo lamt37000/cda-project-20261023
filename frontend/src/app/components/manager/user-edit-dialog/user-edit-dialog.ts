@@ -13,7 +13,12 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { email, form, FormField, required, submit } from '@angular/forms/signals';
 import { UserListItem, UserTitle } from '../../../models/user-list.models';
 import { UserService } from '../../../services/data/user/user.service';
-import { AddressFields, AddressForm, emptyAddress } from '../address-fields/address-fields';
+import {
+  AddressFields,
+  AddressForm,
+  addressRules,
+  emptyAddress,
+} from '../address-fields/address-fields';
 import { FORM_CONTROLS } from '../../../shared/ui/form-controls';
 
 const DEFAULT_ROLE = 'Adhérent';
@@ -54,6 +59,8 @@ export class UserEditDialog {
     required(path.firstName, { message: 'Le prénom est obligatoire.' });
     required(path.email, { message: "L'email est obligatoire." });
     email(path.email, { message: "L'email n'est pas valide." });
+    addressRules(path.main);
+    addressRules(path.billing);
   });
 
   constructor() {

@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { FieldTree, FormField } from '@angular/forms/signals';
+import { FieldTree, FormField, maxLength, SchemaPathTree } from '@angular/forms/signals';
 import { FORM_CONTROLS } from '../../../shared/ui/form-controls';
 
 export type AddressForm = {
@@ -21,6 +21,16 @@ export const emptyAddress = (): AddressForm => ({
   city: '',
   country: '',
 });
+
+/** MPD lengths of ADDRESSES (city as in the SQL dump: 38). */
+export function addressRules(address: SchemaPathTree<AddressForm>): void {
+  for (const line of [address.line2, address.line3, address.line4, address.line5]) {
+    maxLength(line, 38, { message: 'Cette ligne est trop longue (38 max).' });
+  }
+  maxLength(address.postalCode, 15, { message: 'Le code postal est trop long (15 max).' });
+  maxLength(address.city, 38, { message: 'La localité est trop longue (38 max).' });
+  maxLength(address.country, 38, { message: 'Le pays est trop long (38 max).' });
+}
 
 @Component({
   selector: 'app-address-fields',

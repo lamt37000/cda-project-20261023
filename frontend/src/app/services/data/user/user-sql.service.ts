@@ -11,6 +11,7 @@ import {
   UserSubscription,
   UserTitle,
   CANCELLED_STATUS,
+  EMAIL_TAKEN,
 } from '../../../models/user-list.models';
 import { SqlDatabase } from '../sql/sql-database';
 import { UserService } from './user.service';
@@ -169,6 +170,9 @@ export class UserSqlService extends UserService {
   /** Only the given fields change. A null title or birth date clears it. */
   update(id: number, changes: Partial<UserInput>): Promise<UserDetails> {
     return this.database.transaction(async () => {
+      if (changes.email) {
+        await this.checkEmailFree(changes.email, id);
+      }
       const now = new Date().toISOString();
       await this.database.run(
         `UPDATE persons
@@ -216,12 +220,25 @@ export class UserSqlService extends UserService {
     });
   }
 
+  /** The e-mail is the sign-in identifier: it must be unique whatever its case. */
+  private async checkEmailFree(email: string, personId: number): Promise<void> {
+    const taken = await this.database.query<{ id: number }>(
+      'SELECT id FROM persons WHERE LOWER(email) = LOWER(?) AND id <> ?',
+      [email.trim(), personId],
+    );
+    if (taken.length > 0) {
+      throw new Error(EMAIL_TAKEN);
+    }
+  }
+
   /** Replaces the addresses of the person. An address with no field filled in is not saved. */
   private async setAddresses(personId: number, addresses: Address[]): Promise<void> {
     await this.database.run('DELETE FROM addresses WHERE person_id = ?', [personId]);
     for (const a of addresses) {
       if (
-        ![a.line2, a.line3, a.line4, a.line5, a.postalCode, a.city].some((value) => value.trim())
+        ![a.line2, a.line3, a.line4, a.line5, a.postalCode, a.city, a.country].some((value) =>
+          (value ?? '').trim(),
+        )
       ) {
         continue;
       }
@@ -267,7 +284,10 @@ export class UserSqlService extends UserService {
     );
   }
 
-  /** Payments are kept: only the status and the end date of the subscription change. */
+  /**
+   * Payments are kept: only the status and the end date change. Only an active or pending
+   * subscription can end, on a date between its start and its planned end.
+   */
   async terminateSubscription(
     personId: number,
     subscriptionId: number,
@@ -275,8 +295,9 @@ export class UserSqlService extends UserService {
   ): Promise<void> {
     const changed = await this.database.run(
       `UPDATE person_subscriptions SET status = ?, end_date = ?
-        WHERE id = ? AND person_id = ?`,
-      [CANCELLED_STATUS, endDate, subscriptionId, personId],
+        WHERE id = ? AND person_id = ? AND status IN ('ACTIVE', 'PENDING')
+          AND ? BETWEEN start_date AND end_date`,
+      [CANCELLED_STATUS, endDate, subscriptionId, personId, endDate],
     );
     if (changed === 0) {
       throw new Error(`Subscription ${subscriptionId} not found for person ${personId}`);

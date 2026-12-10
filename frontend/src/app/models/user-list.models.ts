@@ -54,4 +54,7 @@ export type UserSubscription = {
 /** PERSON_SUBSCRIPTIONS.status of a subscription ended by the member. */
 export const CANCELLED_STATUS = 'CANCELLED';
 
+/** Error message thrown by `UserService.update` when another person has the e-mail. */
+export const EMAIL_TAKEN = 'EMAIL_TAKEN';
+
 export type UserInput = Omit<UserDetails, 'id'>;

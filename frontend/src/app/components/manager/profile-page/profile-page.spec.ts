@@ -54,7 +54,7 @@ describe('ProfilePage', () => {
           id: 3,
           name: 'Mensuel',
           startDate: '2026-11-01',
-          endDate: '2026-12-01',
+          endDate: '2027-12-01',
           status: 'ACTIVE',
         },
       ]),
@@ -65,7 +65,10 @@ describe('ProfilePage', () => {
       imports: [ProfilePage],
       providers: [
         { provide: UserService, useValue: service },
-        { provide: Auth, useValue: { user: () => ({ id: 1, personId: 7 }) } },
+        {
+          provide: Auth,
+          useValue: { user: () => ({ id: 1, personId: 7 }), updateProfile: vi.fn() },
+        },
       ],
     });
   });
@@ -133,6 +136,73 @@ describe('ProfilePage', () => {
     expect(root.querySelector('[role="status"]')?.textContent).toContain('Abonnement résilié.');
   });
 
+  it('refuses an end date after the planned end', async () => {
+    const fixture = await create();
+    const root = fixture.nativeElement as HTMLElement;
+    button(root, 'Résilier').click();
+    await fixture.whenStable();
+    const date = input(root, 'profile-end-date');
+    date.value = '2028-01-01';
+    date.dispatchEvent(new Event('input'));
+    button(root, 'Confirmer la résiliation').click();
+    await fixture.whenStable();
+    expect(service.terminateSubscription).not.toHaveBeenCalled();
+  });
+
+  it('says when the e-mail is already used', async () => {
+    service.update.mockRejectedValue(new Error('EMAIL_TAKEN'));
+    const fixture = await create();
+    const root = fixture.nativeElement as HTMLElement;
+    button(root, 'Modifier').click();
+    await fixture.whenStable();
+    root.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain(
+      'Cette adresse mail est déjà utilisée',
+    );
+  });
+
+  it('does not validate the hidden billing address', async () => {
+    const fixture = await create();
+    const root = fixture.nativeElement as HTMLElement;
+    button(root, 'Modifier').click();
+    await fixture.whenStable();
+    const same = input(root, 'same-billing');
+    expect(same.checked).toBe(true);
+    same.click();
+    await fixture.whenStable();
+    const city = input(root, 'billing-address-city');
+    city.value = 'x'.repeat(40);
+    city.dispatchEvent(new Event('input'));
+    same.click();
+    await fixture.whenStable();
+    root.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    expect(service.update).toHaveBeenCalled();
+  });
+
+  it('creates an address for a person without one', async () => {
+    const fixture = await create();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(input(root, 'main-address-city').value).toBe('');
+    button(root, 'Modifier').click();
+    await fixture.whenStable();
+    const city = input(root, 'main-address-city');
+    city.value = 'Tours';
+    city.dispatchEvent(new Event('input'));
+    root.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    expect(service.update).toHaveBeenCalledWith(
+      7,
+      expect.objectContaining({
+        addresses: [
+          expect.objectContaining({ type: 'MAIN', city: 'Tours' }),
+          expect.objectContaining({ type: 'BILLING', city: 'Tours' }),
+        ],
+      }),
+    );
+  });
+
   it('refuses an end date before the start of the subscription', async () => {
     const fixture = await create();
     const root = fixture.nativeElement as HTMLElement;
@@ -144,7 +214,9 @@ describe('ProfilePage', () => {
     button(root, 'Confirmer la résiliation').click();
     await fixture.whenStable();
     expect(service.terminateSubscription).not.toHaveBeenCalled();
-    expect(root.textContent).toContain("La date de fin doit être après le début de l'abonnement.");
+    expect(root.textContent).toContain(
+      "La date de fin ne peut pas précéder le début de l'abonnement.",
+    );
   });
 
   it('shows an error when the profile cannot be loaded', async () => {
