@@ -27,15 +27,27 @@
       </select>
     </div>
 
-    <label for="user-active" class="flex items-center gap-2 text-sm font-medium">
+    <label for="user-person-active" class="flex items-center gap-2 text-sm font-medium">
       <input
-        id="user-active"
+        id="user-person-active"
         type="checkbox"
         class="accent-primary size-4"
-        [formField]="userForm.active"
+        [formField]="userForm.personActive"
       />
-      Actif
+      Actif dans la salle
     </label>
+
+    @if (hasAccount()) {
+      <label for="user-account-active" class="flex items-center gap-2 text-sm font-medium">
+        <input
+          id="user-account-active"
+          type="checkbox"
+          class="accent-primary size-4"
+          [formField]="userForm.userActive"
+        />
+        Accès à l'application
+      </label>
+    }
 
     @if (saveFailed()) {
       <p role="alert" class="text-destructive text-sm">L'enregistrement a échoué.</p>

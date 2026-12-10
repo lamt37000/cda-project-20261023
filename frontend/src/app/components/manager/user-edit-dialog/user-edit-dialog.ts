@@ -1,6 +1,7 @@
 import {
   afterNextRender,
   Component,
+  computed,
   ElementRef,
   inject,
   input,
@@ -27,13 +28,15 @@ export class UserEditDialog {
   private readonly userService = inject(UserService);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
+  protected readonly hasAccount = computed(() => this.user()?.userActive !== null);
   protected readonly saveFailed = signal(false);
   protected readonly model = signal({
     lastName: '',
     firstName: '',
     email: '',
     role: '',
-    active: true,
+    personActive: true,
+    userActive: true,
   });
   protected readonly userForm = form(this.model, (path) => {
     required(path.lastName, { message: 'Le nom est obligatoire.' });
@@ -51,7 +54,8 @@ export class UserEditDialog {
           firstName: user.firstName,
           email: user.email,
           role: user.role ?? '',
-          active: user.personActive && (user.userActive ?? true),
+          personActive: user.personActive,
+          userActive: user.userActive ?? true,
         });
       }
       this.dialog().nativeElement.showModal();
@@ -66,14 +70,14 @@ export class UserEditDialog {
     event.preventDefault();
     this.saveFailed.set(false);
     await submit(this.userForm, async () => {
-      const { lastName, firstName, email, role, active } = this.model();
+      const { lastName, firstName, email, role, personActive, userActive } = this.model();
       const data = {
         lastName,
         firstName,
         email,
         role: role || null,
-        personActive: active,
-        userActive: active,
+        personActive,
+        userActive: this.hasAccount() ? userActive : null,
       };
       const user = this.user();
       try {

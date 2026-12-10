@@ -18,7 +18,9 @@ describe('UserEditDialog', () => {
   let update: Mock<UserService['update']>;
   let create: Mock<UserService['create']>;
 
-  async function createDialog(withUser = true): Promise<ComponentFixture<UserEditDialog>> {
+  async function createDialog(
+    user: UserListItem | null = USER,
+  ): Promise<ComponentFixture<UserEditDialog>> {
     const service: UserService = {
       getAll: vi.fn(),
       search: vi.fn(),
@@ -32,7 +34,7 @@ describe('UserEditDialog', () => {
       providers: [{ provide: UserService, useValue: service }],
     });
     const fixture = TestBed.createComponent(UserEditDialog);
-    fixture.componentRef.setInput('user', withUser ? USER : undefined);
+    fixture.componentRef.setInput('user', user ?? undefined);
     fixture.componentRef.setInput('roles', ['Coach', 'Adhérent']);
     await fixture.whenStable();
     return fixture;
@@ -74,7 +76,8 @@ describe('UserEditDialog', () => {
     expect(input(fixture, 'user-last-name').value).toBe('Dupont');
     expect(input(fixture, 'user-first-name').value).toBe('Jean');
     expect(input(fixture, 'user-email').value).toBe('jean.dupont@mail.fr');
-    expect(input(fixture, 'user-active').checked).toBe(true);
+    expect(input(fixture, 'user-person-active').checked).toBe(true);
+    expect(input(fixture, 'user-account-active').checked).toBe(true);
   });
 
   it('saves the changes, emits saved and closes', async () => {
@@ -123,15 +126,16 @@ describe('UserEditDialog', () => {
 
   describe('without user (creation)', () => {
     it('opens empty with the creation title', async () => {
-      const fixture = await createDialog(false);
+      const fixture = await createDialog(null);
 
       expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Nouvel utilisateur');
       expect(input(fixture, 'user-last-name').value).toBe('');
-      expect(input(fixture, 'user-active').checked).toBe(true);
+      expect(input(fixture, 'user-person-active').checked).toBe(true);
+      expect(input(fixture, 'user-account-active').checked).toBe(true);
     });
 
     it('creates the user with the chosen role, emits saved and closes', async () => {
-      const fixture = await createDialog(false);
+      const fixture = await createDialog(null);
       const saved = vi.fn();
       fixture.componentInstance.saved.subscribe(saved);
 
@@ -158,11 +162,62 @@ describe('UserEditDialog', () => {
     });
 
     it('does not create an empty form', async () => {
-      const fixture = await createDialog(false);
+      const fixture = await createDialog(null);
 
       await submit(fixture);
 
       expect(create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('the two active flags', () => {
+    function click(fixture: ComponentFixture<UserEditDialog>, id: string): void {
+      input(fixture, id).click();
+    }
+
+    it('keeps an inactive person with an active account when only the name changes', async () => {
+      const fixture = await createDialog({ ...USER, personActive: false, userActive: true });
+
+      type(input(fixture, 'user-first-name'), 'Hugo');
+      await submit(fixture);
+
+      expect(update).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ personActive: false, userActive: true }),
+      );
+    });
+
+    it('keeps an active person with an inactive account when only the name changes', async () => {
+      const fixture = await createDialog({ ...USER, personActive: true, userActive: false });
+
+      type(input(fixture, 'user-first-name'), 'Manon');
+      await submit(fixture);
+
+      expect(update).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ personActive: true, userActive: false }),
+      );
+    });
+
+    it('changes only the flag that was toggled', async () => {
+      const fixture = await createDialog();
+
+      click(fixture, 'user-account-active');
+      await submit(fixture);
+
+      expect(update).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ personActive: true, userActive: false }),
+      );
+    });
+
+    it('hides the account flag for a person without account and sends no account state', async () => {
+      const fixture = await createDialog({ ...USER, role: null, userActive: null });
+
+      expect(fixture.nativeElement.querySelector('#user-account-active')).toBeNull();
+      await submit(fixture);
+
+      expect(update).toHaveBeenCalledWith(1, expect.objectContaining({ userActive: null }));
     });
   });
 });
