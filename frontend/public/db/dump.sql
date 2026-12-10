@@ -363,7 +363,8 @@ INSERT INTO persons (id, title_id, last_name, first_name, date_of_birth, email, 
   (9, 1, 'Doe', 'Michel', '1979-04-17', 'michel.doe@mail.fr', '06 00 00 00 09', 1, '2026-01-01 00:00:00', NULL),
   (10, 2, 'Garnier', 'Hélène', '1975-10-05', 'helene.garnier@mail.fr', '06 00 00 00 10', 1, '2026-01-01 00:00:00', NULL);
 
--- '!' is not a valid hash: seed accounts cannot sign in.
+-- Every seeded account uses the test password "Kinetik2026!" (PBKDF2-SHA256, see
+-- src/app/services/auth/password-hasher.ts). Paul Leroy (user 5) is inactive.
 INSERT INTO users (id, person_id, password_hash, is_active, email_verified, last_login_at, failed_login_attempts, locked_until, password_changed_at, gdpr_accepted_at, created_at, updated_at) VALUES
   (1, 1, 'pbkdf2-sha256$100000$MP4WGWI28NBoMwZmufxYBQ==$oYXgA3Ffig0G3OajFpyY9LEzqfzFUEhVB8D9YwVxcAw=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
   (2, 2, 'pbkdf2-sha256$100000$jYJv982AV3P/k6hJWHsooQ==$3zLKArXvssD4k5uE4Y/1Yp3W7yRST7pTv5XJo7OPwYg=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),

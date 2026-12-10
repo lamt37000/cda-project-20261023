@@ -1,0 +1,48 @@
+<section hlmCard size="sm" class="h-full" aria-labelledby="upcoming-sessions-title">
+  <header hlmCardHeader class="flex flex-row items-center justify-between px-4 py-2">
+    <h2 hlmCardTitle id="upcoming-sessions-title" class="text-base font-semibold">
+      Prochaines séances
+    </h2>
+    <a
+      routerLink="/sessions"
+      class="text-sm font-semibold text-brand-night underline-offset-4 hover:underline"
+    >
+      Voir tout <span aria-hidden="true">→</span>
+    </a>
+  </header>
+
+  <div hlmCardContent class="px-4 pb-2">
+    <div hlmTableContainer>
+      <table hlmTable>
+        <thead hlmTHead>
+          @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
+            <tr hlmTr>
+              @for (header of headerGroup.headers; track header.id) {
+                <th hlmTh scope="col" class="text-muted-foreground">
+                  <ng-container *flexRenderHeader="header; let value">{{ value }}</ng-container>
+                </th>
+              }
+            </tr>
+          }
+        </thead>
+        <tbody hlmTBody>
+          @for (row of table.getRowModel().rows; track row.id) {
+            <tr hlmTr>
+              @for (cell of row.getAllCells(); track cell.id) {
+                <td hlmTd class="py-1">
+                  <ng-container *flexRenderCell="cell; let value">{{ value }}</ng-container>
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr hlmTr>
+              <td hlmTd [attr.colspan]="columnCount" class="py-6 text-center text-muted-foreground">
+                Aucune séance planifiée.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
