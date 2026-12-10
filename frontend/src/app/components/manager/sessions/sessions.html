@@ -1,15 +1,16 @@
-@if (sessions.hasValue()) {
-  <ul>
-    @for (session of sessions.value(); track session.id) {
-      <li>
-        {{ session.date | date: 'dd/MM/yyyy' }} · {{ session.startAt | date: 'HH:mm' }} -
-        {{ session.endAt | date: 'HH:mm' }} · {{ session.courseTitle }} · {{ session.room }} ·
-        {{ session.duration }} min · {{ session.status }}
-      </li>
-    } @empty {
-      <li>Aucune séance.</li>
-    }
-  </ul>
-} @else if (sessions.error()) {
-  <p role="alert">Impossible de charger les séances.</p>
+<div class="mb-6 flex items-center justify-between">
+  <h1 class="text-3xl font-bold">Gestion des séances</h1>
+</div>
+
+@if (loadFailed()) {
+  <p role="alert" class="text-destructive mb-4 text-sm">Impossible de charger les séances.</p>
 }
+<app-data-table
+  caption="Liste des séances"
+  [data]="rows()"
+  [columns]="columns"
+  [pageSize]="pageSize"
+  [totalItems]="total()"
+  [(page)]="page"
+  [emptyMessage]="emptyMessage()"
+/>
