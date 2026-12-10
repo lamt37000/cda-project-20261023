@@ -1,7 +1,8 @@
 import { inject } from '@angular/core';
-import { CanMatchFn } from '@angular/router';
+import { CanMatchFn, Router } from '@angular/router';
 import { AccessRole } from '../models/menu.models';
 import { UserMock } from '../services/user-mock';
+import { Auth } from '../services/auth/auth';
 
 /** Users of the back-office layout (ManagersCoach). */
 export const STAFF_ROLES: readonly AccessRole[] = ['OWNER', 'MANAGER', 'ADMIN', 'COACH'];
@@ -14,3 +15,7 @@ export const MANAGEMENT_ROLES: readonly AccessRole[] = ['MANAGER', 'OWNER'];
 export function roleGuard(roles: readonly AccessRole[]): CanMatchFn {
   return () => roles.includes(inject(UserMock).user().role);
 }
+
+/** Pages without a session (sign-in…): a signed-in user is sent to their space. */
+export const guestGuard: CanMatchFn = () =>
+  inject(Auth).user() ? inject(Router).parseUrl('/') : true;

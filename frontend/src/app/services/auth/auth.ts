@@ -1,0 +1,181 @@
+import { inject, Service, signal } from '@angular/core';
+import { ROLE_PRIORITY, SignedInUser, SignInResult } from '../../models/auth.models';
+import { AccessRole } from '../../models/menu.models';
+import { SqlDatabase } from '../data/sql/sql-database';
+import { UserMock } from '../user-mock';
+import { verifyPassword } from './password-hasher';
+
+export const MAX_FAILED_LOGIN_ATTEMPTS = 5;
+export const LOCK_DURATION_MS = 15 * 60 * 1000;
+
+const SESSION_KEY = 'kinetik.session';
+
+const DUMMY_HASH =
+  'pbkdf2-sha256$100000$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
+
+type AccountRow = {
+  id: number;
+  password_hash: string;
+  is_active: number;
+  failed_login_attempts: number;
+  locked_until: string | null;
+  first_name: string;
+  last_name: string;
+  email: string;
+};
+
+/**
+ * Signs a USERS account in, with its PERSONS e-mail and its password,
+ * and keeps the signed-in user for the session.
+ */
+@Service()
+export class Auth {
+  private readonly db = inject(SqlDatabase);
+  private readonly userMock = inject(UserMock);
+  private readonly _user = signal<SignedInUser | null>(null);
+
+  /** Signed-in user, or null without a session. */
+  readonly user = this._user.asReadonly();
+
+  constructor() {
+    const saved = readSavedSession();
+    if (saved) {
+      this.open(saved);
+    }
+  }
+
+  /**
+   * Checks the credentials and opens the session.
+   * @param remember keep the session after the browser is closed (localStorage instead of sessionStorage)
+   */
+  async signIn(email: string, password: string, remember = false): Promise<SignInResult> {
+    try {
+      const [account] = await this.db.query<AccountRow>(
+        `SELECT u.id, u.password_hash, u.is_active, u.failed_login_attempts, u.locked_until,
+                p.first_name, p.last_name, p.email
+         FROM users u JOIN persons p ON p.id = u.person_id
+         WHERE LOWER(p.email) = LOWER(?)`,
+        [email.trim()],
+      );
+
+      if (!account) {
+        await verifyPassword(password, DUMMY_HASH);
+        return { ok: false, reason: 'INVALID_CREDENTIALS' };
+      }
+
+      const now = new Date();
+      if (!(await verifyPassword(password, account.password_hash))) {
+        await this.recordFailure(account, now);
+        return { ok: false, reason: 'INVALID_CREDENTIALS' };
+      }
+      if (!account.is_active) {
+        return { ok: false, reason: 'INACTIVE' };
+      }
+      if (account.locked_until && fromSqlDate(account.locked_until) > now) {
+        return { ok: false, reason: 'LOCKED' };
+      }
+
+      const roles = await this.loadRoles(account.id);
+      if (roles.length === 0) {
+        return { ok: false, reason: 'NO_ROLE' };
+      }
+
+      await this.db.run(
+        'UPDATE users SET last_login_at = ?, failed_login_attempts = 0 WHERE id = ?',
+        [toSqlDate(now), account.id],
+      );
+
+      const user: SignedInUser = {
+        id: account.id,
+        firstName: account.first_name,
+        lastName: account.last_name,
+        email: account.email,
+        roles,
+      };
+      saveSession(user, remember);
+      this.open(user);
+      return { ok: true, user };
+    } catch (error) {
+      // Never log the password: only the error is reported.
+      console.error('Sign-in failed', error);
+      return { ok: false, reason: 'TECHNICAL' };
+    }
+  }
+
+  signOut(): void {
+    localStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(SESSION_KEY);
+    this._user.set(null);
+  }
+
+  hasAnyRole(roles: readonly AccessRole[]): boolean {
+    return this._user()?.roles.some((role) => roles.includes(role)) ?? false;
+  }
+
+  private open(user: SignedInUser): void {
+    this._user.set(user);
+    // The layouts (top bar, sidebar) still read the mocked user: keep it in step.
+    this.userMock.setUser({
+      firstName: user.firstName,
+      lastName: user.lastName,
+      role: ROLE_PRIORITY.find((role) => user.roles.includes(role)) ?? user.roles[0],
+    });
+  }
+
+  private async recordFailure(account: AccountRow, now: Date): Promise<void> {
+    const attempts = account.failed_login_attempts + 1;
+    const lockedUntil =
+      attempts >= MAX_FAILED_LOGIN_ATTEMPTS
+        ? toSqlDate(new Date(now.getTime() + LOCK_DURATION_MS))
+        : account.locked_until;
+    await this.db.run('UPDATE users SET failed_login_attempts = ?, locked_until = ? WHERE id = ?', [
+      attempts,
+      lockedUntil,
+      account.id,
+    ]);
+  }
+
+  private async loadRoles(userId: number): Promise<AccessRole[]> {
+    const rows = await this.db.query<{ code: string }>(
+      `SELECT sr.code FROM user_security_roles usr
+       JOIN security_roles sr ON sr.id = usr.security_role_id
+       WHERE usr.user_id = ? AND sr.is_active = 1`,
+      [userId],
+    );
+    return rows.map((row) => row.code).filter(isAccessRole);
+  }
+}
+
+function isAccessRole(code: string): code is AccessRole {
+  return (ROLE_PRIORITY as readonly string[]).includes(code);
+}
+
+/** Dates are stored in UTC as 'YYYY-MM-DD HH:MM:SS', like the SQL dump. */
+function toSqlDate(date: Date): string {
+  return date.toISOString().slice(0, 19).replace('T', ' ');
+}
+
+function fromSqlDate(value: string): Date {
+  return new Date(`${value.replace(' ', 'T')}Z`);
+}
+
+function saveSession(user: SignedInUser, remember: boolean): void {
+  (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify(user));
+}
+
+function readSavedSession(): SignedInUser | null {
+  const saved = sessionStorage.getItem(SESSION_KEY) ?? localStorage.getItem(SESSION_KEY);
+  if (!saved) {
+    return null;
+  }
+  try {
+    const user = JSON.parse(saved) as Partial<SignedInUser>;
+    return typeof user.id === 'number' &&
+      Array.isArray(user.roles) &&
+      user.roles.every(isAccessRole)
+      ? (user as SignedInUser)
+      : null;
+  } catch {
+    return null;
+  }
+}
