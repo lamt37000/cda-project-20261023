@@ -32,6 +32,12 @@ export const STAFF_ROUTES: Routes = [
             loadComponent: () =>
               import('../components/manager/users-page/users-page').then((m) => m.UsersPage),
           },
+          {
+            path: 'sessions',
+            canMatch: [roleGuard(MANAGEMENT_ROLES)],
+            loadComponent: () =>
+              import('../components/manager/sessions/sessions').then((m) => m.Sessions),
+          },
 
           {
             path: 'subscriptions',
