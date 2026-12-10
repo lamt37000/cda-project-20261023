@@ -40,6 +40,12 @@ describe('ProfilePage', () => {
     [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!;
 
   beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
+      this.open = true;
+    });
+    HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
+      this.open = false;
+    });
     service = {
       getTitles: vi.fn().mockResolvedValue([{ id: 2, label: 'Mme' }]),
       getById: vi.fn().mockResolvedValue(DETAILS),
@@ -68,7 +74,7 @@ describe('ProfilePage', () => {
     const root = (await create()).nativeElement as HTMLElement;
     expect(service.getById).toHaveBeenCalledWith(7);
     expect(input(root, 'profile-last-name').value).toBe('Martin');
-    expect(input(root, 'profile-last-name').disabled).toBe(true);
+    expect(input(root, 'profile-last-name').readOnly).toBe(true);
   });
 
   it('edits then restores the saved values on cancel', async () => {
@@ -108,13 +114,44 @@ describe('ProfilePage', () => {
     root.querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
     expect(service.update).toHaveBeenCalledWith(7, expect.objectContaining({ lastName: 'Martin' }));
+    expect(root.querySelector('[role="status"]')?.textContent).toContain(
+      'Informations enregistrées.',
+    );
   });
 
-  it('terminates a subscription for this person', async () => {
+  it('asks for a confirmation before terminating a subscription', async () => {
     const fixture = await create();
     const root = fixture.nativeElement as HTMLElement;
     button(root, 'Résilier').click();
     await fixture.whenStable();
+    expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
+    expect(service.terminateSubscription).not.toHaveBeenCalled();
+
+    button(root, 'Confirmer la résiliation').click();
+    await fixture.whenStable();
     expect(service.terminateSubscription).toHaveBeenCalledWith(7, 3, expect.any(String));
+    expect(root.querySelector('[role="status"]')?.textContent).toContain('Abonnement résilié.');
+  });
+
+  it('refuses an end date before the start of the subscription', async () => {
+    const fixture = await create();
+    const root = fixture.nativeElement as HTMLElement;
+    button(root, 'Résilier').click();
+    await fixture.whenStable();
+    const date = input(root, 'profile-end-date');
+    date.value = '2026-10-01';
+    date.dispatchEvent(new Event('input'));
+    button(root, 'Confirmer la résiliation').click();
+    await fixture.whenStable();
+    expect(service.terminateSubscription).not.toHaveBeenCalled();
+    expect(root.textContent).toContain("La date de fin doit être après le début de l'abonnement.");
+  });
+
+  it('shows an error when the profile cannot be loaded', async () => {
+    service.getById.mockRejectedValue(new Error('down'));
+    const root = (await create()).nativeElement as HTMLElement;
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain(
+      'Impossible de charger vos informations.',
+    );
   });
 });
