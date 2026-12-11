@@ -231,6 +231,24 @@ describe('UserSqlService', () => {
     });
   });
 
+  describe('getSubscriptions', () => {
+    it('lists the subscriptions of the person with their end date', async () => {
+      expect(await service.getSubscriptions(1)).toEqual([
+        {
+          id: 1,
+          name: 'Mensuel',
+          startDate: '2026-11-01',
+          endDate: '2026-12-01',
+          status: 'ACTIVE',
+        },
+      ]);
+    });
+
+    it('returns an empty list for a person without subscription', async () => {
+      expect(await service.getSubscriptions(2)).toEqual([]);
+    });
+  });
+
   describe('search', () => {
     const ALL = { page: 1, pageSize: 100 };
 

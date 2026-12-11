@@ -180,6 +180,13 @@ describe('Auth', () => {
       expect(restored.user()?.personId).toBe(1);
     });
 
+    it('closes a session edited to give itself another role', async () => {
+      const restored = restore({ ...SAVED, roles: ['MANAGER'] });
+      await restored.ready;
+      expect(restored.user()).toBeNull();
+      expect(sessionStorage.getItem('kinetik.session')).toBeNull();
+    });
+
     it('closes a session edited to point to another person', async () => {
       const restored = restore({ ...SAVED, personId: 2 });
       await vi.waitFor(() => expect(restored.user()).toBeNull());

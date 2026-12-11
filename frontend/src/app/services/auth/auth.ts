@@ -38,12 +38,15 @@ export class Auth {
   /** Signed-in user, or null without a session. */
   readonly user = this._user.asReadonly();
 
+  /** Resolves once a saved session has been checked against the database (guards wait for it). */
+  readonly ready: Promise<void>;
+
   constructor() {
     const saved = readSavedSession();
     if (saved) {
       this.open(saved);
-      void this.checkSavedSession(saved);
     }
+    this.ready = saved ? this.checkSavedSession(saved) : Promise.resolve();
   }
 
   /** Keeps the session in step after the person changed its name or e-mail. */
@@ -138,8 +141,8 @@ export class Auth {
   }
 
   /**
-   * A saved session can be edited in the browser: it is closed when its person is not the one
-   * of its account any more, or when the account is disabled.
+   * A saved session can be edited in the browser: it is closed when its person or its roles are
+   * not the ones of its account any more, or when the account is disabled.
    */
   private async checkSavedSession(saved: SignedInUser): Promise<void> {
     try {
@@ -147,7 +150,8 @@ export class Auth {
         'SELECT person_id FROM users WHERE id = ? AND is_active = 1',
         [saved.id],
       );
-      if (account?.person_id !== saved.personId) {
+      const roles = account ? await this.loadRoles(saved.id) : [];
+      if (account?.person_id !== saved.personId || !sameRoles(roles, saved.roles)) {
         this.signOut();
       }
     } catch (error) {
@@ -212,4 +216,8 @@ function readSavedSession(): SignedInUser | null {
   } catch {
     return null;
   }
+}
+
+function sameRoles(a: readonly AccessRole[], b: readonly AccessRole[]): boolean {
+  return [...a].sort().join() === [...b].sort().join();
 }
