@@ -9,16 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import {
-  form,
-  FormField,
-  max,
-  min,
-  required,
-  SchemaPath,
-  submit,
-  validate,
-} from '@angular/forms/signals';
+import { form, FormField, max, min, required, submit, validate } from '@angular/forms/signals';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { Subscription } from '../../../models/subscription.models';
@@ -27,6 +18,8 @@ import {
   SubscriptionService,
 } from '../../../services/data/subscription/subscription.service';
 import { FORM_CONTROLS } from '../../../shared/ui/form-controls';
+import { trimmedText } from '../../../shared/ui/form-validators';
+import { ToastService } from '../../../shared/ui/toast/toast.service';
 
 /** Highest price of the `decimal(10,2)` column. */
 const MAX_PRICE = 99_999_999.99;
@@ -55,20 +48,6 @@ function toForm(subscription: Subscription | undefined): SubscriptionForm {
   return { code, name, description, durationDays, price, isActive };
 }
 
-/** Required and at most `maxLength` characters, spaces around the text ignored. */
-function trimmedText(path: SchemaPath<string>, maxLength: number, label: string): void {
-  required(path, { message: `${label} est obligatoire.` });
-  validate(path, ({ value }) => {
-    const text = value().trim();
-    if (value() !== '' && text === '') {
-      return { kind: 'required', message: `${label} est obligatoire.` };
-    }
-    return text.length > maxLength
-      ? { kind: 'maxLength', message: `${label} fait ${maxLength} caractères maximum.` }
-      : undefined;
-  });
-}
-
 /** Create (no `subscription`) or edit a subscription in a modal dialog. */
 @Component({
   selector: 'app-subscription-edit-dialog',
@@ -81,9 +60,12 @@ export class SubscriptionEditDialog {
   readonly closed = output<void>();
 
   private readonly subscriptionService = inject(SubscriptionService);
+  private readonly toast = inject(ToastService);
+
+  /** Shown in the dialog: a toast would be inert behind the modal dialog. */
+  protected readonly saveError = signal<string | null>(null);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
-  protected readonly saveError = signal<string | null>(null);
   protected readonly model = linkedSignal(() => toForm(this.subscription()));
   protected readonly subscriptionForm = form(this.model, (path) => {
     trimmedText(path.code, 10, 'Le code');
@@ -132,8 +114,10 @@ export class SubscriptionEditDialog {
       try {
         if (subscription) {
           await this.subscriptionService.update(subscription.id, data);
+          this.toast.success(`L'abonnement « ${data.name} » a été modifié.`);
         } else {
           await this.subscriptionService.create(data);
+          this.toast.success(`L'abonnement « ${data.name} » a été créé.`);
         }
         this.saved.emit();
         this.close();

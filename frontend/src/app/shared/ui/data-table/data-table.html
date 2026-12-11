@@ -21,7 +21,7 @@
                 }
               </th>
             }
-            @if (editLabel()) {
+            @if (hasActions()) {
               <th hlmTh scope="col" class="h-11 w-16 px-6"><span class="sr-only">Actions</span></th>
             }
           </tr>
@@ -34,7 +34,19 @@
               <td hlmTd class="px-6 text-sm {{ styleOf(cell.column.id)?.cellClass }}">
                 <ng-container *flexRenderCell="cell; let value">
                   @let tone = toneClass(cell.column.id, value);
-                  @if (tone) {
+                  @let badges = badgesOf(cell.column.id, cell.getValue());
+                  @if (badges) {
+                    <span class="flex flex-wrap gap-2">
+                      @for (badge of badges; track badge.text) {
+                        <span
+                          class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold {{
+                            badge.class
+                          }}"
+                          >{{ badge.text }}</span
+                        >
+                      }
+                    </span>
+                  } @else if (tone) {
                     <span
                       class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold {{
                         tone
@@ -47,19 +59,36 @@
                 </ng-container>
               </td>
             }
-            @if (editLabel(); as label) {
+            @if (hasActions()) {
               <td hlmTd class="px-6">
-                <button
-                  hlmBtn
-                  variant="ghost"
-                  size="icon-sm"
-                  type="button"
-                  class="text-muted-foreground"
-                  [attr.aria-label]="label(row.original)"
-                  (click)="edit.emit(row.original)"
-                >
-                  <ng-icon name="lucidePencil" size="16" aria-hidden="true" />
-                </button>
+                <span class="flex gap-1">
+                  @if (editLabel(); as label) {
+                    <button
+                      hlmBtn
+                      variant="ghost"
+                      size="icon-sm"
+                      type="button"
+                      class="text-muted-foreground"
+                      [attr.aria-label]="label(row.original)"
+                      (click)="edit.emit(row.original)"
+                    >
+                      <ng-icon name="lucidePencil" size="16" aria-hidden="true" />
+                    </button>
+                  }
+                  @if (deleteLabel(); as label) {
+                    <button
+                      hlmBtn
+                      variant="ghost"
+                      size="icon-sm"
+                      type="button"
+                      class="text-destructive"
+                      [attr.aria-label]="label(row.original)"
+                      (click)="delete.emit(row.original)"
+                    >
+                      <ng-icon name="lucideTrash2" size="16" aria-hidden="true" />
+                    </button>
+                  }
+                </span>
               </td>
             }
           </tr>

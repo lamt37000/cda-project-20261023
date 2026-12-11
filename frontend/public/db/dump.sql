@@ -364,12 +364,12 @@ INSERT INTO subscriptions (id, code, name, description, duration, price, is_acti
   (3, 'ABO-1AN', 'Annuel', 'Engagement de 12 mois.', 365, 120.00, 1, '2026-01-01 00:00:00');
 
 INSERT INTO courses (id, code, name, description, max_capacity, duration_minutes, tags, is_active, created_at, updated_at) VALUES
-  (1, 'CROSS', 'Cross training', 'Séance collective mêlant renforcement musculaire et cardio.', 12, 60, '["Cardio","Force"]', 1, '2026-01-01 00:00:00', NULL),
+  (1, 'CROSS', 'Cross training', 'Séance collective mêlant renforcement musculaire et cardio.', 12, 60, '["Cardio","Renfort"]', 1, '2026-01-01 00:00:00', NULL),
   (2, 'CARDIO', 'Fitness Cardio', 'Entraînement cardiovasculaire visant à améliorer l''endurance et brûler des calories.', 20, 45, '["Cardio"]', 1, '2026-01-01 00:00:00', NULL),
-  (3, 'MUSCU', 'Musculation', 'Séance de renforcement musculaire avec exercices adaptés à tous les niveaux.', 15, 60, '["Force"]', 1, '2026-01-01 00:00:00', NULL),
-  (4, 'YOGA', 'Yoga', 'Séance axée sur la souplesse, la respiration, l''équilibre et la relaxation.', 12, 60, '["Souplesse"]', 1, '2026-01-01 00:00:00', NULL),
-  (5, 'ZUMBA', 'Zumba', 'Activité cardio dynamique combinant danse et mouvements fitness sur musique.', 25, 30, '["Cardio"]', 1, '2026-01-01 00:00:00', NULL),
-  (6, 'PILATES', 'Pilates', 'Travail des muscles profonds, de la posture et du gainage.', 15, 45, '["Souplesse","Force"]', 0, '2026-01-01 00:00:00', NULL);
+  (3, 'MUSCU', 'Musculation', 'Séance de renforcement musculaire avec exercices adaptés à tous les niveaux.', 15, 60, '["Muscle"]', 1, '2026-01-01 00:00:00', NULL),
+  (4, 'YOGA', 'Yoga', 'Séance axée sur la souplesse, la respiration, l''équilibre et la relaxation.', 12, 60, '["Relaxation"]', 1, '2026-01-01 00:00:00', NULL),
+  (5, 'ZUMBA', 'Zumba', 'Activité cardio dynamique combinant danse et mouvements fitness sur musique.', 25, 30, '["Rythme","Cardio"]', 1, '2026-01-01 00:00:00', NULL),
+  (6, 'PILATES', 'Pilates', 'Travail des muscles profonds, de la posture et du gainage.', 15, 45, '["Renfort","Relaxation"]', 0, '2026-01-01 00:00:00', NULL);
 
 INSERT INTO rooms (id, code, label, description, capacity, is_active, created_at, updated_at, color) VALUES
   (1, 'S1', 'Salle 1', 'Salle de cours collectifs.', 12, 1, '2026-01-01 00:00:00', NULL, '#5B6B82'),

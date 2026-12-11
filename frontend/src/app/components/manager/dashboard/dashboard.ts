@@ -8,7 +8,6 @@ import { AlertsCard } from '../alerts-card/alerts-card';
 import { UpcomingSessions } from '../upcoming-sessions/upcoming-sessions';
 import { ContainerHeader } from '../../Shared/container-header/container-header';
 
-
 const INTEGER = new Intl.NumberFormat('fr-FR');
 const EURO = new Intl.NumberFormat('fr-FR', {
   style: 'currency',
