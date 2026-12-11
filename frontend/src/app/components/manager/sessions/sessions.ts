@@ -12,10 +12,10 @@ import {
 } from '../../../models/session.models';
 import { SessionService } from '../../../services/data/session/session.service';
 
-/** The calendar needs hex values: same colors as --warning, --success and --destructive. */
+/** The calendar needs hex values, not CSS variables. */
 const STATUS_COLORS: Record<SessionStatus, string> = {
-  PLANNED: '#f0f569',
-  DONE: '#075ff7',
+  PLANNED: '#075ff7',
+  DONE: '#07f763',
   CANCELLED: '#e83b2e',
 };
 

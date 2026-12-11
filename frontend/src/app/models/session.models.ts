@@ -19,11 +19,9 @@ export const SESSION_STATUS_LABELS: Record<SessionStatus, string> = {
 
 export type SessionListItem = {
   id: number;
-  date: string;
   startAt: string;
   endAt: string;
   courseTitle: string;
   room: string;
-  duration: string;
   status: string;
 };

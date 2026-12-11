@@ -11,12 +11,10 @@ import { Sessions } from './sessions';
 
 const YOGA: SessionListItem = {
   id: 2,
-  date: '2026-11-09',
   startAt: '2026-11-09T12:30:00',
   endAt: '2026-11-09T13:30:00',
   courseTitle: 'Yoga',
   room: 'Salle 2',
-  duration: '60',
   status: 'PLANNED',
 };
 
