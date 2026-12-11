@@ -43,6 +43,7 @@ import { AccessRole, MENU_ENTRIES } from '../../../../models/menu.models';
 export class MenuList {
   /** Gestion de role temporaire */
   readonly role = input.required<AccessRole>();
+  readonly collapsed = input(false);
 
   protected readonly items = MENU_ENTRIES;
 }

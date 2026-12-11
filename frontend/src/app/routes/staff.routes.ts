@@ -20,7 +20,11 @@ export const STAFF_ROUTES: Routes = [
             component: Dashboard,
           },
 
-          { path: '', pathMatch: 'full', redirectTo: 'profile' },
+          {
+            path: 'profile',
+            loadComponent: () =>
+              import('../components/manager/profile-page/profile-page').then((m) => m.ProfilePage),
+          },
 
           {
             path: 'users',
@@ -69,10 +73,6 @@ export const STAFF_ROUTES: Routes = [
           //   canMatch: [roleGuard(MANAGEMENT_ROLES)],
           //   loadComponent: () =>
           //     import('../components/manager/sessions-history/sessions-history').then((m) => m.SessionsHistory), // TODO: à créer
-          // },
-          // {
-          //   path: 'profile',
-          //   loadComponent: () => import('../components/Shared/profile/profile').then((m) => m.Profile), // TODO: à créer
           // },
         ],
       },

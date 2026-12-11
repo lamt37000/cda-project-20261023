@@ -1,4 +1,3 @@
-
 export type AccessRole = 'MANAGER' | 'COACH' | 'MEMBER' | 'ADMIN' | 'OWNER';
 
 export type MenuEntry = {
@@ -9,7 +8,7 @@ export type MenuEntry = {
 };
 
 export const MENU_ENTRIES: readonly MenuEntry[] = [
-  { label: 'Accueil', icon: 'lucideHome', link: '/accueil', accessRoles: ['MEMBER'] },
+  { label: 'Accueil', icon: 'lucideHome', link: '/home', accessRoles: ['MEMBER'] },
   { label: 'Séances', icon: 'lucideCalendarCheck', link: '/reservations', accessRoles: ['MEMBER'] },
   { label: 'Suivi', icon: 'lucideActivity', link: '/activities-view', accessRoles: ['MEMBER'] },
   { label: 'formules', icon: 'lucideCreditCard', link: '/subscriptions', accessRoles: ['MEMBER'] },
@@ -27,7 +26,12 @@ export const MENU_ENTRIES: readonly MenuEntry[] = [
     accessRoles: ['MANAGER', 'OWNER'],
   },
   { label: 'Finances', icon: 'lucideWallet', link: '/payments', accessRoles: ['MANAGER', 'OWNER'] },
-  { label: 'Matériel', icon: 'lucideDumbbell', link: '/resources', accessRoles: ['MANAGER', 'OWNER'] },
+  {
+    label: 'Matériel',
+    icon: 'lucideDumbbell',
+    link: '/resources',
+    accessRoles: ['MANAGER', 'OWNER'],
+  },
   { label: 'Salles', icon: 'lucideDoorOpen', link: '/rooms', accessRoles: ['MANAGER', 'OWNER'] },
   {
     label: 'Cours',
@@ -45,7 +49,7 @@ export const MENU_ENTRIES: readonly MenuEntry[] = [
     label: 'Statistiques',
     icon: 'lucideChartColumn',
     link: '/statistics',
-    accessRoles: ['MANAGER','OWNER'],
+    accessRoles: ['MANAGER', 'OWNER'],
   },
   {
     label: 'Mon profil',

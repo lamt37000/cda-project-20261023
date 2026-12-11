@@ -29,6 +29,7 @@ export type Address = {
   line5: string;
   postalCode: string;
   city: string;
+  country: string;
 };
 
 export type UserTitle = { id: number; label: string };
@@ -37,7 +38,20 @@ export type UserTitle = { id: number; label: string };
 export type UserDetails = UserListItem & {
   titleId: number | null;
   birthDate: string | null;
+  phone?: string | null;
   addresses: Address[];
 };
+
+/** Subscription of a person, as shown on the personal space. */
+export type UserSubscription = {
+  id: number;
+  name: string;
+  startDate: string;
+  endDate: string;
+  status: string;
+};
+
+/** Error message thrown by `UserService.update` when another person has the e-mail. */
+export const EMAIL_TAKEN = 'EMAIL_TAKEN';
 
 export type UserInput = Omit<UserDetails, 'id'>;
