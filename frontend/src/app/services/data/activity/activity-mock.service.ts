@@ -1,8 +1,8 @@
 import { Service } from '@angular/core';
-import { Activity, ActivitySummary } from '../../models/activity.models';
-import { MockCrud } from './mock-crud';
+import { Activity } from '../../../models/activity.models';
+import { ActivityService } from './activity.service';
 
-const ACTIVITIES: Activity[] = [
+const ACTIVITIES: readonly Activity[] = [
   {
     id: 1,
     personId: 1,
@@ -104,21 +104,14 @@ const ACTIVITIES: Activity[] = [
   },
 ];
 
+/** Answers like a backend would (a Promise), with mock data. */
 @Service()
-export class ActivityMock extends MockCrud<Activity> {
-  constructor() {
-    super(ACTIVITIES);
+export class ActivityMockService extends ActivityService {
+  getAll(): Promise<Activity[]> {
+    return Promise.resolve([...ACTIVITIES]);
   }
 
-  forPerson(personId: number): Activity[] {
-    return this.items().filter((activity) => activity.personId === personId);
-  }
-
-  summary(personId: number): ActivitySummary {
-    const activities = this.forPerson(personId);
-    return {
-      sessionsCount: activities.length,
-      totalMinutes: activities.reduce((total, activity) => total + activity.durationMinutes, 0),
-    };
+  getByPersonId(personId: number): Promise<Activity[]> {
+    return Promise.resolve(ACTIVITIES.filter((activity) => activity.personId === personId));
   }
 }

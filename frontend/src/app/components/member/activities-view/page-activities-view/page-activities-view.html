@@ -1,0 +1,41 @@
+<app-container-header
+  headerTitle="Mon suivi"
+  [headerSubTitle]="data.subtitle()"
+  headerButtonLabel="+ Enregistrer une activité"
+/>
+
+<div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
+  <div class="flex flex-col gap-6">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      @for (stat of data.stats(); track stat.title) {
+        <app-stat-card [title]="stat.title" [value]="stat.value" />
+      }
+    </div>
+
+    <app-chart-card [data]="data.chart()" />
+
+    <section>
+      <h2 class="mb-4 text-lg font-semibold">Historique de mes activités</h2>
+      @if (loadFailed()) {
+        <p role="alert" class="text-destructive mb-4 text-sm">
+          Impossible de charger les activités.
+        </p>
+      }
+      <app-data-table
+        caption="Historique de mes activités"
+        [data]="rows()"
+        [columns]="data.columns"
+        [totalItems]="rows().length"
+        [emptyMessage]="emptyMessage()"
+      />
+    </section>
+  </div>
+
+  <aside class="flex flex-col gap-6">
+    <app-goal-sidebar
+      [label]="data.goalLabel()"
+      [endDate]="data.goalEndDate()"
+      [progress]="data.goalProgress()"
+    />
+  </aside>
+</div>

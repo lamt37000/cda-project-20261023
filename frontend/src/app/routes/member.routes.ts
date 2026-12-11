@@ -28,6 +28,14 @@ export const MEMBER_ROUTES: Routes = [
           },
         ],
       },
+      {
+        path: 'activities-view',
+        canMatch: [roleGuard(MEMBER_ROLES)],
+        loadComponent: () =>
+          import('../components/member/activities-view/page-activities-view/page-activities-view').then(
+            (m) => m.PageActivitiesView,
+          ),
+      },
       { path: '**', loadComponent: () => import('../not-found/not-found').then((m) => m.NotFound) },
     ],
   },
