@@ -1,0 +1,55 @@
+<div class="mb-6 flex items-center justify-between">
+  <h1 class="text-3xl font-bold">Gestion des cours</h1>
+  <app-save-button label="+ Nouveau cours" (clicked)="creating.set(true)" />
+</div>
+
+<div class="mb-6 flex gap-4">
+  <div class="relative flex-1">
+    <label for="courses-search" class="sr-only">Rechercher un cours</label>
+    <ng-icon
+      name="lucideSearch"
+      size="16"
+      class="text-muted-foreground pointer-events-none absolute top-1/2 left-4 -translate-y-1/2"
+      aria-hidden="true"
+    />
+    <input
+      id="courses-search"
+      type="search"
+      autocomplete="off"
+      placeholder="Rechercher un cours..."
+      class="border-border bg-card placeholder:text-muted-foreground h-11 w-full rounded-xl border pr-4 pl-11 text-sm focus-visible:outline-2 focus-visible:outline-brand-night-2"
+      [formField]="filters.query"
+    />
+  </div>
+
+  <app-multi-select
+    class="w-80"
+    inputId="courses-tags"
+    label="Filtrer par type"
+    placeholder="Tous les types"
+    emptyMessage="Aucun type trouvé."
+    [options]="tags"
+    [optionClass]="tagClass"
+    [(value)]="selectedTags"
+  />
+</div>
+
+@if (loadFailed()) {
+  <p role="alert" class="text-destructive mb-4 text-sm">Impossible de charger les cours.</p>
+}
+<app-data-table
+  caption="Liste des cours"
+  [data]="rows()"
+  [columns]="columns"
+  [pageSize]="pageSize"
+  [totalItems]="total()"
+  [(page)]="page"
+  [emptyMessage]="emptyMessage()"
+  [editLabel]="editLabel"
+  (edit)="edit($event)"
+  [deleteLabel]="deleteLabel"
+  (delete)="remove($event)"
+/>
+@if (creating() || editing()) {
+  <app-course-edit-dialog [course]="editing()" (saved)="onSaved()" (closed)="closeDialog()" />
+}

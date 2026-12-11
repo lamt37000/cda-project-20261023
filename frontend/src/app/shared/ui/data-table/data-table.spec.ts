@@ -2,13 +2,14 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DataTable, DataTableColumn } from './data-table';
 
-type Row = { name: string; age: number };
+type Row = { name: string; age: number; tags?: string[] };
 
 const tone = (value: string): 'success' | 'danger' => (value === '36' ? 'success' : 'danger');
 
 const COLUMNS: DataTableColumn<Row>[] = [
   { accessorKey: 'name', header: 'Nom' },
   { accessorKey: 'age', header: 'Âge', style: { tone: (value) => tone(value) } },
+  { accessorKey: 'tags', header: 'Tags', style: { badgeClass: (tag) => `badge-${tag}` } },
 ];
 
 @Component({
@@ -23,6 +24,8 @@ const COLUMNS: DataTableColumn<Row>[] = [
     emptyMessage="Rien à afficher."
     [editLabel]="editLabel()"
     (edit)="edited.set($event)"
+    [deleteLabel]="deleteLabel()"
+    (delete)="deleted.set($event)"
   />`,
 })
 class Host {
@@ -32,6 +35,8 @@ class Host {
   readonly page = signal(1);
   readonly editLabel = signal<((row: Row) => string) | undefined>(undefined);
   readonly edited = signal<Row | undefined>(undefined);
+  readonly deleteLabel = signal<((row: Row) => string) | undefined>(undefined);
+  readonly deleted = signal<Row | undefined>(undefined);
 }
 
 describe('DataTable', () => {
@@ -55,7 +60,7 @@ describe('DataTable', () => {
     await fixture.whenStable();
 
     const headers = Array.from(el().querySelectorAll('th')).map((th) => th.textContent?.trim());
-    expect(headers).toEqual(['Nom', 'Âge']);
+    expect(headers).toEqual(['Nom', 'Âge', 'Tags']);
     expect(bodyRows().length).toBe(2);
     expect(bodyRows()[0].textContent).toContain('Ada');
   });
@@ -131,5 +136,25 @@ describe('DataTable', () => {
     el().querySelector<HTMLButtonElement>('button[aria-label="Modifier Alan"]')?.click();
 
     expect(host.edited()).toEqual({ name: 'Alan', age: 41 });
+  });
+
+  it('emits the row when its delete button is clicked', async () => {
+    host.deleteLabel.set((row) => `Supprimer ${row.name}`);
+    host.rows.set([{ name: 'Ada', age: 36 }]);
+    await fixture.whenStable();
+
+    expect(el().querySelector('button[aria-label^="Modifier"]')).toBeNull();
+    el().querySelector<HTMLButtonElement>('button[aria-label="Supprimer Ada"]')?.click();
+
+    expect(host.deleted()).toEqual({ name: 'Ada', age: 36 });
+  });
+
+  it('shows one badge per text of a badge column', async () => {
+    host.rows.set([{ name: 'Ada', age: 36, tags: ['Cardio', 'Yoga'] }]);
+    await fixture.whenStable();
+
+    const badges = Array.from(bodyRows()[0].querySelectorAll('td:nth-child(3) span span'));
+    expect(badges.map((badge) => badge.textContent?.trim())).toEqual(['Cardio', 'Yoga']);
+    expect(badges[1].className).toContain('badge-Yoga');
   });
 });
