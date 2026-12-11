@@ -5,6 +5,7 @@ import {
   DuplicateSubscriptionCodeError,
   SubscriptionService,
 } from '../../../services/data/subscription/subscription.service';
+import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { SubscriptionEditDialog } from './subscription-edit-dialog';
 
 const SUBSCRIPTION: Subscription = {
@@ -52,6 +53,13 @@ describe('SubscriptionEditDialog', () => {
   async function submit(fixture: ComponentFixture<SubscriptionEditDialog>): Promise<void> {
     fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
     await fixture.whenStable();
+  }
+
+  /** Messages shown in the toasts. */
+  function toastMessages(): string[] {
+    return TestBed.inject(ToastService)
+      .toasts()
+      .map((toast) => toast.message);
   }
 
   beforeEach(() => {
@@ -105,6 +113,7 @@ describe('SubscriptionEditDialog', () => {
     });
     expect(saved).toHaveBeenCalled();
     expect(closed).toHaveBeenCalled();
+    expect(toastMessages()).toEqual(["L'abonnement « Trimestriel » a été modifié."]);
   });
 
   it('does not save a negative price and shows the error', async () => {
@@ -140,6 +149,7 @@ describe('SubscriptionEditDialog', () => {
     expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
       'déjà utilisé',
     );
+    expect(toastMessages()).toEqual([]);
   });
 
   it('trims the text fields before saving', async () => {

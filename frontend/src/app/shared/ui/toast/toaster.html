@@ -1,0 +1,31 @@
+<ol
+  aria-label="Notifications"
+  aria-live="polite"
+  class="fixed right-4 bottom-4 z-50 flex w-80 flex-col gap-2"
+>
+  @for (toast of toastService.toasts(); track toast.id) {
+    <li
+      class="relative flex items-start gap-3 overflow-hidden rounded-xl p-4 text-sm font-medium shadow-lg {{
+        styles[toast.type].class
+      }}"
+      [attr.role]="toast.type === 'error' ? 'alert' : 'status'"
+    >
+      <!-- Progress bar: empties itself during the time the toast stays on screen. -->
+      <span
+        class="toast-progress absolute top-0 left-0 h-1 w-full bg-current opacity-40"
+        [style.animation-duration.ms]="toast.duration"
+        aria-hidden="true"
+      ></span>
+      <ng-icon [name]="styles[toast.type].icon" size="20" class="shrink-0" aria-hidden="true" />
+      <p class="flex-1">{{ toast.message }}</p>
+      <button
+        type="button"
+        class="rounded-md p-0.5 hover:bg-black/5 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        aria-label="Fermer la notification"
+        (click)="toastService.dismiss(toast.id)"
+      >
+        <ng-icon name="lucideX" size="16" aria-hidden="true" />
+      </button>
+    </li>
+  }
+</ol>

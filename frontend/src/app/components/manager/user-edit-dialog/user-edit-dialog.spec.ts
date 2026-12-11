@@ -2,6 +2,7 @@ import type { Mock } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UserDetails, UserListItem } from '../../../models/user-list.models';
 import { UserService } from '../../../services/data/user/user.service';
+import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { UserEditDialog } from './user-edit-dialog';
 
 const USER: UserListItem = {
@@ -80,6 +81,13 @@ describe('UserEditDialog', () => {
   async function submit(fixture: ComponentFixture<UserEditDialog>): Promise<void> {
     fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
     await fixture.whenStable();
+  }
+
+  /** Messages shown in the toasts. */
+  function toastMessages(): string[] {
+    return TestBed.inject(ToastService)
+      .toasts()
+      .map((toast) => toast.message);
   }
 
   beforeEach(() => {
@@ -212,6 +220,7 @@ describe('UserEditDialog', () => {
     });
     expect(saved).toHaveBeenCalled();
     expect(closed).toHaveBeenCalled();
+    expect(toastMessages()).toEqual(["L'utilisateur Jeanne Dupont a été modifié."]);
   });
 
   it('does not save an invalid form and shows the error', async () => {
@@ -233,6 +242,7 @@ describe('UserEditDialog', () => {
     await submit(fixture);
 
     expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain('échoué');
+    expect(toastMessages()).toEqual([]);
     expect(closed).not.toHaveBeenCalled();
   });
 

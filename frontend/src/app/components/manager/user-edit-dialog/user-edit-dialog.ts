@@ -20,6 +20,7 @@ import {
   emptyAddress,
 } from '../address-fields/address-fields';
 import { FORM_CONTROLS } from '../../../shared/ui/form-controls';
+import { ToastService } from '../../../shared/ui/toast/toast.service';
 
 const DEFAULT_ROLE = 'Adhérent';
 
@@ -35,10 +36,13 @@ export class UserEditDialog {
   readonly closed = output<void>();
 
   private readonly userService = inject(UserService);
+  private readonly toast = inject(ToastService);
+
+  /** Shown in the dialog: a toast would be inert behind the modal dialog. */
+  protected readonly saveFailed = signal(false);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   protected readonly hasAccount = computed(() => this.user()?.userActive !== null);
-  protected readonly saveFailed = signal(false);
   protected readonly titles = signal<UserTitle[]>([]);
   protected readonly addressTab = signal<'main' | 'billing'>('main');
   protected readonly model = signal({
@@ -128,8 +132,10 @@ export class UserEditDialog {
       try {
         if (user) {
           await this.userService.update(user.id, data);
+          this.toast.success(`L'utilisateur ${firstName} ${lastName} a été modifié.`);
         } else {
           await this.userService.create(data);
+          this.toast.success(`L'utilisateur ${firstName} ${lastName} a été créé.`);
         }
         this.saved.emit();
         this.close();

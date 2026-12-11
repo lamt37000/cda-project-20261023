@@ -1,0 +1,119 @@
+<dialog
+  #dialog
+  class="bg-card m-auto max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl p-6 shadow-xl backdrop:bg-black/50"
+  aria-labelledby="course-dialog-title"
+  (close)="closed.emit()"
+>
+  <h2 id="course-dialog-title" class="mb-4 text-xl font-bold">
+    {{ course() ? 'Modifier le cours' : 'Nouveau cours' }}
+  </h2>
+
+  <form novalidate class="flex flex-col gap-4" (submit)="save($event)">
+    <div class="sm:w-1/3">
+      <app-input-field
+        inputId="course-code"
+        label="Code"
+        placeholder="YOGA"
+        [formField]="courseForm.code"
+      />
+    </div>
+    <app-input-field
+      inputId="course-name"
+      label="Nom"
+      placeholder="Le nom du cours"
+      [formField]="courseForm.name"
+    />
+
+    <div class="flex flex-col gap-2">
+      <label hlmLabel for="course-description">Description</label>
+      <textarea
+        id="course-description"
+        rows="3"
+        class="border-input w-full rounded-md border bg-transparent px-2.5 py-2 text-sm shadow-xs"
+        placeholder="La description du cours"
+        [formField]="courseForm.description"
+      ></textarea>
+    </div>
+
+    <!-- Types du cours : liste avec recherche, plusieurs choix possibles. -->
+    <app-multi-select
+      inputId="course-tags"
+      label="Style"
+      [hideLabel]="false"
+      placeholder="Choisir les types du cours"
+      emptyMessage="Aucun type trouvé."
+      [options]="tags"
+      [optionClass]="tagClass"
+      [value]="model().tags"
+      (valueChange)="setTags($event)"
+    />
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      @let capacity = courseForm.maxCapacity();
+      @let capacityInvalid = capacity.invalid() && capacity.touched();
+      <div class="flex flex-col gap-2">
+        <label hlmLabel for="course-capacity">Capacité <span aria-hidden="true">*</span></label>
+        <input
+          hlmInput
+          id="course-capacity"
+          type="number"
+          step="1"
+          [formField]="courseForm.maxCapacity"
+          [forceInvalid]="capacityInvalid"
+          [attr.aria-describedby]="capacityInvalid ? 'course-capacity-error' : null"
+        />
+        @if (capacityInvalid) {
+          <p id="course-capacity-error" role="alert" class="text-destructive text-sm">
+            {{ capacity.errors()[0].message }}
+          </p>
+        }
+      </div>
+
+      @let duration = courseForm.durationMinutes();
+      @let durationInvalid = duration.invalid() && duration.touched();
+      <div class="flex flex-col gap-2">
+        <label hlmLabel for="course-duration">
+          Durée en minutes <span aria-hidden="true">*</span>
+        </label>
+        <input
+          hlmInput
+          id="course-duration"
+          type="number"
+          step="1"
+          [formField]="courseForm.durationMinutes"
+          [forceInvalid]="durationInvalid"
+          [attr.aria-describedby]="durationInvalid ? 'course-duration-error' : null"
+        />
+        @if (durationInvalid) {
+          <p id="course-duration-error" role="alert" class="text-destructive text-sm">
+            {{ duration.errors()[0].message }}
+          </p>
+        }
+      </div>
+    </div>
+
+    <label for="course-active" class="flex items-center gap-2 text-sm">
+      <input
+        id="course-active"
+        type="checkbox"
+        class="accent-primary size-4"
+        [formField]="courseForm.isActive"
+      />
+      Cours actif
+    </label>
+
+    @if (saveError(); as message) {
+      <p role="alert" class="text-destructive text-sm">{{ message }}</p>
+    }
+
+    <div class="mt-2 grid grid-cols-2 gap-2">
+      <app-cancel-button [fullWidth]="true" (clicked)="close()" />
+      <app-save-button
+        type="submit"
+        label="Enregistrer le cours"
+        [fullWidth]="true"
+        [loading]="courseForm().submitting()"
+      />
+    </div>
+  </form>
+</dialog>

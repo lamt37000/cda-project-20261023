@@ -28,7 +28,6 @@ const ALERT_PRESENTATION: Record<AlertCategory, { icon: string; iconClass: strin
   host: { class: 'block' },
   templateUrl: './alerts-card.html',
 })
-
 export class AlertsCard {
   private readonly alertMock = inject(AlertMock);
 

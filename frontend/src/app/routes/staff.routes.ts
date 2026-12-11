@@ -68,6 +68,13 @@ export const STAFF_ROUTES: Routes = [
               ),
           },
 
+          {
+            path: 'lessons',
+            canMatch: [roleGuard(MANAGEMENT_ROLES)],
+            loadComponent: () =>
+              import('../components/manager/courses-page/courses-page').then((m) => m.CoursesPage),
+          },
+
           // Composants pas encore créés : décommenter chaque route quand son composant existe
           // {
           //   path: 'payments',
@@ -83,11 +90,6 @@ export const STAFF_ROUTES: Routes = [
           //   path: 'rooms',
           //   canMatch: [roleGuard(MANAGEMENT_ROLES)],
           //   loadComponent: () => import('../components/manager/rooms/rooms').then((m) => m.Rooms), // TODO: à créer
-          // },
-          // {
-          //   path: 'lessons',
-          //   canMatch: [roleGuard(MANAGEMENT_ROLES)],
-          //   loadComponent: () => import('../components/manager/lessons/lessons').then((m) => m.Lessons), // TODO: à créer
           // },
           // {
           //   path: 'sessions',
