@@ -1,15 +1,117 @@
-import { inject, Service } from '@angular/core';
+import { Service } from '@angular/core';
 import { Activity } from '../../../models/activity.models';
-import { CURRENT_MEMBER_ID } from '../../../models/person.models';
-import { ActivityMock } from '../../mock/activity-mock';
 import { ActivityService } from './activity.service';
 
-/** Answers like a backend would (a Promise), with the data of `ActivityMock`. */
+const ACTIVITIES: readonly Activity[] = [
+  {
+    id: 1,
+    personId: 1,
+    sessionId: 5,
+    kind: 'BOOKED',
+    title: 'Cross training',
+    date: '2026-10-30',
+    durationMinutes: 60,
+    effort: 4,
+    equipmentIds: [3],
+  },
+  {
+    id: 2,
+    personId: 1,
+    sessionId: null,
+    kind: 'FREE',
+    title: 'Entraînement libre',
+    date: '2026-10-29',
+    durationMinutes: 45,
+    effort: 3,
+    equipmentIds: [1],
+  },
+  {
+    id: 3,
+    personId: 1,
+    sessionId: null,
+    kind: 'FREE',
+    title: 'Entraînement libre',
+    date: '2026-10-27',
+    durationMinutes: 45,
+    effort: 3,
+    equipmentIds: [2],
+  },
+  {
+    id: 4,
+    personId: 1,
+    sessionId: 6,
+    kind: 'BOOKED',
+    title: 'Yoga',
+    date: '2026-10-30',
+    durationMinutes: 60,
+    effort: 2,
+    equipmentIds: [5],
+  },
+  {
+    id: 5,
+    personId: 1,
+    sessionId: null,
+    kind: 'FREE',
+    title: 'Entraînement libre',
+    date: '2026-10-23',
+    durationMinutes: 45,
+    effort: 4,
+    equipmentIds: [4],
+  },
+  {
+    id: 6,
+    personId: 1,
+    sessionId: null,
+    kind: 'FREE',
+    title: 'Entraînement libre',
+    date: '2026-10-21',
+    durationMinutes: 60,
+    effort: 5,
+    equipmentIds: [3, 4],
+  },
+  {
+    id: 7,
+    personId: 1,
+    sessionId: null,
+    kind: 'FREE',
+    title: 'Entraînement libre',
+    date: '2026-10-19',
+    durationMinutes: 45,
+    effort: 3,
+    equipmentIds: [],
+  },
+  {
+    id: 8,
+    personId: 1,
+    sessionId: null,
+    kind: 'FREE',
+    title: 'Entraînement libre',
+    date: '2026-10-16',
+    durationMinutes: 60,
+    effort: 4,
+    equipmentIds: [2],
+  },
+  {
+    id: 9,
+    personId: 1,
+    sessionId: null,
+    kind: 'FREE',
+    title: 'Entraînement libre',
+    date: '2026-10-14',
+    durationMinutes: 30,
+    effort: 2,
+    equipmentIds: [],
+  },
+];
+
+/** Answers like a backend would (a Promise), with mock data. */
 @Service()
 export class ActivityMockService extends ActivityService {
-  private readonly mock = inject(ActivityMock);
-
   getAll(): Promise<Activity[]> {
-    return Promise.resolve(this.mock.forPerson(CURRENT_MEMBER_ID));
+    return Promise.resolve([...ACTIVITIES]);
+  }
+
+  getByPersonId(personId: number): Promise<Activity[]> {
+    return Promise.resolve(ACTIVITIES.filter((activity) => activity.personId === personId));
   }
 }

@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Activity } from '../../../../models/activity.models';
+import { CURRENT_MEMBER_ID } from '../../../../models/person.models';
 import { ActivityService } from '../../../../services/data/activity/activity.service';
 import { PageActivitiesView } from './page-activities-view';
 
@@ -32,14 +33,14 @@ describe('PageActivitiesView', () => {
   let component: PageActivitiesView;
   let fixture: ComponentFixture<PageActivitiesView>;
   let element: HTMLElement;
-  let getAll: ReturnType<typeof vi.fn<ActivityService['getAll']>>;
+  let getByPersonId: ReturnType<typeof vi.fn<ActivityService['getByPersonId']>>;
 
   beforeEach(async () => {
-    getAll = vi.fn<ActivityService['getAll']>(async () => ACTIVITIES);
+    getByPersonId = vi.fn<ActivityService['getByPersonId']>(async () => ACTIVITIES);
 
     await TestBed.configureTestingModule({
       imports: [PageActivitiesView],
-      providers: [{ provide: ActivityService, useValue: { getAll } }],
+      providers: [{ provide: ActivityService, useValue: { getByPersonId } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PageActivitiesView);
@@ -65,7 +66,7 @@ describe('PageActivitiesView', () => {
   });
 
   it('should display the activities from the service, latest first', () => {
-    expect(getAll).toHaveBeenCalled();
+    expect(getByPersonId).toHaveBeenCalledWith(CURRENT_MEMBER_ID);
     const rows = element.querySelectorAll('app-data-table tbody tr');
     expect(rows.length).toBe(2);
     expect(rows[0].textContent).toContain('Cross training');
@@ -74,7 +75,7 @@ describe('PageActivitiesView', () => {
   });
 
   it('should show an error when the activities cannot be loaded', async () => {
-    getAll.mockRejectedValue(new Error('offline'));
+    getByPersonId.mockRejectedValue(new Error('offline'));
     fixture = TestBed.createComponent(PageActivitiesView);
     await fixture.whenStable();
 

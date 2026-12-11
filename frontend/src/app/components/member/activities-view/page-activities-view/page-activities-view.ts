@@ -1,5 +1,6 @@
 import { formatDate } from '@angular/common';
 import { Component, computed, inject, LOCALE_ID, resource } from '@angular/core';
+import { CURRENT_MEMBER_ID } from '../../../../models/person.models';
 import { ActivityService } from '../../../../services/data/activity/activity.service';
 import { ChartCard } from '../../../../shared/ui/chart-card/chart-card';
 import { DataTable } from '../../../../shared/ui/data-table/data-table';
@@ -19,7 +20,9 @@ export class PageActivitiesView {
   private readonly activityService = inject(ActivityService);
   private readonly locale = inject(LOCALE_ID);
 
-  private readonly activities = resource({ loader: () => this.activityService.getAll() });
+  private readonly activities = resource({
+    loader: () => this.activityService.getByPersonId(CURRENT_MEMBER_ID),
+  });
 
   protected readonly rows = computed<ActivityRow[]>(() =>
     [...(this.activities.hasValue() ? this.activities.value() : [])]
