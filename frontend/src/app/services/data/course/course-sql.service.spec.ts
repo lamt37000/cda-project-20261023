@@ -142,9 +142,12 @@ describe('CourseSqlService', () => {
   });
 
   it('deletes a course that no session uses', async () => {
-    await service.delete(2);
+    // A new course: no session of the seed data uses it.
+    const course = await service.create(NEW_COURSE);
 
-    expect(await service.getById(2)).toBeUndefined();
+    await service.delete(course.id);
+
+    expect(await service.getById(course.id)).toBeUndefined();
   });
 
   it('refuses to delete a course used by sessions', async () => {
