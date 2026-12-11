@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { Mock } from 'vitest';
 import { UserDetails } from '../../../models/user-list.models';
 import { Auth } from '../../../services/auth/auth';
@@ -25,7 +25,6 @@ describe('ProfilePage', () => {
     getById: Mock;
     getSubscriptions: Mock;
     update: Mock;
-    terminateSubscription: Mock;
   };
 
   const create = async () => {
@@ -39,13 +38,12 @@ describe('ProfilePage', () => {
   const button = (root: HTMLElement, text: string) =>
     [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!;
 
+  const edit = async (fixture: ComponentFixture<ProfilePage>) => {
+    button(fixture.nativeElement, 'Modifier').click();
+    await fixture.whenStable();
+  };
+
   beforeEach(() => {
-    HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
-      this.open = true;
-    });
-    HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
-      this.open = false;
-    });
     service = {
       getTitles: vi.fn().mockResolvedValue([{ id: 2, label: 'Mme' }]),
       getById: vi.fn().mockResolvedValue(DETAILS),
@@ -59,7 +57,6 @@ describe('ProfilePage', () => {
         },
       ]),
       update: vi.fn().mockResolvedValue({ ...DETAILS, phone: '0611111111' }),
-      terminateSubscription: vi.fn().mockResolvedValue(undefined),
     };
     TestBed.configureTestingModule({
       imports: [ProfilePage],
@@ -73,33 +70,93 @@ describe('ProfilePage', () => {
     });
   });
 
-  it('loads only the person linked to the account, read-only', async () => {
+  it('shows the end date of each subscription, without termination', async () => {
     const root = (await create()).nativeElement as HTMLElement;
-    expect(service.getById).toHaveBeenCalledWith(7);
-    expect(input(root, 'profile-last-name').value).toBe('Martin');
-    expect(input(root, 'profile-last-name').readOnly).toBe(true);
+    expect(root.textContent).toContain('Date de fin : 1 décembre 2027');
+    expect(button(root, 'Résilier')).toBeUndefined();
   });
 
-  it('edits then restores the saved values on cancel', async () => {
+  it('loads only the person linked to the account, read-only until « Modifier »', async () => {
     const fixture = await create();
     const root = fixture.nativeElement as HTMLElement;
-    button(root, 'Modifier').click();
+    expect(service.getById).toHaveBeenCalledWith(7);
+    expect(input(root, 'profile-email').value).toBe('lea@example.test');
+    expect(input(root, 'profile-email').disabled).toBe(true);
+    expect(button(root, 'Enregistrer')).toBeUndefined();
+    await edit(fixture);
+    expect(input(root, 'profile-email').disabled).toBe(false);
+    expect(button(root, 'Modifier')).toBeUndefined();
+    expect(button(root, 'Annuler')).toBeDefined();
+    expect(button(root, 'Enregistrer')).toBeDefined();
+  });
+
+  it('points to « Modifier » when a field is clicked before editing', async () => {
+    const fixture = await create();
+    const root = fixture.nativeElement as HTMLElement;
+    const field = input(root, 'profile-email').closest('app-input-field')!;
+    field.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await fixture.whenStable();
-    const field = input(root, 'profile-last-name');
-    field.value = 'Autre';
+    expect(root.textContent).toContain('Cliquez sur « Modifier » pour changer vos informations.');
+    expect(document.activeElement).toBe(button(root, 'Modifier'));
+    await edit(fixture);
+    expect(root.textContent).not.toContain('Cliquez sur « Modifier »');
+  });
+
+  it('gives no hint for the name, which stays locked', async () => {
+    const fixture = await create();
+    const root = fixture.nativeElement as HTMLElement;
+    const field = input(root, 'profile-last-name').closest('app-input-field')!;
+    field.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await fixture.whenStable();
+    expect(root.textContent).not.toContain('Cliquez sur « Modifier »');
+  });
+
+  it('shows the name disabled and says who can change it', async () => {
+    const root = (await create()).nativeElement as HTMLElement;
+    expect(input(root, 'profile-last-name').value).toBe('Martin');
+    expect(input(root, 'profile-first-name').value).toBe('Léa');
+    expect(input(root, 'profile-last-name').disabled).toBe(true);
+    expect(input(root, 'profile-first-name').disabled).toBe(true);
+    expect(root.querySelector('#profile-name-help')?.textContent).toContain(
+      "contactez l'accueil de votre salle",
+    );
+  });
+
+  it('never sends the name, even when the page is tampered with', async () => {
+    const fixture = await create();
+    const root = fixture.nativeElement as HTMLElement;
+    await edit(fixture);
+    const lastName = input(root, 'profile-last-name');
+    lastName.disabled = false;
+    lastName.value = 'Autre';
+    lastName.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    root.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    const [, changes] = service.update.mock.calls[0];
+    expect(changes).not.toHaveProperty('lastName');
+    expect(changes).not.toHaveProperty('firstName');
+  });
+
+  it('restores the saved values on cancel', async () => {
+    const fixture = await create();
+    const root = fixture.nativeElement as HTMLElement;
+    await edit(fixture);
+    const field = input(root, 'profile-phone');
+    field.value = '0699999999';
     field.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     button(root, 'Annuler').click();
     await fixture.whenStable();
-    expect(input(root, 'profile-last-name').value).toBe('Martin');
+    expect(input(root, 'profile-phone').value).toBe('0600000000');
+    expect(input(root, 'profile-phone').disabled).toBe(true);
     expect(service.update).not.toHaveBeenCalled();
   });
 
   it('blocks the save when a field is too long', async () => {
     const fixture = await create();
     const root = fixture.nativeElement as HTMLElement;
-    button(root, 'Modifier').click();
-    await fixture.whenStable();
+    await edit(fixture);
     const field = input(root, 'profile-phone');
     field.value = '0'.repeat(17);
     field.dispatchEvent(new Event('input'));
@@ -112,49 +169,21 @@ describe('ProfilePage', () => {
   it('saves the person with its own id', async () => {
     const fixture = await create();
     const root = fixture.nativeElement as HTMLElement;
-    button(root, 'Modifier').click();
-    await fixture.whenStable();
     root.querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
-    expect(service.update).toHaveBeenCalledWith(7, expect.objectContaining({ lastName: 'Martin' }));
-    expect(root.querySelector('[role="status"]')?.textContent).toContain(
+    expect(service.update).toHaveBeenCalledWith(
+      7,
+      expect.objectContaining({ email: 'lea@example.test', phone: '0600000000', titleId: 2 }),
+    );
+    expect(root.querySelector('#profile-notice')?.textContent).toContain(
       'Informations enregistrées.',
     );
-  });
-
-  it('asks for a confirmation before terminating a subscription', async () => {
-    const fixture = await create();
-    const root = fixture.nativeElement as HTMLElement;
-    button(root, 'Résilier').click();
-    await fixture.whenStable();
-    expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
-    expect(service.terminateSubscription).not.toHaveBeenCalled();
-
-    button(root, 'Confirmer la résiliation').click();
-    await fixture.whenStable();
-    expect(service.terminateSubscription).toHaveBeenCalledWith(7, 3, expect.any(String));
-    expect(root.querySelector('[role="status"]')?.textContent).toContain('Abonnement résilié.');
-  });
-
-  it('refuses an end date after the planned end', async () => {
-    const fixture = await create();
-    const root = fixture.nativeElement as HTMLElement;
-    button(root, 'Résilier').click();
-    await fixture.whenStable();
-    const date = input(root, 'profile-end-date');
-    date.value = '2028-01-01';
-    date.dispatchEvent(new Event('input'));
-    button(root, 'Confirmer la résiliation').click();
-    await fixture.whenStable();
-    expect(service.terminateSubscription).not.toHaveBeenCalled();
   });
 
   it('says when the e-mail is already used', async () => {
     service.update.mockRejectedValue(new Error('EMAIL_TAKEN'));
     const fixture = await create();
     const root = fixture.nativeElement as HTMLElement;
-    button(root, 'Modifier').click();
-    await fixture.whenStable();
     root.querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
     expect(root.querySelector('[role="alert"]')?.textContent).toContain(
@@ -165,8 +194,7 @@ describe('ProfilePage', () => {
   it('does not validate the hidden billing address', async () => {
     const fixture = await create();
     const root = fixture.nativeElement as HTMLElement;
-    button(root, 'Modifier').click();
-    await fixture.whenStable();
+    await edit(fixture);
     const same = input(root, 'same-billing');
     expect(same.checked).toBe(true);
     same.click();
@@ -181,12 +209,23 @@ describe('ProfilePage', () => {
     expect(service.update).toHaveBeenCalled();
   });
 
+  it('says where the bills go when the billing address is the main one', async () => {
+    const fixture = await create();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain("Vos factures seront envoyées à l'adresse principale.");
+    expect(root.querySelector('#billing-address-city')).toBeNull();
+    await edit(fixture);
+    input(root, 'same-billing').click();
+    await fixture.whenStable();
+    expect(root.textContent).not.toContain("Vos factures seront envoyées à l'adresse principale.");
+    expect(input(root, 'billing-address-city')).not.toBeNull();
+  });
+
   it('creates an address for a person without one', async () => {
     const fixture = await create();
     const root = fixture.nativeElement as HTMLElement;
+    await edit(fixture);
     expect(input(root, 'main-address-city').value).toBe('');
-    button(root, 'Modifier').click();
-    await fixture.whenStable();
     const city = input(root, 'main-address-city');
     city.value = 'Tours';
     city.dispatchEvent(new Event('input'));
@@ -200,22 +239,6 @@ describe('ProfilePage', () => {
           expect.objectContaining({ type: 'BILLING', city: 'Tours' }),
         ],
       }),
-    );
-  });
-
-  it('refuses an end date before the start of the subscription', async () => {
-    const fixture = await create();
-    const root = fixture.nativeElement as HTMLElement;
-    button(root, 'Résilier').click();
-    await fixture.whenStable();
-    const date = input(root, 'profile-end-date');
-    date.value = '2026-10-01';
-    date.dispatchEvent(new Event('input'));
-    button(root, 'Confirmer la résiliation').click();
-    await fixture.whenStable();
-    expect(service.terminateSubscription).not.toHaveBeenCalled();
-    expect(root.textContent).toContain(
-      "La date de fin ne peut pas précéder le début de l'abonnement.",
     );
   });
 

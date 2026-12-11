@@ -1,10 +1,10 @@
-<div class="grid min-h-screen grid-cols-[250px_1fr]">
-  <app-sidebar />
+<div class="grid h-screen grid-cols-[auto_1fr]">
+  <app-sidebar [collapsible]="true" />
 
-  <div class="flex min-w-0 flex-col">
+  <div class="flex min-h-0 min-w-0 flex-col">
     <app-top-bar [showSearch]="true" [nbNotification]="1" />
 
-    <main class="flex-1 overflow-y-auto p-[24px]">
+    <main class="min-h-0 flex-1 overflow-y-auto p-[24px]">
       <router-outlet></router-outlet>
     </main>
   </div>

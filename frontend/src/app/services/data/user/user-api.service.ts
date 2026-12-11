@@ -66,16 +66,4 @@ export class UserApiService extends UserService {
       this.http.get<UserSubscription[]>(`${this.url}/${personId}/subscriptions`),
     );
   }
-
-  async terminateSubscription(
-    personId: number,
-    subscriptionId: number,
-    endDate: string,
-  ): Promise<void> {
-    await firstValueFrom(
-      this.http.patch<void>(`${this.url}/${personId}/subscriptions/${subscriptionId}`, {
-        endDate,
-      }),
-    );
-  }
 }

@@ -11,4 +11,6 @@ export class MenuItem {
   readonly label = input.required<string>();
   readonly icon = input.required<string>();
   readonly link = input.required<string>();
+  /** Icon only: the label stays for screen readers and shows as a tooltip. */
+  readonly collapsed = input(false);
 }

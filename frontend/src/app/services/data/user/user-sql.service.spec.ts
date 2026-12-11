@@ -339,29 +339,5 @@ describe('UserSqlService', () => {
         },
       ]);
     });
-
-    it('terminates a subscription and keeps its payments', async () => {
-      const payments = await count('SELECT COUNT(*) AS n FROM payments');
-
-      await service.terminateSubscription(1, 1, '2026-11-20');
-
-      expect(await service.getSubscriptions(1)).toEqual([
-        expect.objectContaining({ id: 1, status: 'CANCELLED', endDate: '2026-11-20' }),
-      ]);
-      expect(await count('SELECT COUNT(*) AS n FROM payments')).toBe(payments);
-    });
-
-    it('refuses the subscription of another person', async () => {
-      await expect(service.terminateSubscription(2, 1, '2026-11-20')).rejects.toThrow();
-      expect(await service.getSubscriptions(1)).toEqual([
-        expect.objectContaining({ status: 'ACTIVE' }),
-      ]);
-    });
-
-    it('refuses an expired subscription or a date outside the subscription', async () => {
-      await expect(service.terminateSubscription(5, 3, '2026-08-01')).rejects.toThrow();
-      await expect(service.terminateSubscription(1, 1, '2027-01-01')).rejects.toThrow();
-      await expect(service.terminateSubscription(1, 1, '2026-10-01')).rejects.toThrow();
-    });
   });
 });

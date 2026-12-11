@@ -1,17 +1,50 @@
 @let user = userService.user();
+<!-- iconsOnly: the sidebar is collapsed, so only icons are shown (labels are hidden). -->
+@let iconsOnly = collapsible() && collapsed();
 
-<section class="sticky top-0 flex h-screen flex-col gap-[24px] bg-brand-night px-[12px] py-[16px]">
-  <div class="px-[12px]">
-    <app-logo-kinetik />
+<section
+  class="sticky top-0 flex h-screen flex-col gap-[24px] bg-brand-night px-[12px] py-[16px] transition-[width]"
+  [style.width.px]="collapsible() ? (iconsOnly ? 72 : 250) : null"
+  [style.padding-inline.px]="iconsOnly ? 8 : null"
+>
+  <div class="flex items-center justify-between" [class]="iconsOnly ? 'gap-1' : 'gap-2 px-[12px]'">
+    <app-logo-kinetik
+      [style.display]="iconsOnly ? 'flex' : null"
+      [showName]="!iconsOnly"
+      [size]="iconsOnly ? 'tiny' : 'medium'"
+    />
+    @if (collapsible()) {
+      <!-- aria-expanded:* undoes the light background hlmBtn gives to expanded buttons. -->
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon"
+        type="button"
+        class="shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-ring aria-expanded:bg-transparent aria-expanded:text-sidebar-foreground aria-expanded:hover:bg-sidebar-accent"
+        [class.size-8]="iconsOnly"
+        [attr.aria-label]="iconsOnly ? 'Déplier le menu' : 'Réduire le menu'"
+        [attr.title]="iconsOnly ? 'Déplier le menu' : 'Réduire le menu'"
+        [attr.aria-expanded]="!iconsOnly"
+        (click)="toggle()"
+      >
+        <ng-icon
+          [name]="iconsOnly ? 'lucidePanelLeftOpen' : 'lucidePanelLeftClose'"
+          size="20"
+          aria-hidden="true"
+        />
+      </button>
+    }
   </div>
   <div class="min-h-0 overflow-y-auto">
-    <app-menu-list [role]="user.role" />
+    <app-menu-list [role]="user.role" [collapsed]="iconsOnly" />
   </div>
-  <div class="mt-auto flex items-center justify-between gap-2">
+  <div class="mt-auto flex items-center justify-between gap-2" [class.flex-col]="iconsOnly">
     <app-user-tag
       [firstName]="user.firstName"
       [lastName]="user.lastName"
       [role]="userService.roleLabel()"
+      [showName]="!iconsOnly"
+      [showRole]="!iconsOnly"
     />
     <button
       hlmBtn

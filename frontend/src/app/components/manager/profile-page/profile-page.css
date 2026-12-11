@@ -1,6 +1,0 @@
-/* Read mode: a select or a checkbox is disabled, but its value stays readable. */
-select:disabled,
-input[type='checkbox']:disabled {
-  opacity: 1;
-  color: var(--foreground);
-}

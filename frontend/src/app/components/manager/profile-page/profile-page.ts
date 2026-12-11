@@ -1,12 +1,12 @@
-import { DatePipe, formatDate } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   Injector,
-  LOCALE_ID,
   signal,
   viewChild,
 } from '@angular/core';
@@ -17,14 +17,11 @@ import {
   FormField,
   hidden,
   maxLength,
-  readonly as readOnly,
   required,
   submit,
-  ValidationError,
 } from '@angular/forms/signals';
 import { HlmButton } from '@spartan-ng/helm/button';
 import {
-  CANCELLED_STATUS,
   EMAIL_TAKEN,
   UserDetails,
   UserSubscription,
@@ -33,75 +30,82 @@ import {
 import { Auth } from '../../../services/auth/auth';
 import { UserService } from '../../../services/data/user/user.service';
 import { FORM_CONTROLS } from '../../../shared/ui/form-controls';
-import { ContainerHeader } from '../../Shared/container-header/container-header';
 import {
   AddressFields,
-  AddressForm,
+  addressOf,
   addressRules,
   emptyAddress,
 } from '../address-fields/address-fields';
 
+/** Label shown for each subscription status stored in the database. */
 const STATUS_LABELS: Record<string, string> = {
   ACTIVE: 'Actif',
   PENDING: 'En attente',
   EXPIRED: 'Expiré',
-  [CANCELLED_STATUS]: 'Résilié',
 };
 
+/** Badge colors for each status. A status that is not listed gets a neutral gray badge. */
 const STATUS_CLASSES: Record<string, string> = {
   ACTIVE: 'bg-success-light text-success',
   PENDING: 'bg-warning-light text-warning',
 };
 
-const toAddressForm = (details: UserDetails, type: string): AddressForm => {
-  const { line2, line3, line4, line5, postalCode, city, country } =
-    details.addresses.find((a) => a.type === type) ?? emptyAddress();
-  return { line2, line3, line4, line5, postalCode, city, country };
-};
+/** The name fields never become editable: only the front desk can change a name. */
+const NAME_FIELDS = '#profile-last-name, #profile-first-name';
 
-const sameAddress = (a: AddressForm, b: AddressForm): boolean =>
-  JSON.stringify(a) === JSON.stringify(b);
+/** How long the « Modifier » hint stays visible (in milliseconds). */
+const HINT_DURATION = 3000;
 
-/** Personal space: the person linked to the signed-in account, its addresses and subscriptions. */
+/**
+ * Personal space: the member sees and edits their own details, addresses and subscriptions.
+ *
+ * The page has two modes:
+ * - reading (default): every field is disabled and a « Modifier » button is shown;
+ * - editing: fields are enabled (except the name) and « Annuler » / « Enregistrer » are shown.
+ */
 @Component({
-  imports: [DatePipe, FormField, FORM_CONTROLS, AddressFields, HlmButton, ContainerHeader],
+  imports: [DatePipe, FormField, FORM_CONTROLS, AddressFields, HlmButton],
   selector: 'app-profile-page',
-  styleUrl: './profile-page.css',
   templateUrl: './profile-page.html',
+  // A click anywhere on the page: used to show the hint when a field is clicked in reading mode.
+  host: { '(click)': 'onPageClick($event)' },
 })
 export class ProfilePage {
   private readonly auth = inject(Auth);
   private readonly userService = inject(UserService);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly locale = inject(LOCALE_ID);
-  private readonly confirmDialog = viewChild.required<ElementRef<HTMLDialogElement>>('confirm');
-  private readonly status = viewChild.required<ElementRef<HTMLElement>>('status');
 
-  protected readonly editing = signal(false);
+  // ---- Elements of the template we need to reach from the code ----
+  private readonly editButton = viewChild<ElementRef<HTMLButtonElement>>('editButton');
+  /** Empty element just above the title bar: when it leaves the screen, the page has scrolled. */
+  private readonly topSentinel = viewChild<ElementRef<HTMLElement>>('topSentinel');
+
+  // ---- State of the page ----
   protected readonly loaded = signal(false);
   protected readonly loadFailed = signal(false);
-  /** Message of the failed save, or null. */
-  protected readonly saveError = signal<string | null>(null);
-  /** Success message announced in the status area. */
+  protected readonly editing = signal(false);
+  /** True once the page has scrolled: the title bar then gets a shadow. */
+  protected readonly scrolled = signal(false);
+  /** True while the hint « Cliquez sur Modifier… » is shown. */
+  protected readonly editHint = signal(false);
+  private editHintTimer?: ReturnType<typeof setTimeout>;
+  /** Success message, announced to screen readers. */
   protected readonly notice = signal<string | null>(null);
+  /** Error message of a failed save. */
+  protected readonly saveError = signal<string | null>(null);
+
+  // ---- Data loaded from the service ----
   protected readonly titles = signal<UserTitle[]>([]);
   protected readonly subscriptions = signal<UserSubscription[]>([]);
-
-  /** Subscription the confirmation dialog is about. */
-  protected readonly target = signal<UserSubscription | null>(null);
-  protected readonly endDate = signal(this.today());
-  protected readonly terminating = signal(false);
-  protected readonly terminateError = signal<string | null>(null);
-  protected readonly terminateErrors = computed<ValidationError[]>(() => {
-    const message = this.terminateError();
-    return message ? [{ kind: 'terminate', message }] : [];
-  });
-
+  /** The saved person, as last read from the service. The form is filled from it. */
   private readonly details = signal<UserDetails | undefined>(undefined);
-  /** PERSONS.id of the account: nothing else can be read or changed from this page. */
+  /** PERSONS.id of the signed-in account: the only person this page can read or change. */
   private readonly personId = computed(() => this.auth.user()?.personId);
 
+  // ---- The form ----
+  /** Values typed in the form. Select values are strings, converted when saving. */
   protected readonly model = signal({
     titleId: '',
     birthDate: '',
@@ -113,18 +117,23 @@ export class ProfilePage {
     billing: emptyAddress(),
     sameBilling: false,
   });
+
   protected readonly profileForm = form(this.model, (path) => {
-    // Read mode: the text fields stay focusable and readable; a select or a checkbox has no
-    // read-only state, so they are disabled.
-    readOnly(path, { when: () => !this.editing() });
-    disabled(path.titleId, { when: () => !this.editing() });
-    disabled(path.sameBilling, { when: () => !this.editing() });
-    // Not shown, so not validated: the main address is saved as the billing one.
+    // Reading mode: nothing can be typed. The name is never editable.
+    const readingMode = { when: () => !this.editing() };
+    disabled(path.titleId, readingMode);
+    disabled(path.birthDate, readingMode);
+    disabled(path.email, readingMode);
+    disabled(path.phone, readingMode);
+    disabled(path.main, readingMode);
+    disabled(path.billing, readingMode);
+    disabled(path.sameBilling, readingMode);
+    disabled(path.lastName);
+    disabled(path.firstName);
+
+    // The billing address is hidden when it is the same as the main one: do not validate it.
     hidden(path.billing, { when: ({ valueOf }) => valueOf(path.sameBilling) });
-    required(path.lastName, { message: 'Le nom est obligatoire.' });
-    maxLength(path.lastName, 30, { message: 'Le nom ne peut pas dépasser 30 caractères.' });
-    required(path.firstName, { message: 'Le prénom est obligatoire.' });
-    maxLength(path.firstName, 30, { message: 'Le prénom ne peut pas dépasser 30 caractères.' });
+
     required(path.email, { message: "L'email est obligatoire." });
     email(path.email, { message: "L'email n'est pas valide." });
     maxLength(path.email, 128, { message: "L'email ne peut pas dépasser 128 caractères." });
@@ -135,6 +144,8 @@ export class ProfilePage {
 
   constructor() {
     void this.load();
+    this.watchScroll();
+    this.destroyRef.onDestroy(() => clearTimeout(this.editHintTimer));
   }
 
   protected statusLabel(status: string): string {
@@ -145,18 +156,14 @@ export class ProfilePage {
     return STATUS_CLASSES[status] ?? 'bg-muted text-muted-foreground';
   }
 
-  protected canTerminate(subscription: UserSubscription): boolean {
-    return subscription.status === 'ACTIVE' || subscription.status === 'PENDING';
-  }
-
+  /** Reads the person, the titles and the subscriptions, then fills the form. */
   protected async load(): Promise<void> {
-    const personId = this.personId();
     this.loadFailed.set(false);
-    if (personId === undefined) {
-      this.loadFailed.set(true);
-      return;
-    }
     try {
+      const personId = this.personId();
+      if (personId === undefined) {
+        throw new Error('No person linked to the signed-in account');
+      }
       const [titles, details, subscriptions] = await Promise.all([
         this.userService.getTitles(),
         this.userService.getById(personId),
@@ -168,43 +175,44 @@ export class ProfilePage {
       this.titles.set(titles);
       this.subscriptions.set(subscriptions);
       this.details.set(details);
-      this.fill();
+      this.fillForm();
       this.loaded.set(true);
     } catch {
       this.loadFailed.set(true);
     }
   }
 
+  /** « Modifier »: switches to editing mode. */
   protected edit(): void {
-    this.saveError.set(null);
-    this.notice.set(null);
+    this.hideEditHint();
+    this.clearMessages();
     this.editing.set(true);
-    this.focusLater('#profile-title');
   }
 
+  /** « Annuler »: forgets what was typed and goes back to reading mode. */
   protected cancel(): void {
-    this.saveError.set(null);
     this.editing.set(false);
-    this.fill();
-    this.focusLater('app-container-header button');
+    this.clearMessages();
+    this.fillForm();
   }
 
+  /** « Enregistrer »: checks the form, sends it, then goes back to reading mode. */
   protected async save(event: Event): Promise<void> {
-    event.preventDefault();
+    event.preventDefault(); // no page reload
     const personId = this.personId();
-    if (personId === undefined || !this.editing()) {
+    if (personId === undefined) {
       return;
     }
-    this.saveError.set(null);
+    this.clearMessages();
+
+    // submit() runs the callback only if the form is valid.
     await submit(this.profileForm, async () => {
-      const { titleId, birthDate, lastName, firstName, email, phone, main, billing, sameBilling } =
-        this.model();
+      const { titleId, birthDate, email, phone, main, billing, sameBilling } = this.model();
       try {
+        // The name is not sent: the service keeps the saved one.
         const details = await this.userService.update(personId, {
           titleId: titleId ? Number(titleId) : null,
           birthDate: birthDate || null,
-          lastName,
-          firstName,
           email,
           phone: phone || null,
           addresses: [
@@ -213,15 +221,15 @@ export class ProfilePage {
           ],
         });
         this.details.set(details);
+        // The header of the app shows the name and the e-mail of the session.
         this.auth.updateProfile({
           firstName: details.firstName,
           lastName: details.lastName,
           email: details.email,
         });
+        this.fillForm();
         this.editing.set(false);
-        this.fill();
         this.notice.set('Informations enregistrées.');
-        this.focusLater('app-container-header button');
       } catch (error) {
         this.saveError.set(
           error instanceof Error && error.message === EMAIL_TAKEN
@@ -230,83 +238,84 @@ export class ProfilePage {
         );
       }
     });
+
+    // The form is invalid: put the focus on the first field in error.
     if (this.profileForm().invalid()) {
-      this.focusLater('[aria-describedby$="-error"]');
+      this.focusAfterRender('[aria-describedby$="-error"]');
     }
   }
 
-  protected openTerminate(subscription: UserSubscription): void {
-    this.target.set(subscription);
-    this.endDate.set(this.today());
-    this.terminateError.set(null);
-    this.confirmDialog().nativeElement.showModal();
-  }
-
-  protected async confirmTerminate(): Promise<void> {
-    const personId = this.personId();
-    const subscription = this.target();
-    const endDate = this.endDate();
-    if (personId === undefined || !subscription) {
+  /**
+   * In reading mode, a click on a field cannot type anything: show the hint and
+   * highlight « Modifier » instead.
+   */
+  protected onPageClick(event: MouseEvent): void {
+    if (!this.loaded() || this.editing() || !(event.target instanceof Element)) {
       return;
     }
-    if (!endDate) {
-      this.terminateError.set('Choisissez une date de fin.');
-      return;
-    }
-    if (endDate < subscription.startDate) {
-      this.terminateError.set("La date de fin ne peut pas précéder le début de l'abonnement.");
-      return;
-    }
-    if (endDate > subscription.endDate) {
-      this.terminateError.set("La date de fin ne peut pas dépasser la fin prévue de l'abonnement.");
-      return;
-    }
-    this.terminateError.set(null);
-    this.terminating.set(true);
-    try {
-      await this.userService.terminateSubscription(personId, subscription.id, endDate);
-      // Done in the database: the list is updated here, so a failed reload cannot hide it.
-      this.subscriptions.update((list) =>
-        list.map((s) =>
-          s.id === subscription.id ? { ...s, status: CANCELLED_STATUS, endDate } : s,
-        ),
-      );
-      this.confirmDialog().nativeElement.close();
-      this.notice.set('Abonnement résilié.');
-      this.focusLater(this.status().nativeElement);
-    } catch {
-      this.terminateError.set('La résiliation a échoué. Réessayez.');
-    } finally {
-      this.terminating.set(false);
-    }
-  }
-
-  private today(): string {
-    return formatDate(new Date(), 'yyyy-MM-dd', this.locale);
-  }
-
-  /** Moves the focus once the view shows the element (the previous one may be gone). */
-  private focusLater(target: string | HTMLElement): void {
-    afterNextRender(
-      () => {
-        const element =
-          typeof target === 'string'
-            ? this.host.nativeElement.querySelector<HTMLElement>(target)
-            : target;
-        element?.focus();
-      },
-      { injector: this.injector },
+    // Which block was clicked? A field, an address, the select, or a label.
+    const clicked = event.target.closest(
+      'app-input-field, app-address-fields, [data-field], label',
     );
+    if (!clicked) {
+      return;
+    }
+    // The name stays locked even in editing mode, so « Modifier » would not help.
+    if (clicked.querySelector(NAME_FIELDS)) {
+      return;
+    }
+    this.showEditHint();
   }
 
-  /** Puts the saved values back into the form. */
-  private fill(): void {
+  private showEditHint(): void {
+    this.editHint.set(true);
+    this.editButton()?.nativeElement.focus();
+    clearTimeout(this.editHintTimer);
+    this.editHintTimer = setTimeout(() => this.editHint.set(false), HINT_DURATION);
+  }
+
+  private hideEditHint(): void {
+    clearTimeout(this.editHintTimer);
+    this.editHint.set(false);
+  }
+
+  /** Sets `scrolled` when the page has scrolled, to show the shadow under the title bar. */
+  private watchScroll(): void {
+    // The element exists only after the first render.
+    afterNextRender(() => {
+      const sentinel = this.topSentinel()?.nativeElement;
+      // IntersectionObserver is missing in some test environments.
+      if (!sentinel || typeof IntersectionObserver === 'undefined') {
+        return;
+      }
+      const observer = new IntersectionObserver(([entry]) =>
+        this.scrolled.set(!entry.isIntersecting),
+      );
+      observer.observe(sentinel);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
+  private clearMessages(): void {
+    this.saveError.set(null);
+    this.notice.set(null);
+  }
+
+  /** Moves the focus once Angular has updated the page (the element may not exist before). */
+  private focusAfterRender(selector: string): void {
+    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  /** Copies the saved person into the form. */
+  private fillForm(): void {
     const details = this.details();
     if (!details) {
       return;
     }
-    const main = toAddressForm(details, 'MAIN');
-    const billing = toAddressForm(details, 'BILLING');
+    const main = addressOf(details.addresses, 'MAIN');
+    const billing = addressOf(details.addresses, 'BILLING');
     this.model.set({
       titleId: details.titleId ? String(details.titleId) : '',
       birthDate: details.birthDate ?? '',
@@ -316,7 +325,8 @@ export class ProfilePage {
       phone: details.phone ?? '',
       main,
       billing,
-      sameBilling: sameAddress(main, billing),
+      // Same text in both addresses: the checkbox « Identique » starts checked.
+      sameBilling: JSON.stringify(main) === JSON.stringify(billing),
     });
   }
 }

@@ -10,7 +10,6 @@ import {
   UserSearch,
   UserSubscription,
   UserTitle,
-  CANCELLED_STATUS,
   EMAIL_TAKEN,
 } from '../../../models/user-list.models';
 import { SqlDatabase } from '../sql/sql-database';
@@ -38,24 +37,26 @@ type AddressRow = {
 };
 
 const FROM_USERS = `FROM persons p
-  LEFT JOIN users u ON u.person_id = p.id
-  LEFT JOIN user_security_roles usr ON usr.user_id = u.id
-  LEFT JOIN security_roles sr ON sr.id = usr.security_role_id`;
+  LEFT OUTER JOIN users u ON u.person_id = p.id
+  LEFT OUTER JOIN user_security_roles usr ON usr.user_id = u.id
+  LEFT OUTER JOIN security_roles sr ON sr.id = usr.security_role_id`;
 
-const SELECT_USERS = `
+const GROUP_USERS = 'GROUP BY p.id, u.id';
+
+/** Columns of a user, without the FROM part: a query adds its own columns and filters. */
+const SELECT_USER_COLUMNS = `
   SELECT p.id AS id,
          p.last_name AS lastName,
          p.first_name AS firstName,
          p.email AS email,
          p.is_active AS personActive,
          u.is_active AS userActive,
-         GROUP_CONCAT(sr.name, ', ') AS roles
-  ${FROM_USERS}`;
+         GROUP_CONCAT(sr.name, ', ') AS roles`;
+
+const SELECT_USERS = `${SELECT_USER_COLUMNS} ${FROM_USERS}`;
 
 /** Never matches any real hash: the account cannot log in until a password is set. */
 const UNUSABLE_PASSWORD_HASH = '!';
-
-const GROUP_USERS = 'GROUP BY p.id, u.id';
 
 @Service()
 export class UserSqlService extends UserService {
@@ -99,16 +100,9 @@ export class UserSqlService extends UserService {
     const rows = await this.database.query<
       UserRow & { titleId: number | null; birthDate: string | null; phone: string | null }
     >(
-      `SELECT p.id AS id, p.last_name AS lastName, p.first_name AS firstName, p.email AS email,
-              p.is_active AS personActive, u.is_active AS userActive,
-              p.title_id AS titleId, p.date_of_birth AS birthDate, p.phone AS phone,
-              (SELECT GROUP_CONCAT(sr.name, ', ')
-                 FROM user_security_roles usr
-                 JOIN security_roles sr ON sr.id = usr.security_role_id
-                WHERE usr.user_id = u.id) AS roles
-         FROM persons p
-         LEFT JOIN users u ON u.person_id = p.id
-        WHERE p.id = ?`,
+      `${SELECT_USER_COLUMNS},
+              p.title_id AS titleId, p.date_of_birth AS birthDate, p.phone AS phone
+       ${FROM_USERS} WHERE p.id = ? ${GROUP_USERS}`,
       [id],
     );
     if (rows.length === 0) {
@@ -119,7 +113,7 @@ export class UserSqlService extends UserService {
               a.address_line_4 AS line4, a.address_line_5 AS line5,
               a.postal_code AS postalCode, a.city AS city, a.country AS country
          FROM addresses a
-         JOIN address_types t ON t.id = a.address_type_id
+         LEFT OUTER JOIN address_types t ON t.id = a.address_type_id
         WHERE a.person_id = ?
         ORDER BY t.id`,
       [id],
@@ -167,7 +161,6 @@ export class UserSqlService extends UserService {
     });
   }
 
-  /** Only the given fields change. A null title or birth date clears it. */
   update(id: number, changes: Partial<UserInput>): Promise<UserDetails> {
     return this.database.transaction(async () => {
       if (changes.email) {
@@ -282,26 +275,6 @@ export class UserSqlService extends UserService {
         ORDER BY ps.start_date DESC, ps.id DESC`,
       [personId],
     );
-  }
-
-  /**
-   * Payments are kept: only the status and the end date change. Only an active or pending
-   * subscription can end, on a date between its start and its planned end.
-   */
-  async terminateSubscription(
-    personId: number,
-    subscriptionId: number,
-    endDate: string,
-  ): Promise<void> {
-    const changed = await this.database.run(
-      `UPDATE person_subscriptions SET status = ?, end_date = ?
-        WHERE id = ? AND person_id = ? AND status IN ('ACTIVE', 'PENDING')
-          AND ? BETWEEN start_date AND end_date`,
-      [CANCELLED_STATUS, endDate, subscriptionId, personId, endDate],
-    );
-    if (changed === 0) {
-      throw new Error(`Subscription ${subscriptionId} not found for person ${personId}`);
-    }
   }
 
   private async getExisting(id: number): Promise<UserDetails> {

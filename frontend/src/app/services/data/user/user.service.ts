@@ -25,10 +25,4 @@ export abstract class UserService {
   /** Only the given fields change. */
   abstract update(id: number, changes: Partial<UserInput>): Promise<UserDetails>;
   abstract getSubscriptions(personId: number): Promise<UserSubscription[]>;
-  /** Ends the subscription of the person (status and end date); payments are kept. */
-  abstract terminateSubscription(
-    personId: number,
-    subscriptionId: number,
-    endDate: string,
-  ): Promise<void>;
 }

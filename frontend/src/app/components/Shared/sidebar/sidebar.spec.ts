@@ -19,6 +19,7 @@ describe('Sidebar', () => {
       providers: [provideRouter([])],
     }).compileComponents();
 
+    localStorage.removeItem('kinetik.sidebar.collapsed');
     userService = TestBed.inject(UserMock);
     fixture = TestBed.createComponent(Sidebar);
   });
@@ -59,5 +60,30 @@ describe('Sidebar', () => {
 
     expect(signOut).toHaveBeenCalled();
     expect(navigate).toHaveBeenCalledWith('/sign-in');
+  });
+
+  const toggleButton = (): HTMLButtonElement | null =>
+    fixture.nativeElement.querySelector('button[aria-expanded]');
+
+  it('has no collapse button outside the back-office', async () => {
+    await fixture.whenStable();
+    expect(toggleButton()).toBeNull();
+  });
+
+  it('collapses to icons only and remembers it', async () => {
+    fixture.componentRef.setInput('collapsible', true);
+    await fixture.whenStable();
+    expect(toggleButton()?.getAttribute('aria-expanded')).toBe('true');
+    toggleButton()!.click();
+    await fixture.whenStable();
+    const section: HTMLElement = fixture.nativeElement.querySelector('section');
+    expect(section.style.width).toBe('72px');
+    expect(toggleButton()?.getAttribute('aria-label')).toBe('Déplier le menu');
+    expect(fixture.nativeElement.querySelector('li span')?.classList).toContain('sr-only');
+    expect(localStorage.getItem('kinetik.sidebar.collapsed')).toBe('true');
+    toggleButton()!.click();
+    await fixture.whenStable();
+    expect(section.style.width).toBe('250px');
+    expect(localStorage.getItem('kinetik.sidebar.collapsed')).toBe('false');
   });
 });

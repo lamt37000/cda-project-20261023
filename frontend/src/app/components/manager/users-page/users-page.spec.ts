@@ -45,7 +45,6 @@ function fakeService(users: UserListItem[]): FakeService {
     update: vi.fn<UserService['update']>(),
     getRoles: vi.fn(async () => ['Patron', 'Coach', 'Adhérent']),
     getSubscriptions: vi.fn(),
-    terminateSubscription: vi.fn(),
     search: vi.fn<UserService['search']>(
       async ({ query, role, page, pageSize }: UserSearch): Promise<Page<UserListItem>> => {
         const text = (query ?? '').toLowerCase();

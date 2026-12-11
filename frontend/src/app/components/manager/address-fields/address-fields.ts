@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { FieldTree, FormField, maxLength, SchemaPathTree } from '@angular/forms/signals';
+import { Address, AddressType } from '../../../models/user-list.models';
 import { FORM_CONTROLS } from '../../../shared/ui/form-controls';
 
 export type AddressForm = {
@@ -21,6 +22,13 @@ export const emptyAddress = (): AddressForm => ({
   city: '',
   country: '',
 });
+
+/** The saved address of this type as form values (all empty when there is none). */
+export const addressOf = (addresses: Address[], type: AddressType): AddressForm => {
+  const { line2, line3, line4, line5, postalCode, city, country } =
+    addresses.find((a) => a.type === type) ?? emptyAddress();
+  return { line2, line3, line4, line5, postalCode, city, country };
+};
 
 /** MPD lengths of ADDRESSES (city as in the SQL dump: 38). */
 export function addressRules(address: SchemaPathTree<AddressForm>): void {

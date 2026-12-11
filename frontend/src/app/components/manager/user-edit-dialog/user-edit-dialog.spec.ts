@@ -54,7 +54,6 @@ describe('UserEditDialog', () => {
       create,
       update,
       getSubscriptions: vi.fn(),
-      terminateSubscription: vi.fn(),
     };
     TestBed.configureTestingModule({
       imports: [UserEditDialog],

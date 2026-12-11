@@ -15,7 +15,7 @@ import { UserListItem, UserTitle } from '../../../models/user-list.models';
 import { UserService } from '../../../services/data/user/user.service';
 import {
   AddressFields,
-  AddressForm,
+  addressOf,
   addressRules,
   emptyAddress,
 } from '../address-fields/address-fields';
@@ -70,11 +70,8 @@ export class UserEditDialog {
       const user = this.user();
       const details = user && (await this.userService.getById(user.id));
       if (details) {
-        const address = (type: string): AddressForm => {
-          const { line2, line3, line4, line5, postalCode, city, country } =
-            details.addresses.find((a) => a.type === type) ?? emptyAddress();
-          return { line2, line3, line4, line5, postalCode, city, country };
-        };
+        const main = addressOf(details.addresses, 'MAIN');
+        const billing = addressOf(details.addresses, 'BILLING');
         this.model.set({
           titleId: details.titleId ? String(details.titleId) : '',
           birthDate: details.birthDate ?? '',
@@ -84,9 +81,9 @@ export class UserEditDialog {
           role: details.role ?? DEFAULT_ROLE,
           personActive: details.personActive,
           userActive: details.userActive ?? true,
-          main: address('MAIN'),
-          billing: address('BILLING'),
-          sameBilling: JSON.stringify(address('MAIN')) === JSON.stringify(address('BILLING')),
+          main,
+          billing,
+          sameBilling: JSON.stringify(main) === JSON.stringify(billing),
         });
       }
     });
