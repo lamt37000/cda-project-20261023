@@ -1,0 +1,48 @@
+<div class="mb-6 flex items-center justify-between">
+  <h1 class="text-3xl font-bold">Gestion des séances</h1>
+</div>
+
+@if (loadFailed()) {
+  <p role="alert" class="text-destructive mb-4 text-sm">Impossible de charger les séances.</p>
+}
+
+<div class="mb-4 flex items-center gap-2">
+  <button
+    hlmBtn
+    variant="outline"
+    size="icon-sm"
+    type="button"
+    aria-label="Semaine précédente"
+    (click)="moveWeek(-1)"
+  >
+    <ng-icon name="lucideChevronLeft" size="16" aria-hidden="true" />
+  </button>
+  <button hlmBtn variant="outline" size="sm" type="button" (click)="showCurrentWeek()">
+    Aujourd'hui
+  </button>
+  <button
+    hlmBtn
+    variant="outline"
+    size="icon-sm"
+    type="button"
+    aria-label="Semaine suivante"
+    (click)="moveWeek(1)"
+  >
+    <ng-icon name="lucideChevronRight" size="16" aria-hidden="true" />
+  </button>
+  <h2 class="ml-2 text-lg font-semibold" aria-live="polite">
+    Semaine du {{ week() | date: 'd MMMM y' }}
+  </h2>
+</div>
+
+<cal-time-grid
+  class="border-border rounded-2xl border"
+  [events]="events()"
+  [viewDate]="week()"
+  [today]="today"
+  [statusColors]="statusColors"
+  [dayStartMinutes]="6 * 60"
+  [dayEndMinutes]="23 * 60"
+  [editable]="false"
+  [inlineEdit]="false"
+/>

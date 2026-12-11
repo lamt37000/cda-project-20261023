@@ -3,6 +3,8 @@ import { EnvironmentProviders, makeEnvironmentProviders, Provider } from '@angul
 import { SubscriptionService } from './subscription/subscription.service';
 import { SubscriptionApiService } from './subscription/subscription-api.service';
 import { SubscriptionSqlService } from './subscription/subscription-sql.service';
+import { SessionService } from './session/session.service';
+import { SessionSqlService } from './session/session-sql.service';
 import { UserService } from './user/user.service';
 import { UserApiService } from './user/user-api.service';
 import { UserSqlService } from './user/user-sql.service';
@@ -11,6 +13,7 @@ export function provideSqlData(): Provider[] {
   return [
     { provide: UserService, useExisting: UserSqlService },
     { provide: SubscriptionService, useExisting: SubscriptionSqlService },
+    { provide: SessionService, useExisting: SessionSqlService },
   ];
 }
 
