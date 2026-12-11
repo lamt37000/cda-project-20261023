@@ -33,4 +33,6 @@ export type SubscriptionSearch = {
   /** 1-based page number. */
   page: number;
   pageSize: number;
+  /** Only the subscriptions offered to members (`isActive`), e.g. on the public page. */
+  activeOnly?: boolean;
 };

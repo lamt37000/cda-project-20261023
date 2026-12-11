@@ -1,0 +1,110 @@
+<a
+  href="#contenu"
+  class="sr-only rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-20"
+  >Aller au contenu</a
+>
+
+<header class="bg-brand-night text-white">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+    <app-logo-kinetik size="small" />
+    <nav aria-label="Navigation principale" class="flex flex-wrap items-center gap-x-6 gap-y-2">
+      @for (link of navLinks; track link.href) {
+        <a
+          [href]="link.href"
+          class="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-brand-lime"
+          >{{ link.label }}</a
+        >
+      }
+      <a hlmBtn routerLink="/sign-in" size="sm" class="px-3">Se connecter</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu" tabindex="-1" class="focus:outline-none">
+  <!-- Accroche -->
+  <section class="relative isolate overflow-hidden bg-brand-night" aria-labelledby="landing-title">
+    <img
+      ngSrc="images/landing/hero.webp"
+      alt=""
+      fill
+      priority
+      sizes="100vw"
+      class="-z-10 object-cover"
+    />
+    <div class="absolute inset-0 -z-10 bg-brand-night/75"></div>
+    <div class="mx-auto max-w-6xl px-6 py-24 text-white md:py-36">
+      <h1 id="landing-title" class="max-w-2xl text-4xl font-bold md:text-5xl">
+        Bougez plus, vivez mieux avec Kinetik
+      </h1>
+      <p class="mt-4 max-w-xl text-lg text-white/90">
+        Une salle de sport, une équipe de professeurs et des cours pour tous les niveaux.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a hlmBtn href="#formules" size="lg" class="px-5">Voir les formules</a>
+        <a
+          hlmBtn
+          variant="outline"
+          href="#la-salle"
+          size="lg"
+          class="border-white bg-transparent px-5 text-white hover:bg-white hover:text-brand-night"
+          >Découvrir la salle</a
+        >
+      </div>
+    </div>
+  </section>
+
+  <!-- La salle -->
+  <section
+    id="la-salle"
+    class="mx-auto max-w-6xl scroll-mt-4 px-6 py-16"
+    aria-labelledby="la-salle-title"
+  >
+    <h2 id="la-salle-title" class="text-2xl font-bold text-foreground">La salle</h2>
+    <ul class="mt-6 grid gap-4 md:grid-cols-3">
+      @for (item of highlights; track item.title) {
+        <li class="rounded-xl border border-border bg-card p-6">
+          <span
+            class="inline-flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground"
+          >
+            <ng-icon [name]="item.icon" size="20" aria-hidden="true" />
+          </span>
+          <h3 class="mt-4 text-xl font-semibold text-foreground">{{ item.title }}</h3>
+          <p class="mt-2 text-muted-foreground">{{ item.text }}</p>
+        </li>
+      }
+    </ul>
+
+    <h3 class="mt-12 text-xl font-semibold text-foreground">La salle en images</h3>
+    <app-gym-gallery class="mt-4" />
+  </section>
+
+  <!-- Formules -->
+  <section id="formules" class="scroll-mt-4 bg-card" aria-labelledby="formules-title">
+    <div class="mx-auto max-w-6xl px-6 py-16">
+      <h2 id="formules-title" class="text-2xl font-bold text-foreground">Nos formules</h2>
+      <p class="mt-2 text-muted-foreground">Choisissez la durée qui vous convient.</p>
+      <app-subscription-plans class="mt-8" />
+    </div>
+  </section>
+</main>
+
+<!-- Contact -->
+<footer id="contact" class="scroll-mt-4 bg-brand-night text-white" aria-labelledby="contact-title">
+  <div class="mx-auto grid max-w-6xl gap-8 px-6 py-12 md:grid-cols-[2fr_3fr]">
+    <div>
+      <h2 id="contact-title" class="text-2xl font-bold">Nous trouver</h2>
+      <p class="mt-2 text-white/90">Déjà membre ? Retrouvez vos séances dans votre espace.</p>
+      <a hlmBtn routerLink="/sign-in" class="mt-6 px-4">Se connecter</a>
+    </div>
+    <dl class="grid gap-4 sm:grid-cols-3">
+      @for (item of contact; track item.label) {
+        <div>
+          <dt class="flex items-center gap-2 font-semibold text-brand-lime">
+            <ng-icon [name]="item.icon" size="18" aria-hidden="true" />{{ item.label }}
+          </dt>
+          <dd class="mt-1 text-white/90">{{ item.value ?? 'À venir' }}</dd>
+        </div>
+      }
+    </dl>
+  </div>
+</footer>

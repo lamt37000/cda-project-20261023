@@ -1,0 +1,24 @@
+<ul
+  class="grid gap-3 sm:grid-cols-2 lg:auto-rows-[11rem] lg:grid-cols-4"
+  aria-label="Photos de la salle"
+>
+  @for (photo of photos; track photo.src; let first = $first) {
+    <li
+      class="relative aspect-[4/3] overflow-hidden rounded-xl bg-secondary lg:aspect-auto"
+      [class.lg:col-span-2]="first"
+      [class.lg:row-span-2]="first"
+    >
+      <img
+        [ngSrc]="photo.src"
+        [alt]="photo.alt"
+        fill
+        [sizes]="
+          first
+            ? '(min-width: 640px) 50vw, 100vw'
+            : '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw'
+        "
+        class="object-cover"
+      />
+    </li>
+  }
+</ul>
