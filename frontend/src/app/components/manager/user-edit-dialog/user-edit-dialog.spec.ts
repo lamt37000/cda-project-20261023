@@ -15,7 +15,15 @@ const USER: UserListItem = {
   userActive: true,
 };
 
-const EMPTY_ADDRESS = { line2: '', line3: '', line4: '', line5: '', postalCode: '', city: '' };
+const EMPTY_ADDRESS = {
+  line2: '',
+  line3: '',
+  line4: '',
+  line5: '',
+  postalCode: '',
+  city: '',
+  country: '',
+};
 const MAIN_ADDRESS = {
   ...EMPTY_ADDRESS,
   type: 'MAIN' as const,
@@ -46,6 +54,7 @@ describe('UserEditDialog', () => {
       ),
       create,
       update,
+      getSubscriptions: vi.fn(),
     };
     TestBed.configureTestingModule({
       imports: [UserEditDialog],

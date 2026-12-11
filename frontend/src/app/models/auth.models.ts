@@ -4,6 +4,8 @@ import { AccessRole } from './menu.models';
 export type SignedInUser = {
   /** USERS.id */
   id: number;
+  /** PERSONS.id of the account: the only person the personal space may read or change. */
+  personId: number;
   firstName: string;
   lastName: string;
   email: string;

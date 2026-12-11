@@ -15,6 +15,7 @@ const DUMMY_HASH =
 
 type AccountRow = {
   id: number;
+  person_id: number;
   password_hash: string;
   is_active: number;
   failed_login_attempts: number;
@@ -37,11 +38,27 @@ export class Auth {
   /** Signed-in user, or null without a session. */
   readonly user = this._user.asReadonly();
 
+  /** Resolves once a saved session has been checked against the database (guards wait for it). */
+  readonly ready: Promise<void>;
+
   constructor() {
     const saved = readSavedSession();
     if (saved) {
       this.open(saved);
     }
+    this.ready = saved ? this.checkSavedSession(saved) : Promise.resolve();
+  }
+
+  /** Keeps the session in step after the person changed its name or e-mail. */
+  updateProfile(changes: Pick<SignedInUser, 'firstName' | 'lastName' | 'email'>): void {
+    const user = this._user();
+    if (!user) {
+      return;
+    }
+    const updated = { ...user, ...changes };
+    const remember = localStorage.getItem(SESSION_KEY) !== null;
+    saveSession(updated, remember);
+    this.open(updated);
   }
 
   /**
@@ -51,7 +68,7 @@ export class Auth {
   async signIn(email: string, password: string, remember = false): Promise<SignInResult> {
     try {
       const [account] = await this.db.query<AccountRow>(
-        `SELECT u.id, u.password_hash, u.is_active, u.failed_login_attempts, u.locked_until,
+        `SELECT u.id, u.person_id, u.password_hash, u.is_active, u.failed_login_attempts, u.locked_until,
                 p.first_name, p.last_name, p.email
          FROM users u JOIN persons p ON p.id = u.person_id
          WHERE LOWER(p.email) = LOWER(?)`,
@@ -87,6 +104,7 @@ export class Auth {
 
       const user: SignedInUser = {
         id: account.id,
+        personId: account.person_id,
         firstName: account.first_name,
         lastName: account.last_name,
         email: account.email,
@@ -120,6 +138,25 @@ export class Auth {
       lastName: user.lastName,
       role: ROLE_PRIORITY.find((role) => user.roles.includes(role)) ?? user.roles[0],
     });
+  }
+
+  /**
+   * A saved session can be edited in the browser: it is closed when its person or its roles are
+   * not the ones of its account any more, or when the account is disabled.
+   */
+  private async checkSavedSession(saved: SignedInUser): Promise<void> {
+    try {
+      const [account] = await this.db.query<{ person_id: number }>(
+        'SELECT person_id FROM users WHERE id = ? AND is_active = 1',
+        [saved.id],
+      );
+      const roles = account ? await this.loadRoles(saved.id) : [];
+      if (account?.person_id !== saved.personId || !sameRoles(roles, saved.roles)) {
+        this.signOut();
+      }
+    } catch (error) {
+      console.error('Session check failed', error);
+    }
   }
 
   private async recordFailure(account: AccountRow, now: Date): Promise<void> {
@@ -171,6 +208,7 @@ function readSavedSession(): SignedInUser | null {
   try {
     const user = JSON.parse(saved) as Partial<SignedInUser>;
     return typeof user.id === 'number' &&
+      typeof user.personId === 'number' &&
       Array.isArray(user.roles) &&
       user.roles.every(isAccessRole)
       ? (user as SignedInUser)
@@ -178,4 +216,8 @@ function readSavedSession(): SignedInUser | null {
   } catch {
     return null;
   }
+}
+
+function sameRoles(a: readonly AccessRole[], b: readonly AccessRole[]): boolean {
+  return [...a].sort().join() === [...b].sort().join();
 }

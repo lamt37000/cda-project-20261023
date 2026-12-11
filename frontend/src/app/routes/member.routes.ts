@@ -5,23 +5,36 @@ import { MemberDashboard } from '../components/member/dashboard/dashboard';
 import { MEMBER_ROLES, roleGuard } from '../guards/role.guard';
 
 export const MEMBER_ROUTES: Routes = [
- {
+  {
     path: '',
     component: MemberLayout,
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'MemberDashboard' },
+      { path: '', pathMatch: 'full', redirectTo: 'home' },
       {
-        path: 'home',
+        path: '',
         children: [
           {
-            path: '',
+            path: 'home',
             pathMatch: 'full',
             canMatch: [roleGuard(MEMBER_ROLES)],
             component: MemberDashboard,
-            },
-  
-            { path: '', pathMatch: 'full', redirectTo: 'profile' },
+          },
+
+          {
+            path: 'profile',
+            canMatch: [roleGuard(MEMBER_ROLES)],
+            loadComponent: () =>
+              import('../components/manager/profile-page/profile-page').then((m) => m.ProfilePage),
+          },
         ],
+      },
+      {
+        path: 'activities-view',
+        canMatch: [roleGuard(MEMBER_ROLES)],
+        loadComponent: () =>
+          import('../components/member/activities-view/page-activities-view/page-activities-view').then(
+            (m) => m.PageActivitiesView,
+          ),
       },
       { path: '**', loadComponent: () => import('../not-found/not-found').then((m) => m.NotFound) },
     ],
@@ -40,7 +53,7 @@ export const MEMBER_ROUTES: Routes = [
       // Page principale : séances par semaine, activité…
       { path: '', pathMatch: 'full', component: MemberDashboard },
 
-      
+
       //{
       //  path: 'reservations',
       //  loadComponent: () => import('../components/member/reservations/reservations').then((m) => m.Reservations), // TODO: à créer
@@ -56,7 +69,7 @@ export const MEMBER_ROUTES: Routes = [
       //},
       //{
       //  path: 'profile',
-      //  loadComponent: () => import('../components/Shared/profile/profile').then((m) => m.Profile), // même composant que le staff
+      //  loadComponent: () => import('../components/manager/profile-page/profile-page').then((m) => m.ProfilePage), // même composant que le staff
       //},
 
 

@@ -4,6 +4,7 @@ import {
   UserInput,
   UserListItem,
   UserSearch,
+  UserSubscription,
   UserTitle,
 } from '../../../models/user-list.models';
 
@@ -23,4 +24,5 @@ export abstract class UserService {
   abstract create(data: UserInput): Promise<UserDetails>;
   /** Only the given fields change. */
   abstract update(id: number, changes: Partial<UserInput>): Promise<UserDetails>;
+  abstract getSubscriptions(personId: number): Promise<UserSubscription[]>;
 }
