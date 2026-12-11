@@ -52,4 +52,12 @@ describe('MenuItem', () => {
     expect(link.classList).not.toContain('active');
     expect(link.hasAttribute('aria-current')).toBe(false);
   });
+
+  it('shows only the icon when collapsed, with the label as a tooltip', async () => {
+    fixture.componentRef.setInput('collapsed', true);
+    await fixture.whenStable();
+    expect(link.getAttribute('title')).toBe('Utilisateurs');
+    expect(link.querySelector('span')?.classList).toContain('sr-only');
+    expect(link.textContent?.trim()).toBe('Utilisateurs');
+  });
 });

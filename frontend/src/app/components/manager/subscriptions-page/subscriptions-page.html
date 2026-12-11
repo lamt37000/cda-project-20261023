@@ -1,0 +1,26 @@
+<div class="mb-6 flex items-center justify-between">
+  <h1 class="text-3xl font-bold">Abonnements</h1>
+  <app-save-button label="+ Ajouter" (clicked)="creating.set(true)" />
+</div>
+
+@if (loadFailed()) {
+  <p role="alert" class="text-destructive mb-4 text-sm">Impossible de charger les abonnements.</p>
+}
+<app-data-table
+  caption="Liste des abonnements"
+  [data]="rows()"
+  [columns]="columns"
+  [pageSize]="pageSize"
+  [totalItems]="total()"
+  [(page)]="page"
+  [emptyMessage]="emptyMessage()"
+  [editLabel]="editLabel"
+  (edit)="edit($event)"
+/>
+@if (creating() || editing()) {
+  <app-subscription-edit-dialog
+    [subscription]="editing()"
+    (saved)="onSaved()"
+    (closed)="closeDialog()"
+  />
+}

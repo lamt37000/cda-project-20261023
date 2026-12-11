@@ -3,7 +3,15 @@ import { TestBed } from '@angular/core/testing';
 import { SQL_DATABASE_CONFIG, SqlDatabase } from '../sql/sql-database';
 import { UserSqlService } from './user-sql.service';
 
-const EMPTY_ADDRESS = { line2: '', line3: '', line4: '', line5: '', postalCode: '', city: '' };
+const EMPTY_ADDRESS = {
+  line2: '',
+  line3: '',
+  line4: '',
+  line5: '',
+  postalCode: '',
+  city: '',
+  country: '',
+};
 
 describe('UserSqlService', () => {
   let service: UserSqlService;
@@ -134,6 +142,7 @@ describe('UserSqlService', () => {
 
       expect(created).toEqual({
         ...NEW_USER,
+        phone: null,
         addresses: [NEW_USER.addresses[0]],
         id: expect.any(Number),
       });
@@ -222,6 +231,24 @@ describe('UserSqlService', () => {
     });
   });
 
+  describe('getSubscriptions', () => {
+    it('lists the subscriptions of the person with their end date', async () => {
+      expect(await service.getSubscriptions(1)).toEqual([
+        {
+          id: 1,
+          name: 'Mensuel',
+          startDate: '2026-11-01',
+          endDate: '2026-12-01',
+          status: 'ACTIVE',
+        },
+      ]);
+    });
+
+    it('returns an empty list for a person without subscription', async () => {
+      expect(await service.getSubscriptions(2)).toEqual([]);
+    });
+  });
+
   describe('search', () => {
     const ALL = { page: 1, pageSize: 100 };
 
@@ -290,6 +317,44 @@ describe('UserSqlService', () => {
         'Administrateur',
         'Coach',
         'Adhérent',
+      ]);
+    });
+  });
+
+  describe('personal information (US #32)', () => {
+    const count = async (sql: string, params: (string | number)[] = []) =>
+      (await TestBed.inject(SqlDatabase).query<{ n: number }>(sql, params))[0].n;
+
+    it('saves the phone, the country and updated_at, never the id', async () => {
+      const updated = await service.update(1, {
+        phone: '0611223344',
+        addresses: [{ ...EMPTY_ADDRESS, type: 'MAIN', country: 'Belgique' }],
+      });
+
+      expect(updated.id).toBe(1);
+      expect(updated.phone).toBe('0611223344');
+      expect(updated.addresses).toEqual([{ ...EMPTY_ADDRESS, type: 'MAIN', country: 'Belgique' }]);
+      expect(
+        await count('SELECT COUNT(*) AS n FROM persons WHERE id = 1 AND updated_at IS NOT NULL'),
+      ).toBe(1);
+    });
+
+    it('refuses an e-mail used by another person, whatever its case', async () => {
+      await expect(service.update(2, { email: 'Jean.Dupont@MAIL.fr' })).rejects.toThrow(
+        'EMAIL_TAKEN',
+      );
+      await expect(service.update(1, { email: 'Jean.Dupont@MAIL.fr' })).resolves.toBeDefined();
+    });
+
+    it('lists the subscriptions of the person', async () => {
+      expect(await service.getSubscriptions(1)).toEqual([
+        {
+          id: 1,
+          name: expect.any(String),
+          startDate: '2026-11-01',
+          endDate: '2026-12-01',
+          status: 'ACTIVE',
+        },
       ]);
     });
   });

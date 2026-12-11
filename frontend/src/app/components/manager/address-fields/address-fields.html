@@ -1,18 +1,21 @@
 <app-input-field
   [inputId]="idPrefix() + '-line2'"
   label="Complément intérieur"
+  autocomplete="address-line2"
   placeholder="appartement, étage, escalier, chez..."
   [formField]="address().line2"
 />
 <app-input-field
   [inputId]="idPrefix() + '-line3'"
   label="Complément extérieur"
+  autocomplete="address-line3"
   placeholder="bâtiment, résidence, entrée"
   [formField]="address().line3"
 />
 <app-input-field
   [inputId]="idPrefix() + '-line4'"
   label="Numéro et libellé de la voie"
+  autocomplete="address-line1"
   placeholder="XX rue du bas ..."
   [formField]="address().line4"
 />
@@ -22,19 +25,27 @@
   placeholder="Lieu-dit, boîte postale ou service particulier ..."
   [formField]="address().line5"
 />
-<div class="grid grid-cols-3 gap-3">
+<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
   <app-input-field
     [inputId]="idPrefix() + '-postal-code'"
     label="Code postal"
-    placeholder="code postal..."
+    autocomplete="postal-code"
     [formField]="address().postalCode"
   />
-  <div class="col-span-2">
+  <div class="sm:col-span-2">
     <app-input-field
       [inputId]="idPrefix() + '-city'"
       label="Localité"
-      placeholder="Saisissez votre texte..."
+      autocomplete="address-level2"
+      placeholder="Ex. Tours"
       [formField]="address().city"
     />
   </div>
 </div>
+<app-input-field
+  [inputId]="idPrefix() + '-country'"
+  label="Pays"
+  autocomplete="country-name"
+  placeholder="Ex. France"
+  [formField]="address().country"
+/>

@@ -1,0 +1,224 @@
+<form
+  novalidate
+  class="data-locked:[&_input]:pointer-events-none data-locked:[&_select]:pointer-events-none flex w-full flex-col [&_input]:scroll-mt-28 [&_select]:scroll-mt-28"
+  [attr.data-locked]="loaded() && !editing() ? '' : null"
+  (submit)="save($event)"
+>
+  <div #topSentinel class="-mb-px h-px"></div>
+  <div
+    class="bg-background sticky -top-6 z-20 -mx-6 -mt-6 flex items-center justify-between px-6 py-6 transition-shadow"
+    [class.shadow-lg]="scrolled()"
+  >
+    <div>
+      <h1 class="text-3xl font-bold">Mes informations personnelles</h1>
+      <p class="text-muted-foreground text-sm">Consultez et mettez à jour vos coordonnées.</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <div id="profile-notice" role="status" aria-live="polite">
+        @if (notice()) {
+          <p class="bg-success-light text-success rounded-md px-3 py-2 text-sm">{{ notice() }}</p>
+        }
+      </div>
+      @if (saveError()) {
+        <p role="alert" class="text-destructive max-w-xs text-sm">{{ saveError() }}</p>
+      }
+      @if (loaded()) {
+        <div class="flex gap-2">
+          @if (editing()) {
+            <app-cancel-button [disabled]="profileForm().submitting()" (clicked)="cancel()" />
+            <app-save-button type="submit" [loading]="profileForm().submitting()" />
+          } @else {
+            <div class="relative">
+              <button
+                #editButton
+                hlmBtn
+                type="button"
+                class="transition-shadow"
+                [class]="
+                  editHint() ? 'ring-ring motion-safe:animate-pulse ring-2 ring-offset-2' : ''
+                "
+                (click)="edit()"
+              >
+                Modifier
+              </button>
+              <div role="status" aria-live="polite" class="absolute top-full right-0 z-30 mt-2">
+                @if (editHint()) {
+                  <p
+                    class="bg-foreground text-background w-max max-w-64 rounded-md px-3 py-2 text-xs shadow-md"
+                  >
+                    Cliquez sur « Modifier » pour changer vos informations.
+                  </p>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="mx-auto w-full max-w-5xl">
+    @if (loadFailed()) {
+      <div role="alert" class="border-border mt-2 flex flex-col items-start gap-3 border-t py-8">
+        <p class="text-destructive text-sm">Impossible de charger vos informations.</p>
+        <button hlmBtn variant="outline" type="button" (click)="load()">Réessayer</button>
+      </div>
+    } @else if (!loaded()) {
+      <p class="text-muted-foreground border-border mt-2 border-t py-8 text-sm">Chargement…</p>
+    } @else {
+      <section
+        aria-labelledby="profile-identity-title"
+        class="border-border grid grid-cols-1 gap-6 border-t py-8 lg:grid-cols-3 lg:gap-10"
+      >
+        <div class="flex flex-col gap-1">
+          <h2 id="profile-identity-title" class="text-lg font-semibold">Identité</h2>
+          <p class="text-muted-foreground text-sm">Votre état civil.</p>
+        </div>
+        <div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
+          <app-input-field
+            inputId="profile-first-name"
+            label="Prénom"
+            autocomplete="given-name"
+            [formField]="profileForm.firstName"
+          />
+          <app-input-field
+            inputId="profile-last-name"
+            label="Nom"
+            autocomplete="family-name"
+            [formField]="profileForm.lastName"
+          />
+          <p id="profile-name-help" class="text-muted-foreground text-sm sm:col-span-2">
+            Pour modifier votre nom ou votre prénom, contactez l'accueil de votre salle.
+          </p>
+          <div data-field class="flex flex-col gap-2">
+            <label for="profile-title" class="text-sm leading-none font-medium">Civilité</label>
+            <select
+              id="profile-title"
+              class="border-input min-h-11 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs sm:min-h-9"
+              [formField]="profileForm.titleId"
+            >
+              <option value="">Non renseignée</option>
+              @for (title of titles(); track title.id) {
+                <option [value]="title.id">{{ title.label }}</option>
+              }
+            </select>
+          </div>
+          <app-input-field
+            inputId="profile-birth-date"
+            label="Date de naissance"
+            type="date"
+            autocomplete="bday"
+            [formField]="profileForm.birthDate"
+          />
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="profile-contact-title"
+        class="border-border grid grid-cols-1 gap-6 border-t py-8 lg:grid-cols-3 lg:gap-10"
+      >
+        <div class="flex flex-col gap-1">
+          <h2 id="profile-contact-title" class="text-lg font-semibold">Coordonnées</h2>
+          <p class="text-muted-foreground text-sm">
+            Votre adresse mail sert aussi à vous connecter.
+          </p>
+        </div>
+        <div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
+          <app-input-field
+            inputId="profile-email"
+            label="Adresse mail"
+            type="email"
+            autocomplete="email"
+            [formField]="profileForm.email"
+          />
+          <app-input-field
+            inputId="profile-phone"
+            label="Téléphone"
+            type="tel"
+            autocomplete="tel"
+            [formField]="profileForm.phone"
+          />
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="profile-subscriptions-title"
+        class="border-border grid grid-cols-1 gap-6 border-t py-8 lg:grid-cols-3 lg:gap-10"
+      >
+        <div class="flex flex-col gap-1">
+          <h2 id="profile-subscriptions-title" class="text-lg font-semibold">Mes abonnements</h2>
+          <p class="text-muted-foreground text-sm">Consultation uniquement.</p>
+        </div>
+        <div class="min-w-0 max-w-xl lg:col-span-2">
+          @if (subscriptions().length === 0) {
+            <p class="text-muted-foreground text-sm">Aucun abonnement.</p>
+          } @else {
+            <ul
+              class="divide-border border-border bg-card flex flex-col divide-y rounded-md border"
+            >
+              @for (subscription of subscriptions(); track subscription.id) {
+                <li class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 p-4">
+                  <div class="flex min-w-0 flex-col gap-0.5">
+                    <p class="font-medium">{{ subscription.name }}</p>
+                    <p class="text-muted-foreground text-sm">
+                      Date de fin : {{ subscription.endDate | date: 'd MMMM y' }}
+                    </p>
+                  </div>
+                  <span
+                    class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium"
+                    [class]="statusClass(subscription.status)"
+                  >
+                    {{ statusLabel(subscription.status) }}
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </section>
+
+      <div class="border-border grid grid-cols-1 gap-6 border-t py-8 lg:grid-cols-3 lg:gap-10">
+        <div class="flex flex-col gap-1">
+          <h2 id="profile-main-address-title" class="text-lg font-semibold">Adresse principale</h2>
+          <p class="text-muted-foreground text-sm">Où vous recevez votre courrier.</p>
+        </div>
+        <fieldset
+          aria-labelledby="profile-main-address-title"
+          class="flex min-w-0 max-w-xl flex-col gap-3 lg:col-span-2"
+        >
+          <app-address-fields [address]="profileForm.main" idPrefix="main-address" />
+        </fieldset>
+      </div>
+
+      <div class="border-border grid grid-cols-1 gap-6 border-t py-8 lg:grid-cols-3 lg:gap-10">
+        <div class="flex flex-col gap-1">
+          <h2 id="profile-billing-address-title" class="text-lg font-semibold">
+            Adresse de facturation
+          </h2>
+          <p class="text-muted-foreground text-sm">Utilisée pour vos factures.</p>
+        </div>
+        <fieldset
+          aria-labelledby="profile-billing-address-title"
+          class="flex min-w-0 max-w-xl flex-col gap-3 lg:col-span-2"
+        >
+          <label for="same-billing" class="flex min-h-11 items-center gap-2 text-sm">
+            <input
+              id="same-billing"
+              type="checkbox"
+              class="accent-primary size-4"
+              [formField]="profileForm.sameBilling"
+            />
+            Identique à l'adresse principale
+          </label>
+          @if (model().sameBilling) {
+            <p class="text-muted-foreground text-sm">
+              Vos factures seront envoyées à l'adresse principale.
+            </p>
+          } @else {
+            <app-address-fields [address]="profileForm.billing" idPrefix="billing-address" />
+          }
+        </fieldset>
+      </div>
+    }
+  </div>
+</form>

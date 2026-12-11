@@ -2,6 +2,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { EnvironmentProviders, makeEnvironmentProviders, Provider } from '@angular/core';
 import { ActivityService } from './activity/activity.service';
 import { ActivityMockService } from './activity/activity-mock.service';
+import { SubscriptionService } from './subscription/subscription.service';
+import { SubscriptionApiService } from './subscription/subscription-api.service';
+import { SubscriptionSqlService } from './subscription/subscription-sql.service';
+import { SessionService } from './session/session.service';
+import { SessionSqlService } from './session/session-sql.service';
 import { UserService } from './user/user.service';
 import { UserApiService } from './user/user-api.service';
 import { UserSqlService } from './user/user-sql.service';
@@ -9,6 +14,8 @@ import { UserSqlService } from './user/user-sql.service';
 export function provideSqlData(): Provider[] {
   return [
     { provide: UserService, useExisting: UserSqlService },
+    { provide: SubscriptionService, useExisting: SubscriptionSqlService },
+    { provide: SessionService, useExisting: SessionSqlService },
     { provide: ActivityService, useExisting: ActivityMockService },
   ];
 }
@@ -17,6 +24,7 @@ export function provideApiData(): EnvironmentProviders {
   return makeEnvironmentProviders([
     provideHttpClient(),
     { provide: UserService, useExisting: UserApiService },
+    { provide: SubscriptionService, useExisting: SubscriptionApiService },
     // No activities endpoint yet: keep the mock until ActivityApiService exists.
     { provide: ActivityService, useExisting: ActivityMockService },
   ]);

@@ -54,6 +54,7 @@ describe('SignIn', () => {
       ok: true,
       user: {
         id: 1,
+        personId: 1,
         firstName: 'Jean',
         lastName: 'Dupont',
         email: 'jean.dupont@mail.fr',

@@ -1,7 +1,19 @@
 import { Routes } from '@angular/router';
+import {
+  CalCalendarIntl,
+  provideCalendar,
+  withDateAdapter,
+  withDefaults,
+} from '@ascentsparksoftware/angular-calendar';
+import { provideDateFnsAdapter } from '@ascentsparksoftware/angular-calendar/date-fns';
 import { Dashboard } from '../components/manager/dashboard/dashboard';
 import { ManagersCoach } from '../components/Shared/FormBase/managers-coach/managers-coach';
 import { MANAGEMENT_ROLES, roleGuard } from '../guards/role.guard';
+
+/** Fixed words of the calendar; dates and times already follow the locale. */
+class FrenchCalendarIntl extends CalCalendarIntl {
+  override allDay = 'Journée';
+}
 
 export const STAFF_ROUTES: Routes = [
   {
@@ -20,7 +32,11 @@ export const STAFF_ROUTES: Routes = [
             component: Dashboard,
           },
 
-          { path: '', pathMatch: 'full', redirectTo: 'profile' },
+          {
+            path: 'profile',
+            loadComponent: () =>
+              import('../components/manager/profile-page/profile-page').then((m) => m.ProfilePage),
+          },
 
           {
             path: 'users',
@@ -28,14 +44,31 @@ export const STAFF_ROUTES: Routes = [
             loadComponent: () =>
               import('../components/manager/users-page/users-page').then((m) => m.UsersPage),
           },
+          {
+            path: 'sessions',
+            canMatch: [roleGuard(MANAGEMENT_ROLES)],
+            // Provided here, not in app.config.ts, to keep the calendar out of the initial bundle
+            providers: [
+              provideCalendar(
+                withDateAdapter(provideDateFnsAdapter()),
+                withDefaults({ locale: 'fr', weekStartsOn: 1 }),
+              ),
+              { provide: CalCalendarIntl, useClass: FrenchCalendarIntl },
+            ],
+            loadComponent: () =>
+              import('../components/manager/sessions/sessions').then((m) => m.Sessions),
+          },
+
+          {
+            path: 'subscriptions',
+            canMatch: [roleGuard(MANAGEMENT_ROLES)],
+            loadComponent: () =>
+              import('../components/manager/subscriptions-page/subscriptions-page').then(
+                (m) => m.SubscriptionsPage,
+              ),
+          },
 
           // Composants pas encore créés : décommenter chaque route quand son composant existe
-          // {
-          //   path: 'subscriptions',
-          //   canMatch: [roleGuard(['MANAGER'])],
-          //   loadComponent: () =>
-          //     import('../components/manager/subscriptions/subscriptions').then((m) => m.Subscriptions), // TODO: à créer
-          // },
           // {
           //   path: 'payments',
           //   canMatch: [roleGuard(MANAGEMENT_ROLES)],
@@ -66,10 +99,6 @@ export const STAFF_ROUTES: Routes = [
           //   canMatch: [roleGuard(MANAGEMENT_ROLES)],
           //   loadComponent: () =>
           //     import('../components/manager/sessions-history/sessions-history').then((m) => m.SessionsHistory), // TODO: à créer
-          // },
-          // {
-          //   path: 'profile',
-          //   loadComponent: () => import('../components/Shared/profile/profile').then((m) => m.Profile), // TODO: à créer
           // },
         ],
       },
