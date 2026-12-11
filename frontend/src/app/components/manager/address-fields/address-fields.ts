@@ -23,7 +23,6 @@ export const emptyAddress = (): AddressForm => ({
   country: '',
 });
 
-/** The saved address of this type as form values (all empty when there is none). */
 export const addressOf = (addresses: Address[], type: AddressType): AddressForm => {
   const { line2, line3, line4, line5, postalCode, city, country } =
     addresses.find((a) => a.type === type) ?? emptyAddress();

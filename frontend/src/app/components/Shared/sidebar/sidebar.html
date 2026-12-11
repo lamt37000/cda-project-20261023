@@ -1,5 +1,4 @@
 @let user = userService.user();
-<!-- iconsOnly: the sidebar is collapsed, so only icons are shown (labels are hidden). -->
 @let iconsOnly = collapsible() && collapsed();
 
 <section
@@ -14,7 +13,6 @@
       [size]="iconsOnly ? 'tiny' : 'medium'"
     />
     @if (collapsible()) {
-      <!-- aria-expanded:* undoes the light background hlmBtn gives to expanded buttons. -->
       <button
         hlmBtn
         variant="ghost"

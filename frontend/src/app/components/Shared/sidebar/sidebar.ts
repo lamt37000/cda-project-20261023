@@ -9,7 +9,6 @@ import { LogoKinetik } from '../../../shared/logo-kinetik/logo-kinetik';
 import { MenuList } from '../Menu/menu-list/menu-list';
 import { UserTag } from '../user-tag/user-tag';
 
-/** localStorage key that remembers if the sidebar was collapsed. */
 const COLLAPSED_KEY = 'kinetik.sidebar.collapsed';
 
 @Component({
@@ -19,15 +18,12 @@ const COLLAPSED_KEY = 'kinetik.sidebar.collapsed';
   templateUrl: './sidebar.html',
 })
 export class Sidebar {
-  /** Back-office only: shows the button that shrinks the sidebar to its icons. */
   readonly collapsible = input(false);
-  /** True when only the icons are shown. Read from localStorage, so the choice is kept. */
   protected readonly collapsed = signal(localStorage.getItem(COLLAPSED_KEY) === 'true');
   protected readonly userService = inject(UserMock);
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
 
-  /** Collapses or expands the sidebar and remembers the choice. */
   protected toggle(): void {
     this.collapsed.update((collapsed) => !collapsed);
     localStorage.setItem(COLLAPSED_KEY, String(this.collapsed()));
