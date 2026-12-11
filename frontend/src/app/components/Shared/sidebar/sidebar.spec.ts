@@ -31,8 +31,12 @@ describe('Sidebar', () => {
 
     userService.setUser({ firstName: 'Jean', lastName: 'Dupont', role: 'OWNER' });
     await fixture.whenStable();
-    expect(menuLabels()).not.toContain('Abonnements');
+    expect(menuLabels()).toContain('Abonnements');
     expect(menuLabels()).toContain('Statistiques');
+
+    userService.setUser({ firstName: 'Jean', lastName: 'Dupont', role: 'COACH' });
+    await fixture.whenStable();
+    expect(menuLabels()).not.toContain('Abonnements');
   });
 
   it('shows the name and role label of the user from UserMock', async () => {

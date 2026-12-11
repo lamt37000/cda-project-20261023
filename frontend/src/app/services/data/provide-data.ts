@@ -1,16 +1,23 @@
 import { provideHttpClient } from '@angular/common/http';
 import { EnvironmentProviders, makeEnvironmentProviders, Provider } from '@angular/core';
+import { SubscriptionService } from './subscription/subscription.service';
+import { SubscriptionApiService } from './subscription/subscription-api.service';
+import { SubscriptionSqlService } from './subscription/subscription-sql.service';
 import { UserService } from './user/user.service';
 import { UserApiService } from './user/user-api.service';
 import { UserSqlService } from './user/user-sql.service';
 
 export function provideSqlData(): Provider[] {
-  return [{ provide: UserService, useExisting: UserSqlService }];
+  return [
+    { provide: UserService, useExisting: UserSqlService },
+    { provide: SubscriptionService, useExisting: SubscriptionSqlService },
+  ];
 }
 
 export function provideApiData(): EnvironmentProviders {
   return makeEnvironmentProviders([
     provideHttpClient(),
     { provide: UserService, useExisting: UserApiService },
+    { provide: SubscriptionService, useExisting: SubscriptionApiService },
   ]);
 }

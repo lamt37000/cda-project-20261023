@@ -24,7 +24,7 @@ export const MENU_ENTRIES: readonly MenuEntry[] = [
     label: 'Abonnements',
     icon: 'lucideCreditCard',
     link: '/subscriptions',
-    accessRoles: ['MANAGER'],
+    accessRoles: ['MANAGER', 'OWNER'],
   },
   { label: 'Finances', icon: 'lucideWallet', link: '/payments', accessRoles: ['MANAGER', 'OWNER'] },
   { label: 'Matériel', icon: 'lucideDumbbell', link: '/resources', accessRoles: ['MANAGER', 'OWNER'] },

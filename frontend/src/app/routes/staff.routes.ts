@@ -29,13 +29,16 @@ export const STAFF_ROUTES: Routes = [
               import('../components/manager/users-page/users-page').then((m) => m.UsersPage),
           },
 
+          {
+            path: 'subscriptions',
+            canMatch: [roleGuard(MANAGEMENT_ROLES)],
+            loadComponent: () =>
+              import('../components/manager/subscriptions-page/subscriptions-page').then(
+                (m) => m.SubscriptionsPage,
+              ),
+          },
+
           // Composants pas encore créés : décommenter chaque route quand son composant existe
-          // {
-          //   path: 'subscriptions',
-          //   canMatch: [roleGuard(['MANAGER'])],
-          //   loadComponent: () =>
-          //     import('../components/manager/subscriptions/subscriptions').then((m) => m.Subscriptions), // TODO: à créer
-          // },
           // {
           //   path: 'payments',
           //   canMatch: [roleGuard(MANAGEMENT_ROLES)],

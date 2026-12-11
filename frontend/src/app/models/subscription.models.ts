@@ -5,7 +5,7 @@ export type Subscription = {
   code: string;
   name: string;
   description: string;
-  durationMonths: number;
+  durationDays: number;
   price: number;
   isActive: boolean;
 };
@@ -24,4 +24,13 @@ export const PERSON_SUBSCRIPTION_STATUS_LABELS: Record<PersonSubscriptionStatus,
   ACTIVE: 'Actif',
   PENDING: 'En attente',
   EXPIRED: 'Expiré',
+};
+
+/** Data sent to create or update a subscription. */
+export type SubscriptionInput = Omit<Subscription, 'id'>;
+
+export type SubscriptionSearch = {
+  /** 1-based page number. */
+  page: number;
+  pageSize: number;
 };
