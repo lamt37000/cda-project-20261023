@@ -1,32 +1,112 @@
 <div aria-live="polite">
   @if (plans.isLoading()) {
-    <p class="text-muted-foreground">Chargement des formules…</p>
+    <p class="text-center text-muted-foreground">Chargement des formules…</p>
   } @else if (plans.error()) {
     <p role="alert" class="rounded-lg bg-destructive-light p-3 text-destructive">
       Les formules ne peuvent pas être affichées pour le moment. Réessayez plus tard.
     </p>
+  } @else if (offers().length === 0) {
+    <p class="text-center text-muted-foreground">Aucune formule n’est proposée pour le moment.</p>
   } @else {
-    @let list = plans.value() ?? [];
-    @if (list.length === 0) {
-      <p class="text-muted-foreground">Aucune formule n’est proposée pour le moment.</p>
-    } @else {
-      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Formules d’abonnement">
-        @for (plan of list; track plan.id) {
-          <li class="flex flex-col rounded-xl border border-border bg-card p-6">
-            <h3 class="text-xl font-semibold text-foreground">{{ plan.name }}</h3>
-            <p class="mt-3 text-3xl font-bold text-foreground">
-              {{ plan.price | currency: 'EUR' }}
-            </p>
-            <p class="text-sm text-muted-foreground">{{ plan.durationDays }} jours</p>
-            @if (plan.description) {
-              <p class="mt-4 grow text-foreground">{{ plan.description }}</p>
-            }
-            <a hlmBtn routerLink="/sign-in" class="mt-6 w-full"
-              >Choisir cette formule<span class="sr-only"> : {{ plan.name }}</span></a
+    <ul
+      class="grid gap-6 md:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] md:items-stretch"
+      aria-label="Formules d’abonnement"
+    >
+      @for (plan of offers(); track plan.id) {
+        @let featured = plan.id === bestValueId();
+        <li [class]="featured ? card.featured : card.regular">
+          <h3 class="text-lg font-semibold">{{ plan.name }}</h3>
+          @if (featured) {
+            <p
+              class="absolute -top-3 left-6 rounded-full bg-brand-lime px-3 py-1 text-xs font-semibold tracking-wide text-brand-night uppercase"
             >
-          </li>
-        }
-      </ul>
-    }
+              Meilleur prix au mois
+            </p>
+          }
+          <!-- Same height on every card from md, with or without the price per month, so the
+               lines below stay aligned -->
+          <div class="mt-6 md:min-h-21">
+            <p class="flex flex-wrap items-baseline gap-x-1.5">
+              <span class="text-4xl font-bold tracking-tight sm:text-5xl">
+                {{ plan.price | currency: 'EUR' : 'symbol' : digits(plan.price) }}
+              </span>
+              <span
+                class="text-base font-medium"
+                [class]="featured ? 'text-white/75' : 'text-muted-foreground'"
+              >
+                / {{ plan.months === 1 ? 'mois' : plan.months + ' mois' }}
+              </span>
+            </p>
+            @if (plan.months > 1) {
+              <p
+                class="mt-3 inline-flex w-fit rounded-full px-2.5 py-0.5 text-sm font-medium"
+                [class]="
+                  featured ? 'bg-brand-lime text-brand-night' : 'bg-accent text-accent-foreground'
+                "
+              >
+                soit
+                {{
+                  plan.monthlyPrice | currency: 'EUR' : 'symbol' : digits(plan.monthlyPrice)
+                }}/mois
+              </p>
+            }
+          </div>
+          <hr class="my-6" [class]="featured ? 'border-white/15' : 'border-border'" />
+          <ul class="space-y-3 text-sm">
+            @if (plan.description) {
+              <li class="flex gap-2">
+                <ng-icon
+                  name="lucideCheck"
+                  size="16"
+                  class="mt-0.5 shrink-0"
+                  [class]="featured ? 'text-brand-lime' : 'text-success'"
+                  aria-hidden="true"
+                />
+                {{ plan.description }}
+              </li>
+            }
+            <li class="flex gap-2">
+              <ng-icon
+                name="lucideCheck"
+                size="16"
+                class="mt-0.5 shrink-0"
+                [class]="featured ? 'text-brand-lime' : 'text-success'"
+                aria-hidden="true"
+              />
+              Valable {{ plan.durationDays }} jours
+            </li>
+          </ul>
+          <div class="mt-auto pt-8">
+            @if (featured) {
+              <a
+                hlmBtn
+                size="lg"
+                class="h-12 w-full text-base font-semibold hover:bg-brand-lime-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-brand-lime"
+                [routerLink]="['/subscribe', plan.id]"
+                [attr.aria-label]="'S’abonner à la formule ' + plan.name"
+              >
+                S’abonner
+              </a>
+            } @else {
+              <a
+                hlmBtn
+                variant="outline"
+                size="lg"
+                class="h-12 w-full border-foreground/15 bg-card text-base font-semibold hover:bg-accent hover:text-accent-foreground"
+                [routerLink]="['/subscribe', plan.id]"
+                [attr.aria-label]="'S’abonner à la formule ' + plan.name"
+              >
+                S’abonner
+              </a>
+            }
+          </div>
+        </li>
+      }
+    </ul>
   }
 </div>
+
+<p class="mt-10 text-center text-sm text-muted-foreground">
+  Paiement en ligne avec votre seul e-mail : vous créez votre compte ensuite. Vous pouvez aussi vous
+  abonner à l’accueil de la salle.
+</p>

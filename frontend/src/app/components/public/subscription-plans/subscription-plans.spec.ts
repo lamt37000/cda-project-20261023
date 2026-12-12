@@ -25,6 +25,8 @@ const ACTIVE_PLANS: Subscription[] = [
   },
 ];
 
+const PLAN_CARDS = 'ul[aria-label="Formules d’abonnement"] > li';
+
 describe('SubscriptionPlans', () => {
   let search: ReturnType<typeof vi.fn<SubscriptionService['search']>>;
 
@@ -45,7 +47,7 @@ describe('SubscriptionPlans', () => {
   }
 
   const cards = (fixture: ComponentFixture<SubscriptionPlans>) =>
-    Array.from(fixture.nativeElement.querySelectorAll('li'), (card: Element) =>
+    Array.from(fixture.nativeElement.querySelectorAll(PLAN_CARDS), (card: Element) =>
       (card.textContent ?? '').replace(/\s+/g, ' ').trim(),
     );
 
@@ -62,25 +64,67 @@ describe('SubscriptionPlans', () => {
     expect(search).toHaveBeenCalledWith(expect.objectContaining({ page: 1, activeOnly: true }));
   });
 
-  it('shows each plan with its French formatted price and its duration', async () => {
+  it('shows each plan with its French formatted price, its months and its exact duration', async () => {
     const fixture = await render();
 
     const texts = cards(fixture);
     expect(texts).toHaveLength(2);
-    expect(texts[0]).toContain('Mensuel');
-    expect(texts[0]).toMatch(/30,00\s€/);
-    expect(texts[0]).toContain('30 jours');
+    expect(texts[0]).toMatch(/^Mensuel 30\s€ \/ mois/);
     expect(texts[0]).toContain('Séances collectives incluses.');
-    expect(texts[1]).toMatch(/120,50\s€/);
-    expect(texts[1]).toContain('365 jours');
+    expect(texts[0]).toContain('Valable 30 jours');
+    expect(texts[1]).toMatch(/120,50\s€ \/ 12 mois/);
+    expect(texts[1]).toContain('Valable 365 jours');
   });
 
-  it('sends the visitor to the sign-in page from each plan, naming the plan', async () => {
+  it('shows the price per month only for plans longer than a month', async () => {
+    const fixture = await render();
+
+    const texts = cards(fixture);
+    expect(texts[0]).not.toContain('soit');
+    expect(texts[1]).toMatch(/soit 10,04\s€\/mois/);
+  });
+
+  it('highlights only the plan with the strictly lowest price per month', async () => {
+    const fixture = await render();
+
+    const badges = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll(PLAN_CARDS)).map(
+      (card) => card.textContent?.includes('Meilleur prix au mois'),
+    );
+    expect(badges).toEqual([false, true]);
+  });
+
+  it('highlights no plan when the best price per month is a tie', async () => {
+    search.mockResolvedValue({
+      items: [ACTIVE_PLANS[0], { ...ACTIVE_PLANS[1], durationDays: 90, price: 90 }],
+      total: 2,
+    });
+
+    const fixture = await render();
+
+    expect(fixture.nativeElement.textContent).not.toContain('Meilleur prix au mois');
+  });
+
+  it('highlights no plan when only one is offered', async () => {
+    search.mockResolvedValue({ items: [ACTIVE_PLANS[0]], total: 1 });
+
+    const fixture = await render();
+
+    expect(fixture.nativeElement.textContent).not.toContain('Meilleur prix au mois');
+  });
+
+  it('links each plan to its online subscription, with a name for screen readers', async () => {
     const fixture = await render();
 
     const links: HTMLAnchorElement[] = Array.from(fixture.nativeElement.querySelectorAll('li a'));
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/sign-in', '/sign-in']);
-    expect(links[1].textContent).toContain('Annuel');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/subscribe/1',
+      '/subscribe/3',
+    ]);
+    expect(links[0].getAttribute('aria-label')).toBe('S’abonner à la formule Mensuel');
+    // The highlighted card is dark: its button needs the lime focus outline
+    expect(links[1].classList).toContain('focus-visible:outline-brand-lime');
+    expect(fixture.nativeElement.textContent).toContain('Paiement en ligne avec votre seul e-mail');
+    expect(fixture.nativeElement.textContent).not.toContain('sécurisé');
   });
 
   it('says when no plan is offered', async () => {

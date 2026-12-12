@@ -5,50 +5,95 @@
 >
 
 <header class="bg-brand-night text-white">
-  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4">
     <app-logo-kinetik size="small" />
-    <nav aria-label="Navigation principale" class="flex flex-wrap items-center gap-x-6 gap-y-2">
+    <nav
+      aria-label="Navigation principale"
+      class="order-last flex w-full flex-wrap gap-x-6 gap-y-2 md:order-none md:ml-auto md:w-auto"
+    >
       @for (link of navLinks; track link.href) {
         <a
           [href]="link.href"
-          class="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-brand-lime"
+          class="rounded-sm text-sm font-medium text-white/80 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-brand-lime"
           >{{ link.label }}</a
         >
       }
-      <a hlmBtn routerLink="/sign-in" size="sm" class="px-3">Se connecter</a>
     </nav>
+    <a
+      hlmBtn
+      routerLink="/sign-in"
+      size="sm"
+      class="ml-auto px-3 md:ml-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-brand-lime"
+      >Se connecter</a
+    >
   </div>
 </header>
 
 <main id="contenu" tabindex="-1" class="focus:outline-none">
   <!-- Accroche -->
-  <section class="relative isolate overflow-hidden bg-brand-night" aria-labelledby="landing-title">
+  <section
+    class="relative isolate flex min-h-[34rem] items-center overflow-hidden bg-brand-night md:min-h-[38rem] lg:min-h-[40rem]"
+    aria-labelledby="landing-title"
+  >
     <img
       ngSrc="images/landing/hero.webp"
       alt=""
       fill
       priority
       sizes="100vw"
-      class="-z-10 object-cover"
+      class="-z-10 object-cover object-[65%_50%]"
     />
-    <div class="absolute inset-0 -z-10 bg-brand-night/75"></div>
-    <div class="mx-auto max-w-6xl px-6 py-24 text-white md:py-36">
-      <h1 id="landing-title" class="max-w-2xl text-4xl font-bold md:text-5xl">
-        Bougez plus, vivez mieux avec Kinetik
-      </h1>
-      <p class="mt-4 max-w-xl text-lg text-white/90">
-        Une salle de sport, une équipe de professeurs et des cours pour tous les niveaux.
-      </p>
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a hlmBtn href="#formules" size="lg" class="px-5">Voir les formules</a>
-        <a
-          hlmBtn
-          variant="outline"
-          href="#la-salle"
-          size="lg"
-          class="border-white bg-transparent px-5 text-white hover:bg-white hover:text-brand-night"
-          >Découvrir la salle</a
+    <!-- Flat veil on small screens, gradient from lg: the text stays in max-w-2xl, where the
+         veil is at least 75 % opaque (contrast computed on a white pixel) -->
+    <div
+      class="absolute inset-0 -z-10 bg-brand-night/80 lg:bg-transparent lg:bg-linear-to-r lg:from-brand-night/95 lg:via-brand-night/80 lg:via-60% lg:to-brand-night/55"
+    ></div>
+    <div class="mx-auto w-full max-w-6xl px-6 py-20 text-white">
+      <div class="max-w-2xl">
+        <p
+          class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium"
         >
+          <span aria-hidden="true" class="size-1.5 rounded-full bg-brand-lime"></span>Salle de sport
+          et cours collectifs
+        </p>
+        <h1
+          id="landing-title"
+          class="mt-6 text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl"
+        >
+          Bougez plus, <span class="text-brand-lime">vivez mieux</span> avec Kinetik
+        </h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-white/85 md:text-xl">
+          Une salle de sport, une équipe de professeurs et des cours pour tous les niveaux.
+        </p>
+        <div class="mt-10 flex flex-wrap gap-3">
+          <a
+            hlmBtn
+            href="#formules"
+            size="lg"
+            class="h-12 px-6 text-base font-semibold hover:bg-brand-lime-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-brand-lime"
+            >Voir les formules
+            <ng-icon name="lucideArrowRight" data-icon="inline-end" aria-hidden="true" />
+          </a>
+          <a
+            hlmBtn
+            variant="outline"
+            href="#la-salle"
+            size="lg"
+            class="h-12 border-white/40 bg-white/5 px-6 text-base font-semibold text-white hover:border-white hover:bg-white hover:text-brand-night focus-visible:border-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-brand-lime"
+            >Découvrir la salle</a
+          >
+        </div>
+        <ul
+          class="mt-10 flex flex-col gap-3 text-sm text-white/85 sm:flex-row sm:flex-wrap sm:gap-x-6"
+          aria-label="Points forts"
+        >
+          @for (point of reassurance; track point) {
+            <li class="flex items-center gap-2">
+              <ng-icon name="lucideCheck" size="16" class="text-brand-lime" aria-hidden="true" />
+              {{ point }}
+            </li>
+          }
+        </ul>
       </div>
     </div>
   </section>
@@ -56,17 +101,20 @@
   <!-- La salle -->
   <section
     id="la-salle"
-    class="mx-auto max-w-6xl scroll-mt-4 px-6 py-16"
+    class="mx-auto max-w-6xl scroll-mt-4 px-6 py-20 md:py-28"
     aria-labelledby="la-salle-title"
   >
-    <h2 id="la-salle-title" class="text-2xl font-bold text-foreground">La salle</h2>
+    <h2 id="la-salle-title" class="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+      La salle
+    </h2>
     <ul class="mt-6 grid gap-4 md:grid-cols-3">
       @for (item of highlights; track item.title) {
         <li class="rounded-xl border border-border bg-card p-6">
           <span
             class="inline-flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground"
+            aria-hidden="true"
           >
-            <ng-icon [name]="item.icon" size="20" aria-hidden="true" />
+            <ng-icon [name]="item.icon" size="20" />
           </span>
           <h3 class="mt-4 text-xl font-semibold text-foreground">{{ item.title }}</h3>
           <p class="mt-2 text-muted-foreground">{{ item.text }}</p>
@@ -74,16 +122,24 @@
       }
     </ul>
 
-    <h3 class="mt-12 text-xl font-semibold text-foreground">La salle en images</h3>
+    <h3 class="mt-12 text-xl font-semibold text-foreground">En images</h3>
+    <p class="mt-1 text-sm text-muted-foreground">Photos d’illustration.</p>
     <app-gym-gallery class="mt-4" />
   </section>
 
   <!-- Formules -->
   <section id="formules" class="scroll-mt-4 bg-card" aria-labelledby="formules-title">
-    <div class="mx-auto max-w-6xl px-6 py-16">
-      <h2 id="formules-title" class="text-2xl font-bold text-foreground">Nos formules</h2>
-      <p class="mt-2 text-muted-foreground">Choisissez la durée qui vous convient.</p>
-      <app-subscription-plans class="mt-8" />
+    <div class="mx-auto max-w-6xl px-6 py-20 md:py-28">
+      <div class="mx-auto max-w-2xl text-center">
+        <h2
+          id="formules-title"
+          class="text-3xl font-bold tracking-tight text-foreground md:text-4xl"
+        >
+          Nos formules
+        </h2>
+        <p class="mt-3 text-lg text-muted-foreground">Choisissez la durée qui vous convient.</p>
+      </div>
+      <app-subscription-plans class="mt-12" />
     </div>
   </section>
 </main>
@@ -92,19 +148,32 @@
 <footer id="contact" class="scroll-mt-4 bg-brand-night text-white" aria-labelledby="contact-title">
   <div class="mx-auto grid max-w-6xl gap-8 px-6 py-12 md:grid-cols-[2fr_3fr]">
     <div>
-      <h2 id="contact-title" class="text-2xl font-bold">Nous trouver</h2>
+      <h2 id="contact-title" class="text-2xl font-bold">Contact</h2>
       <p class="mt-2 text-white/90">Déjà membre ? Retrouvez vos séances dans votre espace.</p>
-      <a hlmBtn routerLink="/sign-in" class="mt-6 px-4">Se connecter</a>
+      <a
+        hlmBtn
+        routerLink="/sign-in"
+        class="mt-6 px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-brand-lime"
+        >Se connecter</a
+      >
     </div>
-    <dl class="grid gap-4 sm:grid-cols-3">
-      @for (item of contact; track item.label) {
-        <div>
-          <dt class="flex items-center gap-2 font-semibold text-brand-lime">
-            <ng-icon [name]="item.icon" size="18" aria-hidden="true" />{{ item.label }}
-          </dt>
-          <dd class="mt-1 text-white/90">{{ item.value ?? 'À venir' }}</dd>
-        </div>
-      }
-    </dl>
+    @if (hasContactDetails) {
+      <dl class="grid gap-4 sm:grid-cols-3">
+        @for (item of contact; track item.label) {
+          @if (item.value) {
+            <div>
+              <dt class="flex items-center gap-2 font-semibold text-brand-lime">
+                <ng-icon [name]="item.icon" size="18" aria-hidden="true" />{{ item.label }}
+              </dt>
+              <dd class="mt-1 text-white/90">{{ item.value }}</dd>
+            </div>
+          }
+        }
+      </dl>
+    } @else {
+      <p class="self-center text-white/90">
+        L’adresse, les horaires et le téléphone de la salle seront bientôt indiqués ici.
+      </p>
+    }
   </div>
 </footer>

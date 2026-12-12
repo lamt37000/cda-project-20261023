@@ -1,11 +1,11 @@
 /* You can add global styles to this file, and also import other style files */
 @layer theme, base, components, utilities;
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/preflight.css" layer(base);
-@import "tailwindcss/utilities.css";
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
 
-@import "@spartan-ng/brain/hlm-tailwind-preset.css";
-@import "@fontsource-variable/inter";
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+@import '@fontsource-variable/inter';
 
 /*
  * KINETIK graphic charter (Figma: "CDA - wire frame with Design System", Design System frame).
@@ -102,5 +102,13 @@
 @layer base {
   body {
     @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  /* Smooth in-page anchors on the public landing page only, unless the user asks for less motion.
+     On <html>, which a component style cannot reach; scoped so app scrolls stay instant. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(app-landing) {
+      scroll-behavior: smooth;
+    }
   }
 }

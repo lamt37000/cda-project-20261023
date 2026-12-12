@@ -3,7 +3,9 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  lucideArrowRight,
   lucideCalendarCheck,
+  lucideCheck,
   lucideClock,
   lucideDumbbell,
   lucideMapPin,
@@ -45,6 +47,13 @@ const HIGHLIGHTS = [
  * Contact details of the gym. Not known yet: to be supplied by the gym (see the user story),
  * until then the page says they are coming.
  */
+/** True facts only: what the application already offers. No invented figures or reviews. */
+const REASSURANCE = [
+  'Abonnement en ligne avec votre seul e-mail',
+  'Cours collectifs pour tous les niveaux',
+  'Réservation des séances depuis votre espace',
+] as const;
+
 const CONTACT: readonly { icon: string; label: string; value: string | null }[] = [
   { icon: 'lucideMapPin', label: 'Adresse', value: null },
   { icon: 'lucideClock', label: 'Horaires', value: null },
@@ -65,7 +74,9 @@ const CONTACT: readonly { icon: string; label: string; value: string | null }[] 
   ],
   providers: [
     provideIcons({
+      lucideArrowRight,
       lucideCalendarCheck,
+      lucideCheck,
       lucideClock,
       lucideDumbbell,
       lucideMapPin,
@@ -79,5 +90,7 @@ const CONTACT: readonly { icon: string; label: string; value: string | null }[] 
 export class Landing {
   protected readonly navLinks = NAV_LINKS;
   protected readonly highlights = HIGHLIGHTS;
+  protected readonly reassurance = REASSURANCE;
   protected readonly contact = CONTACT;
+  protected readonly hasContactDetails = CONTACT.some((item) => item.value);
 }

@@ -30,6 +30,18 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./components/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
   },
+  // Abonnement en ligne depuis la vitrine, puis lien d'inscription reçu par e-mail
+  {
+    path: 'subscribe/:subscriptionId',
+    title: 'S’abonner · Kinetik',
+    loadComponent: () => import('./components/public/subscribe/subscribe').then((m) => m.Subscribe),
+  },
+  {
+    path: 'activation',
+    title: 'Finaliser mon inscription · Kinetik',
+    loadComponent: () =>
+      import('./components/public/activation/activation').then((m) => m.Activation),
+  },
   // { path: 'sign-up', loadComponent: () => import('./components/auth/sign-up/sign-up').then((m) => m.SignUp) }, // TODO: à créer
   // Gérant / patron / admin / coach
   {

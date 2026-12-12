@@ -32,6 +32,20 @@ describe('Landing', () => {
     const titles = element.querySelectorAll('h1');
     expect(titles).toHaveLength(1);
     expect(titles[0].textContent).toContain('Kinetik');
+    expect(titles[0].querySelector('.text-brand-lime')?.textContent).toBe('vivez mieux');
+  });
+
+  it('lists only true facts as hero highlights, with no figure', () => {
+    const points = Array.from(
+      element.querySelectorAll('ul[aria-label="Points forts"] li'),
+      (item) => item.textContent?.trim(),
+    );
+    expect(points).toEqual([
+      'Abonnement en ligne avec votre seul e-mail',
+      'Cours collectifs pour tous les niveaux',
+      'Réservation des séances depuis votre espace',
+    ]);
+    points.forEach((point) => expect(point).not.toMatch(/\d/));
   });
 
   it('starts with a skip link to the main content', () => {
@@ -62,10 +76,24 @@ describe('Landing', () => {
   });
 
   it('says the contact details are coming while the gym has not given them', () => {
-    const details = Array.from(element.querySelectorAll('#contact dd'), (dd) =>
-      dd.textContent?.trim(),
+    expect(element.querySelector('#contact dl')).toBeNull();
+    expect(element.querySelector('#contact')?.textContent).toContain('seront bientôt indiqués');
+  });
+
+  it('marks the gallery photos as illustrations', () => {
+    expect(element.querySelector('#la-salle')?.textContent).toContain('Photos d’illustration.');
+  });
+
+  it('gives every link and button on the dark background a visible lime focus outline', () => {
+    const darkLinks = element.querySelectorAll(
+      'header a, section[aria-labelledby="landing-title"] a, footer a',
     );
-    expect(details).toEqual(['À venir', 'À venir', 'À venir']);
+    expect(darkLinks.length).toBe(7);
+    darkLinks.forEach((link) => {
+      expect(link.classList).toContain('focus-visible:outline-brand-lime');
+      // spartan buttons carry `outline-none`, which would keep the outline style at `none`
+      expect(link.classList).toContain('focus-visible:outline-solid');
+    });
   });
 
   it('shows the gallery and the plans', () => {

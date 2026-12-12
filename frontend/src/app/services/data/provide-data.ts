@@ -8,6 +8,8 @@ import { CourseSqlService } from './course/course-sql.service';
 import { SubscriptionService } from './subscription/subscription.service';
 import { SubscriptionApiService } from './subscription/subscription-api.service';
 import { SubscriptionSqlService } from './subscription/subscription-sql.service';
+import { OnlineSubscriptionService } from './online-subscription/online-subscription.service';
+import { OnlineSubscriptionSqlService } from './online-subscription/online-subscription-sql.service';
 import { SessionService } from './session/session.service';
 import { SessionSqlService } from './session/session-sql.service';
 import { UserService } from './user/user.service';
@@ -21,6 +23,7 @@ export function provideSqlData(): Provider[] {
     { provide: CourseService, useExisting: CourseSqlService },
     { provide: SessionService, useExisting: SessionSqlService },
     { provide: ActivityService, useExisting: ActivityMockService },
+    { provide: OnlineSubscriptionService, useExisting: OnlineSubscriptionSqlService },
   ];
 }
 
@@ -32,5 +35,7 @@ export function provideApiData(): EnvironmentProviders {
     { provide: CourseService, useExisting: CourseApiService },
     // No activities endpoint yet: keep the mock until ActivityApiService exists.
     { provide: ActivityService, useExisting: ActivityMockService },
+    // No payment provider nor mail server yet: keep the simulation until the backend exists.
+    { provide: OnlineSubscriptionService, useExisting: OnlineSubscriptionSqlService },
   ]);
 }

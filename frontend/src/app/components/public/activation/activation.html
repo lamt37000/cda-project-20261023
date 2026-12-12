@@ -1,0 +1,100 @@
+<app-public-page>
+  <h1 class="text-2xl font-bold text-foreground">Finaliser mon inscription</h1>
+
+  @if (completed()) {
+    <div role="status" class="mt-6">
+      <p class="text-foreground">
+        Votre compte est créé et votre abonnement est actif. Bienvenue chez Kinetik !
+      </p>
+    </div>
+    <a hlmBtn class="mt-4" routerLink="/sign-in">Se connecter</a>
+  } @else if (activation.isLoading()) {
+    <p class="mt-6 text-muted-foreground" aria-live="polite">Vérification du lien…</p>
+  } @else if (activation.value(); as details) {
+    <p class="mt-2 text-muted-foreground">
+      Votre paiement est confirmé. Complétez votre profil pour accéder à votre espace membre.
+    </p>
+    <dl
+      class="mt-6 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-xl border border-border bg-card p-5 text-sm"
+    >
+      <dt class="text-muted-foreground">E-mail</dt>
+      <dd class="font-medium break-all text-foreground">{{ details.email }}</dd>
+      @if (details.subscriptionName) {
+        <dt class="text-muted-foreground">Formule</dt>
+        <dd class="font-medium text-foreground">{{ details.subscriptionName }}</dd>
+      }
+    </dl>
+
+    <form class="mt-6 flex flex-col gap-4" novalidate (submit)="onSubmit($event)">
+      @if (errorMessage(); as message) {
+        <p role="alert" class="rounded-lg bg-destructive-light p-3 text-sm text-destructive">
+          {{ message }}
+        </p>
+      }
+      <app-input-field
+        inputId="activation-last-name"
+        label="Nom"
+        autocomplete="family-name"
+        [formField]="profileForm.lastName"
+      />
+      <app-input-field
+        inputId="activation-first-name"
+        label="Prénom"
+        autocomplete="given-name"
+        [formField]="profileForm.firstName"
+      />
+      <app-input-field
+        inputId="activation-birth-date"
+        label="Date de naissance"
+        type="date"
+        autocomplete="bday"
+        [formField]="profileForm.dateOfBirth"
+      />
+      <app-input-field
+        inputId="activation-password"
+        [label]="'Mot de passe (' + passwordMinLength + ' caractères minimum)'"
+        type="password"
+        autocomplete="new-password"
+        [formField]="profileForm.password"
+      />
+      <app-input-field
+        inputId="activation-password-confirmation"
+        label="Confirmer le mot de passe"
+        type="password"
+        autocomplete="new-password"
+        [formField]="profileForm.passwordConfirmation"
+      />
+      <app-save-button
+        label="Créer mon compte"
+        type="submit"
+        [fullWidth]="true"
+        [loading]="pending()"
+      />
+    </form>
+  } @else {
+    <p role="alert" class="mt-6 rounded-lg bg-destructive-light p-3 text-destructive">
+      Ce lien n’est plus valide : il a expiré, a déjà servi ou a été remplacé par un plus récent.
+    </p>
+    <h2 class="mt-8 text-lg font-semibold text-foreground">Recevoir un nouveau lien</h2>
+    <form class="mt-4 flex flex-col gap-4" novalidate (submit)="onResend($event)">
+      <app-input-field
+        inputId="activation-resend-email"
+        label="Adresse e-mail utilisée pour le paiement"
+        type="email"
+        autocomplete="email"
+        [formField]="resendForm.email"
+      />
+      <app-save-button label="Envoyer un nouveau lien" type="submit" [fullWidth]="true" />
+    </form>
+    <div aria-live="polite">
+      @if (resent()) {
+        <p class="mt-4 text-foreground">
+          Si une inscription est en attente pour cette adresse, un nouveau lien vient d’être envoyé.
+        </p>
+      }
+    </div>
+    @if (resentEmail(); as sent) {
+      <app-simulated-mailbox class="mt-6" [email]="sent" [address]="resendRequest().email" />
+    }
+  }
+</app-public-page>

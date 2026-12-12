@@ -259,6 +259,18 @@ erDiagram
         INT assigned_by_id FK "NULL"
     }
 
+    %% Single-use tokens sent by e-mail (account activation after an online payment, password
+    %% reset...). Linked to PERSONS: the USERS account does not exist yet at activation time.
+    USER_TOKENS {
+        INT id PK "NOT NULL"
+        INT person_id FK "NOT NULL"
+        VARCHAR(30) purpose "NOT NULL (ACTIVATION, PASSWORD_RESET)"
+        CHAR(64) token_hash "NOT NULL UNIQUE (SHA-256, never the token itself)"
+        DATETIME expires_at "NOT NULL"
+        DATETIME used_at "NULL"
+        DATETIME created_at "NOT NULL"
+    }
+
     %% RELATIONS
 
     TITLES ||--o{ PERSONS : "defines"
@@ -305,3 +317,4 @@ erDiagram
     USERS ||--o{ USER_SECURITY_ROLES : "has"
     SECURITY_ROLES ||--o{ USER_SECURITY_ROLES : "grants"
     USERS o|--o{ USER_SECURITY_ROLES : "assigns"
+    PERSONS ||--o{ USER_TOKENS : "receives"

@@ -296,6 +296,18 @@ CREATE TABLE user_security_roles (
   CONSTRAINT fk_usr_user FOREIGN KEY (user_id) REFERENCES users (id)
 );
 
+CREATE TABLE user_tokens (
+  id INTEGER PRIMARY KEY NOT NULL,
+  person_id INTEGER NOT NULL,
+  purpose varchar(30) NOT NULL,
+  token_hash char(64) NOT NULL,
+  expires_at datetime NOT NULL,
+  used_at datetime DEFAULT NULL,
+  created_at datetime NOT NULL,
+  CONSTRAINT uk_user_tokens_hash UNIQUE (token_hash),
+  CONSTRAINT fk_user_tokens_person FOREIGN KEY (person_id) REFERENCES persons (id)
+);
+
 CREATE TABLE users (
   id INTEGER PRIMARY KEY NOT NULL,
   person_id INTEGER NOT NULL,
@@ -418,6 +430,10 @@ INSERT INTO addresses (id, person_id, address_type_id, address_line_2, address_l
   (2, 1, 2, 'Bureau 3', NULL, '8 avenue de la République', NULL, '69003', 'Lyon', 'France'),
   (3, 2, 1, 'Appartement 4', NULL, '4 avenue de la Gare', NULL, '69003', 'Lyon', 'France'),
   (4, 3, 1, NULL, NULL, '25 rue des Lilas', 'Le Petit Bois', '69100', 'Villeurbanne', 'France');
+
+-- Activation link already used by person 1 (only the SHA-256 hash of a token is stored).
+INSERT INTO user_tokens (id, person_id, purpose, token_hash, expires_at, used_at, created_at) VALUES
+  (1, 1, 'ACTIVATION', '2e438a48296ef7ba971f7c601ee43963fe40df0a488c507c87f5cd4dc539a2b1', '2026-01-08 00:00:00', '2026-01-01 00:10:00', '2026-01-01 00:00:00');
 
 INSERT INTO users (id, person_id, password_hash, is_active, email_verified, last_login_at, failed_login_attempts, locked_until, password_changed_at, gdpr_accepted_at, created_at, updated_at) VALUES
   (1, 1, 'pbkdf2-sha256$100000$MP4WGWI28NBoMwZmufxYBQ==$oYXgA3Ffig0G3OajFpyY9LEzqfzFUEhVB8D9YwVxcAw=', 1, 1, NULL, 0, NULL, NULL, NULL, '2026-01-01 00:00:00', NULL),
