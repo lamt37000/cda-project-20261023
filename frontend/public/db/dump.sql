@@ -372,8 +372,8 @@ INSERT INTO payment_methods (id, code, description) VALUES
 
 INSERT INTO subscriptions (id, code, name, description, duration, price, is_active, created_at) VALUES
   (1, 'ABO-Mois', 'Mensuel', 'Séances collectives incluses.', 30, 30.00, 1, '2026-01-01 00:00:00'),
-  (2, 'ABO-3M', 'Trimestriel', 'Séances collectives incluses, sur trois mois.', 90, 80.00, 1, '2026-01-01 00:00:00'),
-  (3, 'ABO-1AN', 'Annuel', 'Engagement de 12 mois.', 365, 120.00, 1, '2026-01-01 00:00:00');
+  (2, 'ABO-3M', 'Trimestriel', 'Séances collectives incluses, sur trois mois.', 90, 85.00, 1, '2026-01-01 00:00:00'),
+  (3, 'ABO-1AN', 'Annuel', 'Engagement de 12 mois.', 365, 289.00, 1, '2026-01-01 00:00:00');
 
 INSERT INTO courses (id, code, name, description, max_capacity, duration_minutes, tags, is_active, created_at, updated_at) VALUES
   (1, 'CROSS', 'Cross training', 'Séance collective mêlant renforcement musculaire et cardio.', 12, 60, '["Cardio","Renfort"]', 1, '2026-01-01 00:00:00', NULL),
