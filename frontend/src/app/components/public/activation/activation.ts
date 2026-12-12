@@ -1,4 +1,14 @@
-import { Component, inject, input, resource, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  resource,
+  signal,
+  viewChild,
+} from '@angular/core';
 import {
   email,
   form,
@@ -9,6 +19,8 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideCheck, lucideCircleAlert } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import {
   ACTIVATION_ERROR_MESSAGES,
@@ -32,17 +44,30 @@ const NAME_MAX_LENGTH = 30;
 /** "Finish my registration" page, opened from the link received by e-mail after the payment. */
 @Component({
   selector: 'app-activation',
-  imports: [FormField, RouterLink, HlmButton, InputField, PublicPage, SaveButton, SimulatedMailbox],
+  imports: [
+    FormField,
+    RouterLink,
+    HlmButton,
+    NgIcon,
+    InputField,
+    PublicPage,
+    SaveButton,
+    SimulatedMailbox,
+  ],
+  providers: [provideIcons({ lucideCheck, lucideCircleAlert })],
   templateUrl: './activation.html',
   host: { class: 'block' },
 })
 export class Activation {
   private readonly onlineSubscription = inject(OnlineSubscriptionService);
+  private readonly injector = inject(Injector);
+  private readonly successHeading = viewChild<ElementRef<HTMLElement>>('successHeading');
 
   /** Query parameter `?token=`. */
   readonly token = input<string>();
 
   protected readonly passwordMinLength = PASSWORD_MIN_LENGTH;
+  protected readonly minimumAge = MINIMUM_AGE;
   protected readonly activation = resource({
     params: () => this.token() ?? '',
     loader: ({ params }) =>
@@ -110,6 +135,10 @@ export class Activation {
           password,
         });
         this.completed.set(true);
+        // The form disappears: move the focus to the success heading.
+        afterNextRender(() => this.successHeading()?.nativeElement.focus(), {
+          injector: this.injector,
+        });
       } catch (error) {
         this.errorMessage.set(
           error instanceof ActivationError

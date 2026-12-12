@@ -23,9 +23,9 @@
               Meilleur prix au mois
             </p>
           }
-          <!-- Same height on every card from md, with or without the price per month, so the
+          <!-- Same height on every card from md, with or without the price per month and the saving, so the
                lines below stay aligned -->
-          <div class="mt-6 md:min-h-21">
+          <div class="mt-6 md:min-h-34">
             <p class="flex flex-wrap items-baseline gap-x-1.5">
               <span class="text-4xl font-bold tracking-tight sm:text-5xl">
                 {{ plan.price | currency: 'EUR' : 'symbol' : digits(plan.price) }}
@@ -37,17 +37,47 @@
                 / {{ plan.months === 1 ? 'mois' : plan.months + ' mois' }}
               </span>
             </p>
+            @let saving = savings().get(plan.id);
             @if (plan.months > 1) {
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                <p
+                  class="inline-flex w-fit rounded-full px-2.5 py-0.5 text-sm font-medium"
+                  [class]="
+                    featured ? 'bg-brand-lime text-brand-night' : 'bg-accent text-accent-foreground'
+                  "
+                >
+                  soit
+                  {{
+                    plan.monthlyPrice | currency: 'EUR' : 'symbol' : digits(plan.monthlyPrice)
+                  }}/mois
+                </p>
+                @if (saving) {
+                  <!-- The rate is read in the sentence below -->
+                  <p
+                    class="inline-flex w-fit rounded-full px-2.5 py-0.5 text-sm font-semibold"
+                    [class]="
+                      featured
+                        ? 'border border-brand-lime/60 text-brand-lime'
+                        : 'bg-success-light text-success'
+                    "
+                    aria-hidden="true"
+                  >
+                    −{{ saving.rate | percent }}
+                  </p>
+                }
+              </div>
+            }
+            @if (saving) {
               <p
-                class="mt-3 inline-flex w-fit rounded-full px-2.5 py-0.5 text-sm font-medium"
-                [class]="
-                  featured ? 'bg-brand-lime text-brand-night' : 'bg-accent text-accent-foreground'
-                "
+                class="mt-3 text-sm"
+                [class]="featured ? 'text-white/80' : 'text-muted-foreground'"
               >
-                soit
-                {{
-                  plan.monthlyPrice | currency: 'EUR' : 'symbol' : digits(plan.monthlyPrice)
-                }}/mois
+                Vous économisez
+                <strong [class]="featured ? 'text-white' : 'text-foreground'">
+                  {{ saving.amount | currency: 'EUR' : 'symbol' : digits(saving.amount) }}
+                </strong>
+                ({{ saving.rate | percent }}) par rapport à {{ plan.months }} mois au tarif
+                {{ saving.referenceName }}.
               </p>
             }
           </div>

@@ -57,6 +57,16 @@ describe('InputField', () => {
     expect(input.readOnly).toBe(true);
   });
 
+  it('n’écrit pas les attributs facultatifs absents (sinon pattern="undefined" rend tout invalide)', () => {
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    for (const name of ['pattern', 'min', 'max', 'step', 'accept', 'autocomplete']) {
+      expect(input.hasAttribute(name)).toBe(false);
+    }
+
+    input.value = 'Test';
+    expect(input.validity.valid).toBe(true);
+  });
+
   it('met à jour le signal lié pour une saisie texte et signale le blur', async () => {
     const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
     input.value = 'Ada';

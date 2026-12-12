@@ -78,6 +78,7 @@ describe('Activation', () => {
       password: 'motdepasse-de-test',
     });
     expect(text(fixture)).toContain('Votre compte est créé');
+    expect(document.activeElement?.textContent?.trim()).toBe('Votre compte est créé');
     expect(fixture.nativeElement.querySelector('a[href="/sign-in"]')).not.toBeNull();
   });
 

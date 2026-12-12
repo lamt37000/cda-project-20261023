@@ -20,5 +20,9 @@ describe('PublicPage', () => {
     expect(home?.getAttribute('href')).toBe('/');
     expect(home?.getAttribute('aria-label')).toBe('Kinetik, retour à l’accueil');
     expect(element.querySelector('main #content')).not.toBeNull();
+    const plans = element.querySelectorAll('header a')[1];
+    expect(plans.textContent?.trim()).toBe('Voir les formules');
+    expect(plans.getAttribute('href')).toBe('/#formules');
+    expect(element.querySelector('main > div')?.className).toContain('max-w-lg');
   });
 });

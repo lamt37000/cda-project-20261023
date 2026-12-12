@@ -84,6 +84,18 @@ describe('SubscriptionPlans', () => {
     expect(texts[1]).toMatch(/soit 10,04\s€\/mois/);
   });
 
+  it('tells what a longer plan saves against the shortest one, and nothing on the shortest', async () => {
+    const fixture = await render();
+    const [monthly, yearly] = cards(fixture);
+
+    // 12 × 30 € = 360 € against 120,50 €: 239,50 € saved, i.e. 67 %.
+    expect(yearly).toMatch(
+      /Vous économisez 239,50\s€ \(67\s%\) par rapport à 12 mois au tarif Mensuel\./,
+    );
+    expect(yearly).toMatch(/−67\s%/);
+    expect(monthly).not.toContain('économisez');
+  });
+
   it('highlights only the plan with the strictly lowest price per month', async () => {
     const fixture = await render();
 

@@ -11,7 +11,7 @@ import { SimulatedEmail } from '../../../models/online-subscription.models';
   imports: [RouterLink],
   template: `
     <aside
-      class="rounded-xl border border-dashed border-border bg-secondary p-4 text-sm"
+      class="rounded-xl border border-dashed border-border bg-card p-4 text-sm"
       aria-labelledby="mailbox-title"
     >
       <h2 id="mailbox-title" class="font-semibold text-foreground">
@@ -27,7 +27,7 @@ import { SimulatedEmail } from '../../../models/online-subscription.models';
           <a
             [routerLink]="path()"
             [queryParams]="queryParams()"
-            class="mt-2 inline-block rounded-sm font-medium text-info underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            class="mt-2 inline-block rounded-sm font-medium text-info underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
           >
             Finaliser mon inscription
           </a>
@@ -39,7 +39,7 @@ import { SimulatedEmail } from '../../../models/online-subscription.models';
           </p>
           <a
             routerLink="/sign-in"
-            class="mt-2 inline-block rounded-sm font-medium text-info underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            class="mt-2 inline-block rounded-sm font-medium text-info underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
           >
             Se connecter
           </a>
