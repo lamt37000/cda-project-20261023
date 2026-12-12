@@ -19,6 +19,17 @@ export function roleGuard(roles: readonly AccessRole[]): CanMatchFn {
   };
 }
 
+/**
+ * Public pages that share a path with a signed-in space (the showcase on `/`): the route matches
+ * only without a session, so a signed-in user falls through to the next route instead of being
+ * redirected (redirecting to `/` would loop on this same route).
+ */
+export const anonymousGuard: CanMatchFn = async () => {
+  const auth = inject(Auth);
+  await auth.ready;
+  return !auth.user();
+};
+
 /** Pages without a session (sign-in…): a signed-in user is sent to their space. */
 export const guestGuard: CanMatchFn = async () => {
   const auth = inject(Auth);

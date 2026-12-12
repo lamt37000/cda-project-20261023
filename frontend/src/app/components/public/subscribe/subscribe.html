@@ -1,0 +1,396 @@
+<app-public-page width="wide">
+  <h1 class="text-3xl font-bold tracking-tight text-foreground">S’abonner en ligne</h1>
+
+  @if (plan.isLoading()) {
+    <p class="sr-only" role="status">Chargement de la formule…</p>
+    <div aria-hidden="true" class="mt-8 h-48 rounded-2xl bg-muted motion-safe:animate-pulse"></div>
+  } @else if (!offer()) {
+    <p role="alert" class="mt-6 rounded-lg bg-destructive-light p-3 text-destructive">
+      Cette formule n’est pas disponible en ligne.
+    </p>
+    <a hlmBtn variant="outline" class="mt-4" routerLink="/" fragment="formules">
+      Voir les formules
+    </a>
+  } @else {
+    @let chosen = offer()!;
+    @let price = chosen.price | currency: 'EUR' : 'symbol' : digits(chosen.price);
+
+    <ol aria-label="Étapes de l’abonnement" class="mt-6 flex flex-wrap items-center gap-3 text-sm">
+      @for (item of steps; track item.id; let last = $last) {
+        @let state = stepState(item.id);
+        <li
+          class="flex items-center gap-2"
+          [attr.aria-current]="state === 'current' ? 'step' : null"
+        >
+          <span [class]="stepBadge[state]" aria-hidden="true">
+            @if (state === 'done') {
+              <ng-icon name="lucideCheck" size="14" />
+            } @else {
+              {{ $index + 1 }}
+            }
+          </span>
+          <span
+            [class]="
+              state === 'current'
+                ? 'font-semibold text-foreground'
+                : 'sr-only text-muted-foreground sm:not-sr-only'
+            "
+          >
+            {{ item.label }}
+            @if (state === 'done') {
+              <span class="sr-only">(terminée)</span>
+            }
+          </span>
+          @if (!last) {
+            <span aria-hidden="true" class="ml-1 h-px w-6 bg-border sm:w-10"></span>
+          }
+        </li>
+      }
+    </ol>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+      <!-- First in the DOM: on top on mobile, on the right from lg -->
+      <aside
+        aria-labelledby="recap-title"
+        class="rounded-2xl bg-brand-night p-5 text-white shadow-xl md:p-6 lg:sticky lg:top-6 lg:order-last"
+      >
+        <p id="recap-title" class="text-sm font-medium text-white/70">Votre formule</p>
+        <p class="mt-1 text-xl font-semibold">{{ chosen.name }}</p>
+        <p class="mt-4 flex flex-wrap items-baseline gap-x-1.5">
+          <span class="text-3xl font-bold tracking-tight md:text-4xl">{{ price }}</span>
+          <span class="text-base font-medium text-white/70">
+            / {{ chosen.months === 1 ? 'mois' : chosen.months + ' mois' }}
+          </span>
+        </p>
+        @if (chosen.months > 1) {
+          <p
+            class="mt-2 flex w-fit rounded-full bg-brand-lime px-2.5 py-0.5 text-sm font-medium text-brand-night"
+          >
+            soit
+            {{
+              chosen.monthlyPrice | currency: 'EUR' : 'symbol' : digits(chosen.monthlyPrice)
+            }}/mois
+          </p>
+        }
+        @if (saving(); as saved) {
+          <p class="mt-3 text-sm text-white/80">
+            Vous économisez
+            <strong class="text-white">
+              {{ saved.amount | currency: 'EUR' : 'symbol' : digits(saved.amount) }}
+            </strong>
+            ({{ saved.rate | percent }}) par rapport à {{ chosen.months }} mois au tarif
+            {{ saved.referenceName }}.
+          </p>
+        }
+        <!-- Details from md only: on mobile the summary stays short, above the form -->
+        <hr class="my-5 hidden border-white/15 md:block" />
+        <ul class="hidden space-y-2 text-sm md:block">
+          @if (chosen.description) {
+            <li class="flex gap-2">
+              <ng-icon
+                name="lucideCheck"
+                size="16"
+                class="mt-0.5 shrink-0 text-brand-lime"
+                aria-hidden="true"
+              />
+              {{ chosen.description }}
+            </li>
+          }
+          <li class="flex gap-2">
+            <ng-icon
+              name="lucideCheck"
+              size="16"
+              class="mt-0.5 shrink-0 text-brand-lime"
+              aria-hidden="true"
+            />
+            Valable {{ chosen.durationDays }} jours
+          </li>
+        </ul>
+        <dl
+          class="mt-5 hidden items-baseline justify-between gap-4 border-t border-white/15 pt-4 md:flex"
+        >
+          <dt class="text-sm text-white/70">Total à payer</dt>
+          <dd class="text-lg font-semibold">{{ price }}</dd>
+        </dl>
+        @if (step() !== 'done') {
+          <a
+            routerLink="/"
+            fragment="formules"
+            class="mt-4 inline-block rounded-sm text-sm text-white/85 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-brand-lime"
+          >
+            Changer de formule
+          </a>
+        }
+      </aside>
+
+      <div>
+        @if (notice(); as message) {
+          <p
+            id="subscribe-notice"
+            class="mb-6"
+            [class]="noticeClass[message.kind]"
+            [attr.role]="message.kind === 'error' ? 'alert' : 'status'"
+          >
+            <ng-icon
+              [name]="message.kind === 'error' ? 'lucideCircleAlert' : 'lucideInfo'"
+              size="18"
+              class="mt-px shrink-0"
+              aria-hidden="true"
+            />
+            {{ message.text }}
+          </p>
+        }
+
+        @switch (step()) {
+          @case ('form') {
+            <section class="rounded-2xl border border-border bg-card p-6 shadow-sm md:p-8">
+              <h2
+                #stepHeading
+                [attr.aria-describedby]="notice() ? 'subscribe-notice' : null"
+                tabindex="-1"
+                class="text-xl font-semibold text-foreground outline-none"
+              >
+                Vos coordonnées
+              </h2>
+              <p class="mt-1 text-sm text-muted-foreground">
+                Vous y recevrez le reçu et le lien pour créer votre compte. Tous les champs sont
+                obligatoires.
+              </p>
+              <form class="mt-6 flex flex-col gap-4" novalidate (submit)="onSubmit($event)">
+                <app-input-field
+                  inputId="subscribe-email"
+                  label="Adresse e-mail"
+                  type="email"
+                  placeholder="prenom.nom@example.com"
+                  autocomplete="email"
+                  [formField]="subscribeForm.email"
+                />
+
+                @let adult = subscribeForm.adult();
+                <div>
+                  <label
+                    for="subscribe-adult"
+                    class="flex items-start gap-2 text-sm text-foreground"
+                  >
+                    <input
+                      id="subscribe-adult"
+                      type="checkbox"
+                      class="mt-0.5 size-4 shrink-0 accent-brand-night"
+                      [formField]="subscribeForm.adult"
+                      [attr.aria-invalid]="adult.touched() && adult.invalid()"
+                      [attr.aria-describedby]="
+                        adult.touched() && adult.invalid() ? 'subscribe-adult-error' : null
+                      "
+                    />
+                    J’ai {{ minimumAge }} ans ou plus.
+                  </label>
+                  @if (adult.touched() && adult.invalid()) {
+                    <p id="subscribe-adult-error" class="mt-1 text-sm text-destructive">
+                      {{ adult.errors()[0].message }}
+                    </p>
+                  }
+                </div>
+
+                @let terms = subscribeForm.terms();
+                <div>
+                  <label
+                    for="subscribe-terms"
+                    class="flex items-start gap-2 text-sm text-foreground"
+                  >
+                    <input
+                      id="subscribe-terms"
+                      type="checkbox"
+                      class="mt-0.5 size-4 shrink-0 accent-brand-night"
+                      [formField]="subscribeForm.terms"
+                      [attr.aria-invalid]="terms.touched() && terms.invalid()"
+                      [attr.aria-describedby]="
+                        terms.touched() && terms.invalid() ? 'subscribe-terms-error' : null
+                      "
+                    />
+                    <!-- TODO: link the terms of sale and the privacy notice once the gym provides them -->
+                    J’accepte les conditions générales de vente et le traitement de mon adresse
+                    e-mail pour gérer mon abonnement.
+                  </label>
+                  @if (terms.touched() && terms.invalid()) {
+                    <p id="subscribe-terms-error" class="mt-1 text-sm text-destructive">
+                      {{ terms.errors()[0].message }}
+                    </p>
+                  }
+                </div>
+
+                <app-save-button
+                  class="mt-2"
+                  label="Continuer vers le paiement"
+                  type="submit"
+                  size="lg"
+                  [fullWidth]="true"
+                />
+              </form>
+              <ul class="mt-6 space-y-2 text-sm text-muted-foreground">
+                <li class="flex gap-2">
+                  <ng-icon
+                    name="lucideCheck"
+                    size="16"
+                    class="mt-0.5 shrink-0 text-success"
+                    aria-hidden="true"
+                  />
+                  Aucun compte nécessaire pour payer : vous le créez ensuite.
+                </li>
+                <li class="flex gap-2">
+                  <ng-icon
+                    name="lucideCheck"
+                    size="16"
+                    class="mt-0.5 shrink-0 text-success"
+                    aria-hidden="true"
+                  />
+                  Vous pouvez aussi vous abonner à l’accueil de la salle.
+                </li>
+              </ul>
+            </section>
+          }
+
+          @case ('payment') {
+            <section class="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+              <div
+                class="flex items-center justify-between gap-3 border-b border-border bg-muted px-5 py-3 text-sm"
+              >
+                <p class="font-medium text-foreground">Prestataire de paiement</p>
+                <p
+                  class="rounded-full bg-warning-light px-2 py-0.5 text-xs font-semibold text-warning"
+                >
+                  Simulation
+                </p>
+              </div>
+              <div class="p-6 md:p-8">
+                <h2
+                  #stepHeading
+                  [attr.aria-describedby]="notice() ? 'subscribe-notice' : null"
+                  tabindex="-1"
+                  class="text-xl font-semibold text-foreground outline-none"
+                >
+                  Paiement
+                </h2>
+                <p class="mt-4 text-sm text-muted-foreground">Montant à payer</p>
+                <p class="text-4xl font-bold tracking-tight text-foreground">{{ price }}</p>
+                <dl class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                  <dt class="text-muted-foreground">E-mail</dt>
+                  <dd class="min-w-0 font-medium break-all text-foreground">
+                    {{ details().email }}
+                  </dd>
+                  <dd>
+                    <button
+                      hlmBtn
+                      variant="ghost"
+                      size="sm"
+                      type="button"
+                      aria-label="Modifier l’adresse e-mail"
+                      (click)="editEmail()"
+                    >
+                      Modifier
+                    </button>
+                  </dd>
+                </dl>
+                <p class="mt-4 text-sm text-muted-foreground">
+                  Sur le site réel, vous saisirez votre carte sur la page du prestataire de
+                  paiement. Kinetik ne voit ni ne conserve jamais votre numéro de carte.
+                </p>
+                <div class="mt-6 flex flex-col gap-3">
+                  <!-- Not disabled while paying: the button keeps the focus (aria-disabled) -->
+                  <button
+                    hlmBtn
+                    size="lg"
+                    type="button"
+                    class="h-12 w-full text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
+                    [attr.aria-disabled]="paying() || null"
+                    [attr.aria-busy]="paying() || null"
+                    (click)="pay(chosen)"
+                  >
+                    @if (paying()) {
+                      <span
+                        class="size-4 rounded-full border-2 border-current border-r-transparent motion-safe:animate-spin"
+                        aria-hidden="true"
+                      ></span>
+                      Paiement en cours…
+                    } @else {
+                      Payer {{ price }}
+                    }
+                  </button>
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    type="button"
+                    class="w-full"
+                    (click)="cancelPayment()"
+                  >
+                    Annuler le paiement
+                  </button>
+                </div>
+                <p class="sr-only" aria-live="polite">{{ paying() ? 'Paiement en cours…' : '' }}</p>
+              </div>
+            </section>
+          }
+
+          @case ('done') {
+            @let done = result()!;
+            <section class="rounded-2xl border border-border bg-card p-6 shadow-sm md:p-8">
+              <span
+                class="grid size-12 place-items-center rounded-full bg-success-light text-success"
+                aria-hidden="true"
+              >
+                <ng-icon name="lucideCheck" size="24" />
+              </span>
+              <h2
+                #stepHeading
+                [attr.aria-describedby]="notice() ? 'subscribe-notice' : null"
+                tabindex="-1"
+                class="mt-4 text-2xl font-bold text-foreground outline-none"
+              >
+                Paiement confirmé
+              </h2>
+              <p class="mt-2 text-foreground">
+                Merci ! Un e-mail vient d’être envoyé à
+                <strong class="break-all">{{ done.email }}</strong>.
+              </p>
+
+              <h3 class="mt-6 font-semibold text-foreground">Et maintenant ?</h3>
+              <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-foreground">
+                <li>Ouvrez l’e-mail reçu.</li>
+                <li>Créez votre compte : nom, prénom, date de naissance, mot de passe.</li>
+                <li>Réservez vos séances depuis votre espace membre.</li>
+              </ol>
+
+              <dl class="mt-6 rounded-lg bg-muted px-4 py-3 text-sm">
+                <dt class="text-muted-foreground">Référence du paiement</dt>
+                <dd class="mt-0.5 font-mono break-all text-foreground">
+                  {{ done.paymentReference }}
+                </dd>
+              </dl>
+
+              <div class="mt-6 flex flex-wrap items-center gap-3" aria-live="polite">
+                <button hlmBtn variant="outline" size="sm" type="button" (click)="resend(done)">
+                  Renvoyer l’e-mail
+                </button>
+                @if (resent()) {
+                  <p class="text-sm text-foreground">
+                    Si une inscription est en attente pour cette adresse, un nouveau lien vient
+                    d’être envoyé. Le précédent ne fonctionne plus.
+                  </p>
+                }
+              </div>
+              <p class="mt-3 text-sm text-muted-foreground">
+                Erreur dans l’adresse ? Contactez l’accueil de la salle avec la référence du
+                paiement.
+              </p>
+            </section>
+
+            <app-simulated-mailbox
+              class="mt-8"
+              [email]="done.simulatedEmail"
+              [address]="done.email"
+            />
+          }
+        }
+      </div>
+    </div>
+  }
+</app-public-page>

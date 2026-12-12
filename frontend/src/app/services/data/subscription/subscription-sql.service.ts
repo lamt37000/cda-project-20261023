@@ -26,14 +26,15 @@ const SELECT_SUBSCRIPTIONS = `
 export class SubscriptionSqlService extends SubscriptionService {
   private readonly database = inject(SqlDatabase);
 
-  async search({ page, pageSize }: SubscriptionSearch): Promise<Page<Subscription>> {
+  async search({ page, pageSize, activeOnly }: SubscriptionSearch): Promise<Page<Subscription>> {
     const limit = Math.max(1, Math.floor(pageSize));
     const offset = (Math.max(1, Math.floor(page)) - 1) * limit;
+    const where = activeOnly ? ' WHERE is_active = 1' : '';
     const [count] = await this.database.query<{ total: number }>(
-      'SELECT COUNT(*) AS total FROM subscriptions',
+      `SELECT COUNT(*) AS total FROM subscriptions${where}`,
     );
     const rows = await this.database.query<SubscriptionRow>(
-      `${SELECT_SUBSCRIPTIONS} ORDER BY duration, id LIMIT ? OFFSET ?`,
+      `${SELECT_SUBSCRIPTIONS}${where} ORDER BY duration, id LIMIT ? OFFSET ?`,
       [limit, offset],
     );
     return { items: rows.map(toSubscription), total: count.total };
