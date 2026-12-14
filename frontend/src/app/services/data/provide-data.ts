@@ -18,6 +18,7 @@ export function provideSqlData(): Provider[] {
   return [
     { provide: UserService, useExisting: UserSqlService },
     { provide: SubscriptionService, useExisting: SubscriptionSqlService },
+    { provide: CourseService, useExisting: CourseSqlService },
     { provide: SessionService, useExisting: SessionSqlService },
     { provide: ActivityService, useExisting: ActivityMockService },
     { provide: CourseService, useExisting: CourseSqlService },
@@ -29,6 +30,7 @@ export function provideApiData(): EnvironmentProviders {
     provideHttpClient(),
     { provide: UserService, useExisting: UserApiService },
     { provide: SubscriptionService, useExisting: SubscriptionApiService },
+    { provide: CourseService, useExisting: CourseApiService },
     // No activities endpoint yet: keep the mock until ActivityApiService exists.
     { provide: ActivityService, useExisting: ActivityMockService },
     { provide: CourseService, useExisting: CourseApiService },
