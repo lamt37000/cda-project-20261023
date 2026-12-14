@@ -1,4 +1,13 @@
-import { Component, computed, effect, inject, resource, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  resource,
+  signal,
+} from '@angular/core';
 import { debounce, form, FormField } from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSearch } from '@ng-icons/lucide';
@@ -37,7 +46,10 @@ export class UsersPage {
   private readonly userService = inject(UserService);
 
   protected readonly pageSize = 10;
-  protected readonly filterModel = signal({ query: '', role: '' });
+  /** Text to look for, read from the URL (`/users?query=Alice Doe`), e.g. from the Finances page. */
+  readonly query = input<string>();
+
+  protected readonly filterModel = linkedSignal(() => ({ query: this.query() ?? '', role: '' }));
   protected readonly filters = form(this.filterModel, (path) => {
     debounce(path.query, 300);
   });

@@ -127,6 +127,27 @@ describe('UsersPage', () => {
     });
   });
 
+  it('searches the text given in the URL (?query=)', async () => {
+    const service = fakeService(USERS);
+    TestBed.configureTestingModule({
+      imports: [UsersPage],
+      providers: [{ provide: UserService, useValue: service }],
+    });
+    const fixture = TestBed.createComponent(UsersPage);
+    fixture.componentRef.setInput('query', 'Dupont');
+    await fixture.whenStable();
+
+    expect(service.search).toHaveBeenLastCalledWith({
+      query: 'Dupont',
+      role: '',
+      page: 1,
+      pageSize: 10,
+    });
+    expect((fixture.nativeElement.querySelector('#users-search') as HTMLInputElement).value).toBe(
+      'Dupont',
+    );
+  });
+
   it('offers the roles of the service in the role filter', async () => {
     const fixture = await createPage(fakeService(USERS));
 

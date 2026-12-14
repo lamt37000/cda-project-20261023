@@ -6,6 +6,7 @@ import {
   lucidePencil,
   lucideTrash2,
 } from '@ng-icons/lucide';
+import { RouterLink } from '@angular/router';
 import { ColumnDef, FlexRender, injectTable, tableFeatures } from '@tanstack/angular-table';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmTableImports } from '@spartan-ng/helm/table';
@@ -23,6 +24,13 @@ export type DataTableColumnStyle = {
    * with the Tailwind classes returned for it.
    */
   badgeClass?: (text: string) => string;
+  /** Shows the value as a link to another page of the app (route and query parameters). */
+  link?: (value: string) => DataTableLink;
+};
+
+export type DataTableLink = {
+  path: string;
+  queryParams?: Record<string, string>;
 };
 
 export type DataTableColumn<T extends object> = ColumnDef<typeof features, T> & {
@@ -37,7 +45,7 @@ const TONE_CLASSES: Record<DataTableTone, string> = {
 
 @Component({
   selector: 'app-data-table',
-  imports: [FlexRender, HlmTableImports, NgIcon, HlmButton],
+  imports: [FlexRender, HlmTableImports, NgIcon, HlmButton, RouterLink],
   providers: [provideIcons({ lucideChevronLeft, lucideChevronRight, lucidePencil, lucideTrash2 })],
   templateUrl: './data-table.html',
 })
@@ -82,6 +90,11 @@ export class DataTable<T extends object> {
   protected toneClass(columnId: string, value: unknown): string | undefined {
     const tone = this.styleOf(columnId)?.tone;
     return tone ? TONE_CLASSES[tone(String(value))] : undefined;
+  }
+
+  /** The link of a `link` column, or undefined for the other columns. */
+  protected linkOf(columnId: string, value: unknown): DataTableLink | undefined {
+    return this.styleOf(columnId)?.link?.(String(value));
   }
 
   /** The badges of a `badgeClass` column, or undefined for the other columns. */

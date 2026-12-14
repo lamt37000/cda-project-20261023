@@ -35,7 +35,15 @@
                 <ng-container *flexRenderCell="cell; let value">
                   @let tone = toneClass(cell.column.id, value);
                   @let badges = badgesOf(cell.column.id, cell.getValue());
-                  @if (badges) {
+                  @let link = linkOf(cell.column.id, value);
+                  @if (link) {
+                    <a
+                      class="text-foreground font-medium underline underline-offset-4 hover:no-underline"
+                      [routerLink]="link.path"
+                      [queryParams]="link.queryParams"
+                      >{{ value }}</a
+                    >
+                  } @else if (badges) {
                     <span class="flex flex-wrap gap-2">
                       @for (badge of badges; track badge.text) {
                         <span

@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { DataTable, DataTableColumn } from './data-table';
 
 type Row = { name: string; age: number; tags?: string[] };
@@ -7,7 +8,11 @@ type Row = { name: string; age: number; tags?: string[] };
 const tone = (value: string): 'success' | 'danger' => (value === '36' ? 'success' : 'danger');
 
 const COLUMNS: DataTableColumn<Row>[] = [
-  { accessorKey: 'name', header: 'Nom' },
+  {
+    accessorKey: 'name',
+    header: 'Nom',
+    style: { link: (name) => ({ path: '/users', queryParams: { query: name } }) },
+  },
   { accessorKey: 'age', header: 'Âge', style: { tone: (value) => tone(value) } },
   { accessorKey: 'tags', header: 'Tags', style: { badgeClass: (tag) => `badge-${tag}` } },
 ];
@@ -47,7 +52,10 @@ describe('DataTable', () => {
   const bodyRows = (): HTMLElement[] => Array.from(el().querySelectorAll('tbody tr'));
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [Host] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [Host],
+      providers: [provideRouter([])],
+    }).compileComponents();
     fixture = TestBed.createComponent(Host);
     host = fixture.componentInstance;
   });
@@ -156,5 +164,14 @@ describe('DataTable', () => {
     const badges = Array.from(bodyRows()[0].querySelectorAll('td:nth-child(3) span span'));
     expect(badges.map((badge) => badge.textContent?.trim())).toEqual(['Cardio', 'Yoga']);
     expect(badges[1].className).toContain('badge-Yoga');
+  });
+
+  it('shows the value of a link column as a link to its page', async () => {
+    host.rows.set([{ name: 'Ada Lovelace', age: 36 }]);
+    await fixture.whenStable();
+
+    const link = bodyRows()[0].querySelector('td:first-child a') as HTMLAnchorElement;
+    expect(link.textContent?.trim()).toBe('Ada Lovelace');
+    expect(link.getAttribute('href')).toBe('/users?query=Ada%20Lovelace');
   });
 });

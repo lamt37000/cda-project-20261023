@@ -5,6 +5,9 @@ import { ActivityMockService } from './activity/activity-mock.service';
 import { CourseService } from './course/course.service';
 import { CourseApiService } from './course/course-api.service';
 import { CourseSqlService } from './course/course-sql.service';
+import { PaymentService } from './payment/payment.service';
+import { PaymentApiService } from './payment/payment-api.service';
+import { PaymentSqlService } from './payment/payment-sql.service';
 import { SubscriptionService } from './subscription/subscription.service';
 import { SubscriptionApiService } from './subscription/subscription-api.service';
 import { SubscriptionSqlService } from './subscription/subscription-sql.service';
@@ -19,9 +22,9 @@ export function provideSqlData(): Provider[] {
     { provide: UserService, useExisting: UserSqlService },
     { provide: SubscriptionService, useExisting: SubscriptionSqlService },
     { provide: CourseService, useExisting: CourseSqlService },
+    { provide: PaymentService, useExisting: PaymentSqlService },
     { provide: SessionService, useExisting: SessionSqlService },
     { provide: ActivityService, useExisting: ActivityMockService },
-    { provide: CourseService, useExisting: CourseSqlService },
   ];
 }
 
@@ -31,8 +34,8 @@ export function provideApiData(): EnvironmentProviders {
     { provide: UserService, useExisting: UserApiService },
     { provide: SubscriptionService, useExisting: SubscriptionApiService },
     { provide: CourseService, useExisting: CourseApiService },
+    { provide: PaymentService, useExisting: PaymentApiService },
     // No activities endpoint yet: keep the mock until ActivityApiService exists.
     { provide: ActivityService, useExisting: ActivityMockService },
-    { provide: CourseService, useExisting: CourseApiService },
   ]);
 }

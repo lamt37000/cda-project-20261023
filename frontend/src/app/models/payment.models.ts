@@ -24,3 +24,32 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   CARD: 'Carte bancaire',
   TRANSFER: 'Virement',
 };
+
+/** One line of the payments list (page « Finances »). */
+export type PaymentListItem = {
+  id: number;
+  /** ISO date (`yyyy-MM-dd`), null when the payment is not made yet. */
+  paymentDate: string | null;
+  subscriptionCode: string;
+  personId: number;
+  memberName: string;
+  amount: number;
+  status: PaymentStatus;
+};
+
+/** `newest`: most recent payments first; `oldest`: oldest payments first. */
+export type PaymentOrder = 'newest' | 'oldest';
+
+/** Search criteria of the payments list. An empty filter keeps every payment. */
+export type PaymentSearch = {
+  order: PaymentOrder;
+  /** Only the payments with this status. */
+  status?: PaymentStatus | '';
+  /** Only the payments made on this day (ISO date `yyyy-MM-dd`). */
+  date?: string;
+  /** Text looked for in the first and last name of the member. */
+  member?: string;
+  /** 1-based page number. */
+  page: number;
+  pageSize: number;
+};
