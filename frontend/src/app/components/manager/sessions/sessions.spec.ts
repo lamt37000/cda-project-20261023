@@ -13,11 +13,22 @@ const YOGA: SessionListItem = {
   status: 'PLANNED',
 };
 
+/** In the future of the fake "now" (Wednesday 11 November 2026, 10:00). */
+const PILATES: SessionListItem = {
+  id: 3,
+  startAt: '2026-11-12T18:00:00',
+  endAt: '2026-11-12T19:00:00',
+  courseTitle: 'Pilates',
+  room: 'Salle 1',
+  status: 'PLANNED',
+};
+
 async function createPage(
   getAll: () => Promise<SessionListItem[]>,
+  update: SessionService['update'] = vi.fn(),
 ): Promise<ComponentFixture<Sessions>> {
   TestBed.configureTestingModule({
-    providers: [{ provide: SessionService, useValue: { getAll } }, provideAppCalendar()],
+    providers: [{ provide: SessionService, useValue: { getAll, update } }, provideAppCalendar()],
   });
   const fixture = TestBed.createComponent(Sessions);
   await fixture.whenStable();
@@ -36,6 +47,23 @@ async function click(fixture: ComponentFixture<Sessions>, label: string): Promis
     ?.click();
   await fixture.whenStable();
 }
+
+/** Drags an event with the keyboard: grab, press each key, then drop. */
+async function dragWithKeyboard(
+  fixture: ComponentFixture<Sessions>,
+  course: string,
+  keys: { key: string; shiftKey?: boolean }[],
+): Promise<void> {
+  const events = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.cal-tg__event'));
+  const event = events.find((element) => element.getAttribute('title')?.startsWith(course));
+  for (const init of [{ key: 'Enter' }, ...keys, { key: 'Enter' }]) {
+    event?.dispatchEvent(new KeyboardEvent('keydown', { ...init, bubbles: true }));
+    fixture.detectChanges();
+  }
+  await fixture.whenStable();
+}
+
+const ONE_HOUR_DOWN = Array.from({ length: 4 }, () => ({ key: 'ArrowDown' }));
 
 describe('Sessions', () => {
   beforeEach(() => {
@@ -78,5 +106,63 @@ describe('Sessions', () => {
     const fixture = await createPage(() => Promise.reject(new Error('failed')));
 
     expect(fixture.nativeElement.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  describe('drag and drop', () => {
+    it('moves a planned session to another time of the same day and saves it', async () => {
+      const update = vi.fn<SessionService['update']>();
+      const fixture = await createPage(async () => [PILATES], update);
+
+      await dragWithKeyboard(fixture, 'Pilates', ONE_HOUR_DOWN);
+
+      expect(update).toHaveBeenCalledExactlyOnceWith(3, {
+        startDatetime: '2026-11-12T19:00:00',
+        endDatetime: '2026-11-12T20:00:00',
+      });
+      expect(eventTooltips(fixture)).toEqual(['Pilates · Salle 1 · Planifiée · 19:00–20:00']);
+      expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
+    });
+
+    it('does not move a session that is done or cancelled', async () => {
+      const update = vi.fn<SessionService['update']>();
+      const fixture = await createPage(async () => [{ ...PILATES, status: 'DONE' }], update);
+
+      await dragWithKeyboard(fixture, 'Pilates', ONE_HOUR_DOWN);
+
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it('does not move a session into the past', async () => {
+      const update = vi.fn<SessionService['update']>();
+      const fixture = await createPage(async () => [YOGA], update);
+
+      await dragWithKeyboard(fixture, 'Yoga', ONE_HOUR_DOWN);
+
+      expect(update).not.toHaveBeenCalled();
+      expect(eventTooltips(fixture)).toEqual(['Yoga · Salle 2 · Planifiée · 12:30–13:30']);
+    });
+
+    it('keeps the duration of the session (no resize)', async () => {
+      const update = vi.fn<SessionService['update']>();
+      const fixture = await createPage(async () => [PILATES], update);
+
+      await dragWithKeyboard(fixture, 'Pilates', [{ key: 'ArrowDown', shiftKey: true }]);
+
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it('restores the previous time and displays an error when the save fails', async () => {
+      const getAll = vi.fn(async () => [PILATES]);
+      const fixture = await createPage(getAll, () => Promise.reject(new Error('failed')));
+
+      await dragWithKeyboard(fixture, 'Pilates', ONE_HOUR_DOWN);
+      await fixture.whenStable();
+
+      expect(getAll).toHaveBeenCalledTimes(2);
+      expect(eventTooltips(fixture)).toEqual(['Pilates · Salle 1 · Planifiée · 18:00–19:00']);
+      expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
+        'Impossible de déplacer la séance',
+      );
+    });
   });
 });

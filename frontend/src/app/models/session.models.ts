@@ -11,6 +11,9 @@ export type Session = {
   status: SessionStatus;
 };
 
+/** Fields of a session that can be created or updated. */
+export type SessionInput = Omit<Session, 'id'>;
+
 export const SESSION_STATUS_LABELS: Record<SessionStatus, string> = {
   PLANNED: 'Planifiée',
   DONE: 'Terminée',

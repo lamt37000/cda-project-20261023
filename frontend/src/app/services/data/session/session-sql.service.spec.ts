@@ -57,4 +57,50 @@ describe('SessionSqlService', () => {
 
     expect(starts).toEqual([...starts].sort());
   });
+
+  it('gets a session by id, with ISO datetimes', async () => {
+    const session = await service.getById(1);
+
+    expect(session).toEqual({
+      id: 1,
+      courseId: 1,
+      roomId: 1,
+      professorId: 6,
+      startDatetime: '2026-10-30T09:00:00',
+      endDatetime: '2026-10-30T10:00:00',
+      capacity: 12,
+      status: 'DONE',
+    });
+    expect(await service.getById(-1)).toBeUndefined();
+  });
+
+  it('updates only the given fields and stores the datetimes in the dump format', async () => {
+    const database = TestBed.inject(SqlDatabase);
+
+    const session = await service.update(1, {
+      startDatetime: '2026-10-30T11:15:00',
+      endDatetime: '2026-10-30T12:15:00',
+    });
+
+    expect(session).toEqual({
+      id: 1,
+      courseId: 1,
+      roomId: 1,
+      professorId: 6,
+      startDatetime: '2026-10-30T11:15:00',
+      endDatetime: '2026-10-30T12:15:00',
+      capacity: 12,
+      status: 'DONE',
+    });
+    const [row] = await database.query<{ start: string; end: string }>(
+      'SELECT start_datetime AS start, end_datetime AS end FROM sessions WHERE id = 1',
+    );
+    expect(row).toEqual({ start: '2026-10-30 11:15:00', end: '2026-10-30 12:15:00' });
+  });
+
+  it('fails to update an unknown session', async () => {
+    await expect(service.update(-1, { status: 'CANCELLED' })).rejects.toThrow(
+      'Session -1 not found',
+    );
+  });
 });

@@ -5,6 +5,11 @@
 @if (loadFailed()) {
   <p role="alert" class="text-destructive mb-4 text-sm">Impossible de charger les séances.</p>
 }
+@if (moveFailed()) {
+  <p role="alert" class="text-destructive mb-4 text-sm">
+    Impossible de déplacer la séance : l’horaire précédent est rétabli.
+  </p>
+}
 
 <div class="mb-4 flex items-center gap-2">
   <button
@@ -41,8 +46,10 @@
   [viewDate]="week()"
   [today]="today"
   [statusColors]="statusColors"
-  [dayStartMinutes]="6 * 60"
-  [dayEndMinutes]="23 * 60"
-  [editable]="false"
+  [dayStartMinutes]="dayStartMinutes"
+  [dayEndMinutes]="dayEndMinutes"
+  [editable]="true"
   [inlineEdit]="false"
+  [validateChange]="isAllowedChange"
+  (eventChanged)="moveSession($event)"
 />
