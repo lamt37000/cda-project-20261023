@@ -38,7 +38,7 @@ function minutesSinceMidnight(date: Date): number {
 
 /** Session datetimes have no offset: `new Date()` and the calendar both use the browser time zone. */
 function toEvent(session: SessionListItem): CalendarEvent {
-  const status = SESSION_STATUS_LABELS[session.status as SessionStatus];
+  const status = SESSION_STATUS_LABELS[session.status];
   return {
     id: String(session.id),
     title: `${session.courseTitle} · ${session.room} · ${status}`,
