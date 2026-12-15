@@ -1,12 +1,16 @@
 import { inject, Service } from '@angular/core';
 import {
   Session,
+  SessionCoachOption,
+  SessionCourseOption,
+  SessionFormOptions,
   SessionInput,
   SessionListItem,
+  SessionRoomOption,
   sessionStatus,
 } from '../../../models/session.models';
 import { SqlDatabase } from '../sql/sql-database';
-import { SessionService } from './session.service';
+import { SessionConflictError, SessionService } from './session.service';
 
 /** Local ISO datetime without offset, as the services return it. */
 const isoDateTime = (column: string): string => `strftime('%Y-%m-%dT%H:%M:%S', ${column})`;
@@ -52,12 +56,58 @@ export class SessionSqlService extends SessionService {
     }));
   }
 
+  /** Active courses and rooms, and active coaches (role COACH), sorted by name. */
+  async getFormOptions(): Promise<SessionFormOptions> {
+    const courses = await this.database.query<SessionCourseOption>(
+      `SELECT id, name, duration_minutes AS durationMinutes, max_capacity AS maxCapacity
+         FROM courses WHERE is_active = 1 ORDER BY name`,
+    );
+    const rooms = await this.database.query<SessionRoomOption>(
+      'SELECT id, label, capacity FROM rooms WHERE is_active = 1 ORDER BY label',
+    );
+    const coaches = await this.database.query<SessionCoachOption>(
+      `SELECT p.id AS id, p.first_name || ' ' || p.last_name AS name
+         FROM persons p
+         JOIN users u ON u.person_id = p.id
+         JOIN user_security_roles ur ON ur.user_id = u.id
+         JOIN security_roles r ON r.id = ur.security_role_id
+         WHERE r.code = 'COACH' AND p.is_active = 1 AND u.is_active = 1
+         ORDER BY p.first_name, p.last_name`,
+    );
+    return { courses, rooms, coaches };
+  }
+
   async getById(id: number): Promise<Session | undefined> {
     const [row] = await this.database.query<Omit<Session, 'status'>>(
       `${SELECT_SESSION} WHERE id = ?`,
       [id],
     );
     return row && { ...row, status: sessionStatus(row.cancelledAt, row.endDatetime) };
+  }
+
+  /** `datetime()` stores the ISO values in the dump format (`YYYY-MM-DD HH:MM:SS`). */
+  create(data: SessionInput): Promise<Session> {
+    return this.database.transaction(async () => {
+      await this.assertAvailable(data);
+      await this.database.run(
+        `INSERT INTO sessions (course_id, room_id, professor_id, start_datetime, end_datetime,
+                               capacity, cancelled_at, created_at)
+         VALUES (?, ?, ?, datetime(?), datetime(?), ?, datetime(?), datetime('now'))`,
+        [
+          data.courseId,
+          data.roomId,
+          data.professorId,
+          data.startDatetime,
+          data.endDatetime,
+          data.capacity,
+          data.cancelledAt,
+        ],
+      );
+      const [{ id }] = await this.database.query<{ id: number }>(
+        'SELECT last_insert_rowid() AS id',
+      );
+      return this.getExisting(id);
+    });
   }
 
   /**
@@ -88,6 +138,23 @@ export class SessionSqlService extends SessionService {
       ],
     );
     return this.getExisting(id);
+  }
+
+  /** Rejects when another session, not cancelled, uses the room or the coach at that time. */
+  private async assertAvailable(data: SessionInput): Promise<void> {
+    const [busy] = await this.database.query<{ roomId: number; professorId: number }>(
+      `SELECT room_id AS roomId, professor_id AS professorId
+       FROM sessions
+       WHERE cancelled_at IS NULL
+         AND (room_id = ? OR professor_id = ?)
+         AND start_datetime < datetime(?) AND end_datetime > datetime(?)
+       ORDER BY room_id = ? DESC
+       LIMIT 1`,
+      [data.roomId, data.professorId, data.endDatetime, data.startDatetime, data.roomId],
+    );
+    if (busy) {
+      throw new SessionConflictError(busy.roomId === data.roomId ? 'room' : 'coach');
+    }
   }
 
   private async getExisting(id: number): Promise<Session> {

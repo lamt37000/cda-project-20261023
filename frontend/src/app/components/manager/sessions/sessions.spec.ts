@@ -1,7 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { CalTimeGridView, EventChange, ZonedDateTime } from '@ascentsparksoftware/angular-calendar';
 import { SessionListItem } from '../../../models/session.models';
 import { SessionService } from '../../../services/data/session/session.service';
 import { provideAppCalendar } from '../../../shared/calendar/calendar.providers';
+import { SessionCreateDialog } from '../session-create-dialog/session-create-dialog';
 import { Sessions } from './sessions';
 
 const YOGA: SessionListItem = {
@@ -28,7 +31,18 @@ async function createPage(
   update: SessionService['update'] = vi.fn(),
 ): Promise<ComponentFixture<Sessions>> {
   TestBed.configureTestingModule({
-    providers: [{ provide: SessionService, useValue: { getAll, update } }, provideAppCalendar()],
+    providers: [
+      {
+        provide: SessionService,
+        useValue: {
+          getAll,
+          update,
+          getFormOptions: async () => ({ courses: [], rooms: [], coaches: [] }),
+          create: vi.fn(),
+        },
+      },
+      provideAppCalendar(),
+    ],
   });
   const fixture = TestBed.createComponent(Sessions);
   await fixture.whenStable();
@@ -225,5 +239,100 @@ describe('Sessions', () => {
         expect(contrast(fill, ink)).toBeGreaterThanOrEqual(4.5);
       },
     );
+  });
+
+  describe('planning a new session', () => {
+    beforeEach(() => {
+      HTMLDialogElement.prototype.showModal = vi.fn();
+      HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
+        this.dispatchEvent(new Event('close'));
+      });
+    });
+
+    const grid = (fixture: ComponentFixture<Sessions>): CalTimeGridView =>
+      fixture.debugElement.query(By.directive(CalTimeGridView)).componentInstance;
+
+    const zoned = (date: Date): ZonedDateTime => ({ epochMs: date.getTime() }) as ZonedDateTime;
+
+    /** The open dialog, or `undefined`. */
+    const dialog = (fixture: ComponentFixture<Sessions>): SessionCreateDialog | undefined =>
+      fixture.debugElement.query(By.directive(SessionCreateDialog))?.componentInstance;
+
+    it('opens the dialog on the next full hour with the « Nouvelle séance » button', async () => {
+      const fixture = await createPage(async () => []);
+
+      await click(fixture, 'Nouvelle séance');
+
+      expect(dialog(fixture)?.start()).toEqual(new Date(2026, 10, 11, 11));
+      expect(dialog(fixture)?.end()).toBeUndefined();
+    });
+
+    it('opens the dialog on the clicked time, rounded down to the quarter hour', async () => {
+      const fixture = await createPage(async () => []);
+
+      grid(fixture).slotSelected.emit({
+        date: zoned(new Date(2026, 10, 12, 14, 52)),
+        minutes: 14 * 60 + 52,
+      });
+      await fixture.whenStable();
+
+      expect(dialog(fixture)?.start()).toEqual(new Date(2026, 10, 12, 14, 45));
+    });
+
+    it('ignores a click on a past time', async () => {
+      const fixture = await createPage(async () => []);
+
+      grid(fixture).slotSelected.emit({
+        date: zoned(new Date(2026, 10, 10, 14)),
+        minutes: 14 * 60,
+      });
+      await fixture.whenStable();
+
+      expect(dialog(fixture)).toBeUndefined();
+    });
+
+    it('opens the dialog on a range selected by dragging on an empty time', async () => {
+      const fixture = await createPage(async () => []);
+      const change: EventChange = {
+        kind: 'create',
+        event: null,
+        start: zoned(new Date(2026, 10, 12, 9)),
+        end: zoned(new Date(2026, 10, 12, 10, 30)),
+      };
+
+      expect(grid(fixture).validateChange()?.(change)).toBe(true);
+      grid(fixture).eventChanged.emit(change);
+      await fixture.whenStable();
+
+      expect(dialog(fixture)?.start()).toEqual(new Date(2026, 10, 12, 9));
+      expect(dialog(fixture)?.end()).toEqual(new Date(2026, 10, 12, 10, 30));
+    });
+
+    it('refuses to select a range in the past or outside the opening hours', async () => {
+      const fixture = await createPage(async () => []);
+      const select = (start: Date, end: Date) =>
+        grid(fixture).validateChange()?.({
+          kind: 'create',
+          event: null,
+          start: zoned(start),
+          end: zoned(end),
+        });
+
+      expect(select(new Date(2026, 10, 10, 9), new Date(2026, 10, 10, 10))).toBe(false);
+      expect(select(new Date(2026, 10, 12, 22), new Date(2026, 10, 12, 23, 30))).toBe(false);
+    });
+
+    it('reloads the sessions once the new one is saved, and closes the dialog', async () => {
+      const getAll = vi.fn(async () => []);
+      const fixture = await createPage(getAll);
+      await click(fixture, 'Nouvelle séance');
+
+      dialog(fixture)?.saved.emit();
+      dialog(fixture)?.closed.emit();
+      await fixture.whenStable();
+
+      expect(getAll).toHaveBeenCalledTimes(2);
+      expect(dialog(fixture)).toBeUndefined();
+    });
   });
 });

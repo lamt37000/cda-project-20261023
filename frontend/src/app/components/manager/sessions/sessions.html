@@ -1,5 +1,9 @@
 <div class="mb-6 flex items-center justify-between">
   <h1 class="text-3xl font-bold">Gestion des séances</h1>
+  <button hlmBtn type="button" (click)="planSession()">
+    <ng-icon name="lucidePlus" size="16" aria-hidden="true" />
+    Nouvelle séance
+  </button>
 </div>
 
 @if (loadFailed()) {
@@ -52,5 +56,15 @@
   [editable]="true"
   [inlineEdit]="false"
   [validateChange]="isAllowedChange"
-  (eventChanged)="moveSession($event)"
+  (eventChanged)="onEventChanged($event)"
+  (slotSelected)="planSessionAt($event)"
 />
+
+@if (newSession(); as range) {
+  <app-session-create-dialog
+    [start]="range.start"
+    [end]="range.end"
+    (saved)="onSessionCreated()"
+    (closed)="closeNewSession()"
+  />
+}

@@ -1,17 +1,36 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, resource, signal } from '@angular/core';
-import { CalendarEvent, CalTimeGridView, EventChange } from '@ascentsparksoftware/angular-calendar';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
-import { HlmButton } from '@spartan-ng/helm/button';
-import { addWeeks, format, isSameDay, startOfDay, startOfWeek } from 'date-fns';
 import {
+  CalendarEvent,
+  CalTimeGridView,
+  EventChange,
+  ZonedDateTime,
+} from '@ascentsparksoftware/angular-calendar';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideChevronLeft, lucideChevronRight, lucidePlus } from '@ng-icons/lucide';
+import { HlmButton } from '@spartan-ng/helm/button';
+import {
+  addDays,
+  addHours,
+  addMinutes,
+  addWeeks,
+  format,
+  isSameDay,
+  roundToNearestMinutes,
+  startOfDay,
+  startOfHour,
+  startOfWeek,
+} from 'date-fns';
+import {
+  CLOSING_MINUTES,
+  OPENING_MINUTES,
   SESSION_STATUS_LABELS,
   SessionListItem,
   SessionStatus,
 } from '../../../models/session.models';
 import { SessionService } from '../../../services/data/session/session.service';
 import { CALENDAR_ACCENT_COLOR } from '../../../shared/calendar/calendar-theme';
+import { SessionCreateDialog } from '../session-create-dialog/session-create-dialog';
 
 /** The calendar needs hex values, not CSS variables. */
 const STATUS_COLORS: Record<SessionStatus, string> = {
@@ -26,9 +45,8 @@ const STATUS_CLASSES: Partial<Record<SessionStatus, string>> = {
   CANCELLED: 'app-calendar-event--cancelled',
 };
 
-/** Displayed hours of the day, in minutes since midnight. */
-const DAY_START_MINUTES = 6 * 60;
-const DAY_END_MINUTES = 23 * 60;
+/** Grid of the times picked on the calendar, like its drag snap. */
+const SNAP_MINUTES = 15;
 
 function currentWeek(): Date {
   return startOfWeek(new Date(), { weekStartsOn: 1 });
@@ -58,28 +76,56 @@ function toEvent(session: SessionListItem): CalendarEvent {
   };
 }
 
-/**
- * Accepts only a move (no resize, no creation) that stays on the same day,
- * inside the displayed hours, and does not start in the past.
- */
-function isAllowedChange(change: EventChange): boolean {
-  if (change.kind !== 'move' || !change.event || !change.start || !change.end) {
-    return false;
-  }
-  const start = new Date(change.start.epochMs);
-  const end = new Date(change.end.epochMs);
+/** Inside the opening hours of a single day, and not in the past. */
+function isPlannable(start: Date, end: Date): boolean {
   return (
-    isSameDay(start, change.event.start as Date) &&
     isSameDay(start, end) &&
-    minutesSinceMidnight(start) >= DAY_START_MINUTES &&
-    minutesSinceMidnight(end) <= DAY_END_MINUTES &&
+    minutesSinceMidnight(start) >= OPENING_MINUTES &&
+    minutesSinceMidnight(end) <= CLOSING_MINUTES &&
     start.getTime() >= Date.now()
   );
 }
 
+/**
+ * Accepts a move that stays on the same day, or the selection of a new time range,
+ * both plannable. Resizing is refused: sessions keep their duration.
+ */
+function isAllowedChange(change: EventChange): boolean {
+  if (!change.start || !change.end) {
+    return false;
+  }
+  const start = new Date(change.start.epochMs);
+  const end = new Date(change.end.epochMs);
+  switch (change.kind) {
+    case 'move':
+      return (
+        !!change.event && isSameDay(start, change.event.start as Date) && isPlannable(start, end)
+      );
+    case 'create':
+      return isPlannable(start, end);
+    default:
+      return false;
+  }
+}
+
+/** Start proposed by the « Nouvelle séance » button: the next full hour while the club is open. */
+function nextPlannableHour(now: Date): Date {
+  const next = startOfHour(addHours(now, 1));
+  const minutes = minutesSinceMidnight(next);
+  if (minutes < OPENING_MINUTES) {
+    return addMinutes(startOfDay(next), OPENING_MINUTES);
+  }
+  return minutes + 60 > CLOSING_MINUTES
+    ? addMinutes(startOfDay(addDays(next, 1)), OPENING_MINUTES)
+    : next;
+}
+
+/** Time range of the new session; `end` is set when a range was selected on the calendar. */
+type NewSession = { start: Date; end?: Date };
+
 @Component({
-  imports: [CalTimeGridView, DatePipe, HlmButton, NgIcon],
-  providers: [provideIcons({ lucideChevronLeft, lucideChevronRight })],
+  imports: [CalTimeGridView, DatePipe, HlmButton, NgIcon, SessionCreateDialog],
+  providers: [provideIcons({ lucideChevronLeft, lucideChevronRight, lucidePlus })],
   selector: 'app-sessions',
   templateUrl: './sessions.html',
   // Sessions keep their duration: hide the resize handles of the calendar
@@ -92,14 +138,16 @@ export class Sessions {
 
   protected readonly loadFailed = computed(() => this.sessions.error() !== undefined);
   protected readonly moveFailed = signal(false);
+  /** The range of the session being planned in the dialog, `null` while it is closed. */
+  protected readonly newSession = signal<NewSession | null>(null);
   protected readonly events = computed(() =>
     this.sessions.hasValue() ? this.sessions.value().map(toEvent) : [],
   );
 
   protected readonly statusColors = STATUS_COLORS;
   protected readonly accentColor = CALENDAR_ACCENT_COLOR;
-  protected readonly dayStartMinutes = DAY_START_MINUTES;
-  protected readonly dayEndMinutes = DAY_END_MINUTES;
+  protected readonly dayStartMinutes = OPENING_MINUTES;
+  protected readonly dayEndMinutes = CLOSING_MINUTES;
   protected readonly isAllowedChange = isAllowedChange;
   protected readonly today = new Date();
   /** Monday of the displayed week. */
@@ -113,8 +161,43 @@ export class Sessions {
     this.week.set(currentWeek());
   }
 
+  protected planSession(): void {
+    this.newSession.set({ start: nextPlannableHour(new Date()) });
+  }
+
+  /** A click on an empty time of the calendar plans a session there, unless it is past. */
+  protected planSessionAt(slot: { date: ZonedDateTime }): void {
+    const start = roundToNearestMinutes(new Date(slot.date.epochMs), {
+      nearestTo: SNAP_MINUTES,
+      roundingMethod: 'floor',
+    });
+    if (start.getTime() >= Date.now()) {
+      this.newSession.set({ start });
+    }
+  }
+
+  protected closeNewSession(): void {
+    this.newSession.set(null);
+  }
+
+  protected onSessionCreated(): void {
+    this.sessions.reload();
+  }
+
+  /** A range selected on an empty time plans a new session; a moved session is saved. */
+  protected onEventChanged(change: EventChange): void {
+    if (change.kind === 'create' && change.start && change.end) {
+      this.newSession.set({
+        start: new Date(change.start.epochMs),
+        end: new Date(change.end.epochMs),
+      });
+    } else if (change.kind === 'move') {
+      void this.moveSession(change);
+    }
+  }
+
   /** Shows the new time at once, then saves it; reloads the sessions if the save fails. */
-  protected async moveSession(change: EventChange): Promise<void> {
+  private async moveSession(change: EventChange): Promise<void> {
     if (!change.event || !change.start || !change.end) {
       return;
     }
