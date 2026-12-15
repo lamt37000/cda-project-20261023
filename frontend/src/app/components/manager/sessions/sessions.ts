@@ -11,12 +11,19 @@ import {
   SessionStatus,
 } from '../../../models/session.models';
 import { SessionService } from '../../../services/data/session/session.service';
+import { CALENDAR_ACCENT_COLOR } from '../../../shared/calendar/calendar-theme';
 
 /** The calendar needs hex values, not CSS variables. */
 const STATUS_COLORS: Record<SessionStatus, string> = {
-  PLANNED: '#075ff7',
-  DONE: '#07f763',
-  CANCELLED: '#e83b2e',
+  PLANNED: '#3baa3a',
+  DONE: '#64748b',
+  CANCELLED: '#131f32',
+};
+
+/** Marks of the statuses besides their color (RGAA 3.1), styled in shared/calendar/calendar.css. */
+const STATUS_CLASSES: Partial<Record<SessionStatus, string>> = {
+  DONE: 'app-calendar-event--done',
+  CANCELLED: 'app-calendar-event--cancelled',
 };
 
 /** Displayed hours of the day, in minutes since midnight. */
@@ -45,6 +52,7 @@ function toEvent(session: SessionListItem): CalendarEvent {
     start: new Date(session.startAt),
     end: new Date(session.endAt),
     status: session.status,
+    cssClass: STATUS_CLASSES[session.status],
     // Only upcoming sessions can be rescheduled
     isReadonly: session.status !== 'PLANNED',
   };
@@ -89,6 +97,7 @@ export class Sessions {
   );
 
   protected readonly statusColors = STATUS_COLORS;
+  protected readonly accentColor = CALENDAR_ACCENT_COLOR;
   protected readonly dayStartMinutes = DAY_START_MINUTES;
   protected readonly dayEndMinutes = DAY_END_MINUTES;
   protected readonly isAllowedChange = isAllowedChange;

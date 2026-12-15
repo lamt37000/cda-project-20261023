@@ -165,4 +165,65 @@ describe('Sessions', () => {
       );
     });
   });
+
+  describe('readability (RGAA 3.2)', () => {
+    /** WCAG contrast ratio of two `#rrggbb` colors. */
+    function contrast(a: string, b: string): number {
+      const luminance = (hex: string) => {
+        const [r, g, bl] = [1, 3, 5]
+          .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+          .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+      };
+      const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return (light + 0.05) / (dark + 0.05);
+    }
+
+    const token = (fixture: ComponentFixture<Sessions>, name: string): string =>
+      (fixture.nativeElement.querySelector('cal-time-grid') as HTMLElement).style
+        .getPropertyValue(name)
+        .trim();
+
+    it('uses the brand accent, so the today badge text reaches 4.5:1', async () => {
+      const fixture = await createPage(async () => []);
+
+      expect(token(fixture, '--cal-accent')).toBe('#131f32');
+      expect(contrast(token(fixture, '--cal-accent-ink'), '#131f32')).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it('marks the done and cancelled sessions besides their color (RGAA 3.1)', async () => {
+      const fixture = await createPage(async () => [
+        PILATES,
+        { ...YOGA, id: 4, status: 'DONE' },
+        {
+          ...YOGA,
+          id: 5,
+          status: 'CANCELLED',
+          startAt: '2026-11-10T09:00:00',
+          endAt: '2026-11-10T10:00:00',
+        },
+      ]);
+
+      const classes = Array.from<HTMLElement>(
+        fixture.nativeElement.querySelectorAll('.cal-tg__event'),
+      ).map((event) => event.getAttribute('title')?.split(' · ')[2] + ' ' + event.className);
+
+      expect(classes.find((c) => c.startsWith('Planifiée'))).not.toContain('app-calendar-event');
+      expect(classes.find((c) => c.startsWith('Terminée'))).toContain('app-calendar-event--done');
+      expect(classes.find((c) => c.startsWith('Annulée'))).toContain(
+        'app-calendar-event--cancelled',
+      );
+    });
+
+    it.each(['planned', 'done', 'cancelled'])(
+      'writes the %s sessions with a text contrast of at least 4.5:1',
+      async (status) => {
+        const fixture = await createPage(async () => []);
+
+        const fill = token(fixture, `--cal-event-${status}`);
+        const ink = token(fixture, `--cal-event-${status}-ink`);
+        expect(contrast(fill, ink)).toBeGreaterThanOrEqual(4.5);
+      },
+    );
+  });
 });
