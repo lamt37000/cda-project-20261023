@@ -294,7 +294,10 @@ function buildFilter(
   const params: SqlValue[] = [];
   const text = query?.trim();
   if (text) {
-    conditions.push('(p.last_name LIKE ? OR p.first_name LIKE ? OR p.email LIKE ?)');
+    // "Doe", "Alice Doe" and "Doe Alice" all find Alice Doe.
+    conditions.push(
+      "(p.first_name || ' ' || p.last_name LIKE ? OR p.last_name || ' ' || p.first_name LIKE ? OR p.email LIKE ?)",
+    );
     params.push(`%${text}%`, `%${text}%`, `%${text}%`);
   }
   if (role) {

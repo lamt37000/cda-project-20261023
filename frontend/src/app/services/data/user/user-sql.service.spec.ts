@@ -283,6 +283,14 @@ describe('UserSqlService', () => {
       expect(byEmail.items.map((u) => u.id)).toEqual([1]);
     });
 
+    it('finds users by first and last name, in both orders', async () => {
+      const firstLast = await service.search({ ...ALL, query: 'Alice Doe' });
+      const lastFirst = await service.search({ ...ALL, query: 'doe alice' });
+
+      expect(firstLast.items.map((u) => u.id)).toEqual([8]);
+      expect(lastFirst.items.map((u) => u.id)).toEqual([8]);
+    });
+
     it('filters by role and counts only those users', async () => {
       const coaches = await service.search({ ...ALL, role: 'Coach' });
 
