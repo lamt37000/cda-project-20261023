@@ -27,3 +27,9 @@ export const PERSON_STATUS_LABELS: Record<PersonStatus, string> = {
 };
 
 export const CURRENT_MEMBER_ID = 1;
+
+/**
+ * Codes of the person statuses (table `statuses`, domain PERSON) of the maintenance workers:
+ * « Réparateur » and « Dépanneur ». They do the maintenance of the equipment.
+ */
+export const MAINTENANCE_STATUS_CODES = ['REPAIRER', 'BREAKDOWN'] as const;

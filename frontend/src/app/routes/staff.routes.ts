@@ -66,12 +66,25 @@ export const STAFF_ROUTES: Routes = [
               ),
           },
 
+          {
+            path: 'resources',
+            canMatch: [roleGuard(MANAGEMENT_ROLES)],
+            loadComponent: () =>
+              import('../components/manager/equipment-page/equipment-page').then(
+                (m) => m.EquipmentPage,
+              ),
+          },
+          {
+            // Units of one equipment: `id` is given to the page as an input.
+            path: 'resources/:id',
+            canMatch: [roleGuard(MANAGEMENT_ROLES)],
+            loadComponent: () =>
+              import('../components/manager/equipment-detail-page/equipment-detail-page').then(
+                (m) => m.EquipmentDetailPage,
+              ),
+          },
+
           // Composants pas encore créés : décommenter chaque route quand son composant existe
-          // {
-          //   path: 'resources',
-          //   canMatch: [roleGuard(MANAGEMENT_ROLES)],
-          //   loadComponent: () => import('../components/manager/resources/resources').then((m) => m.Resources), // TODO: à créer
-          // },
           // {
           //   path: 'rooms',
           //   canMatch: [roleGuard(MANAGEMENT_ROLES)],

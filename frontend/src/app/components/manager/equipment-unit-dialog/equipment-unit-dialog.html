@@ -1,0 +1,98 @@
+<dialog
+  #dialog
+  class="bg-card m-auto max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl p-6 shadow-xl backdrop:bg-black/50"
+  aria-labelledby="unit-dialog-title"
+  (close)="closed.emit()"
+>
+  <h2 id="unit-dialog-title" class="mb-4 text-xl font-bold">
+    {{ isEdit() ? "Modifier l'exemplaire" : 'Ajouter des exemplaires' }}
+  </h2>
+
+  <form novalidate class="flex flex-col gap-4" (submit)="save($event)">
+    @if (isEdit()) {
+      <app-input-field
+        inputId="unit-serial-number"
+        label="N° de série"
+        placeholder="BM-300-001"
+        [formField]="unitForm.serialNumber"
+      />
+    } @else {
+      @let count = unitForm.count();
+      @let countInvalid = count.invalid() && count.touched();
+      <div class="flex flex-col gap-2">
+        <label hlmLabel for="unit-count">
+          Nombre d'exemplaires <span aria-hidden="true">*</span>
+        </label>
+        <input
+          hlmInput
+          id="unit-count"
+          type="number"
+          step="1"
+          [formField]="unitForm.count"
+          [forceInvalid]="countInvalid"
+          [attr.aria-describedby]="countInvalid ? 'unit-count-error' : 'unit-count-hint'"
+        />
+        @if (countInvalid) {
+          <p id="unit-count-error" role="alert" class="text-destructive text-sm">
+            {{ count.errors()[0].message }}
+          </p>
+        } @else {
+          <p id="unit-count-hint" class="text-muted-foreground text-sm">
+            Les n° de série sont créés à partir de la référence du matériel, à la suite des
+            derniers.
+          </p>
+        }
+      </div>
+    }
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label hlmLabel for="unit-status">État</label>
+        <select
+          id="unit-status"
+          class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
+          [formField]="unitForm.status"
+        >
+          @for (status of statuses; track status.value) {
+            <option [value]="status.value">{{ status.label }}</option>
+          }
+        </select>
+      </div>
+
+      <app-input-field
+        inputId="unit-purchase-date"
+        label="Date d'achat"
+        type="date"
+        [formField]="unitForm.purchaseDate"
+      />
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label hlmLabel for="unit-room">Salle</label>
+      <select
+        id="unit-room"
+        class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
+        [formField]="unitForm.roomId"
+      >
+        <option value="">Aucune salle</option>
+        @for (room of roomOptions(); track room.id) {
+          <option [value]="room.id">{{ room.label }}</option>
+        }
+      </select>
+    </div>
+
+    @if (saveError(); as message) {
+      <p role="alert" class="text-destructive text-sm">{{ message }}</p>
+    }
+
+    <div class="mt-2 grid grid-cols-2 gap-2">
+      <app-cancel-button [fullWidth]="true" (clicked)="close()" />
+      <app-save-button
+        type="submit"
+        label="Enregistrer"
+        [fullWidth]="true"
+        [loading]="unitForm().submitting()"
+      />
+    </div>
+  </form>
+</dialog>

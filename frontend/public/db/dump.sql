@@ -81,16 +81,26 @@ CREATE TABLE equipment (
   description text,
   reference varchar(50) DEFAULT NULL,
   tags varchar(500) DEFAULT NULL,
-  equipment_status_id INTEGER NOT NULL,
   equipment_type_id INTEGER NOT NULL,
-  quantity INTEGER NOT NULL,
-  purchase_date date DEFAULT NULL,
   is_active BOOLEAN NOT NULL DEFAULT 1,
   created_at datetime NOT NULL,
   updated_at datetime DEFAULT NULL,
   CONSTRAINT uk_equipment_code UNIQUE (code),
-  CONSTRAINT fk_equipment_status FOREIGN KEY (equipment_status_id) REFERENCES equipment_statuses (id),
   CONSTRAINT fk_equipment_type FOREIGN KEY (equipment_type_id) REFERENCES equipment_types (id)
+);
+
+CREATE TABLE equipment_maintenance (
+  id INTEGER PRIMARY KEY NOT NULL,
+  equipment_unit_id INTEGER NOT NULL,
+  maintenance_date date NOT NULL,
+  description text NOT NULL,
+  person_id INTEGER NOT NULL,
+  cost decimal(10,2) DEFAULT NULL,
+  equipment_status_id INTEGER NOT NULL,
+  created_at datetime NOT NULL,
+  CONSTRAINT fk_equipment_maintenance_unit FOREIGN KEY (equipment_unit_id) REFERENCES equipment_units (id),
+  CONSTRAINT fk_equipment_maintenance_person FOREIGN KEY (person_id) REFERENCES persons (id),
+  CONSTRAINT fk_equipment_maintenance_status FOREIGN KEY (equipment_status_id) REFERENCES equipment_statuses (id)
 );
 
 CREATE TABLE equipment_statuses (
@@ -109,6 +119,20 @@ CREATE TABLE equipment_types (
   description text,
   is_active BOOLEAN NOT NULL DEFAULT 1,
   CONSTRAINT uk_equipment_types_code UNIQUE (code)
+);
+
+-- One row per machine or accessory: the equipment table only describes the model.
+CREATE TABLE equipment_units (
+  id INTEGER PRIMARY KEY NOT NULL,
+  equipment_id INTEGER NOT NULL,
+  serial_number varchar(50) NOT NULL,
+  equipment_status_id INTEGER NOT NULL,
+  purchase_date date DEFAULT NULL,
+  created_at datetime NOT NULL,
+  updated_at datetime DEFAULT NULL,
+  CONSTRAINT uk_equipment_units_serial_number UNIQUE (serial_number),
+  CONSTRAINT fk_equipment_units_equipment FOREIGN KEY (equipment_id) REFERENCES equipment (id),
+  CONSTRAINT fk_equipment_units_status FOREIGN KEY (equipment_status_id) REFERENCES equipment_statuses (id)
 );
 
 CREATE TABLE goal_types (
@@ -181,22 +205,23 @@ CREATE TABLE persons (
   date_of_birth date DEFAULT NULL,
   email varchar(128) NOT NULL,
   phone varchar(16) DEFAULT NULL,
+  status_id INTEGER DEFAULT NULL,
   is_active BOOLEAN NOT NULL DEFAULT 1,
   created_at datetime NOT NULL,
   updated_at datetime DEFAULT NULL,
   CONSTRAINT uk_persons_email UNIQUE (email),
-  CONSTRAINT fk_persons_title FOREIGN KEY (title_id) REFERENCES titles (id)
+  CONSTRAINT fk_persons_title FOREIGN KEY (title_id) REFERENCES titles (id),
+  CONSTRAINT fk_persons_status FOREIGN KEY (status_id) REFERENCES statuses (id)
 );
 
 CREATE TABLE room_equipment (
   id INTEGER PRIMARY KEY NOT NULL,
   room_id INTEGER NOT NULL,
-  equipment_id INTEGER NOT NULL,
-  quantity INTEGER NOT NULL,
+  equipment_unit_id INTEGER NOT NULL,
   start_date date NOT NULL,
   end_date date DEFAULT NULL,
   created_at datetime NOT NULL,
-  CONSTRAINT fk_room_equipment_equipment FOREIGN KEY (equipment_id) REFERENCES equipment (id),
+  CONSTRAINT fk_room_equipment_unit FOREIGN KEY (equipment_unit_id) REFERENCES equipment_units (id),
   CONSTRAINT fk_room_equipment_room FOREIGN KEY (room_id) REFERENCES rooms (id)
 );
 
@@ -342,7 +367,9 @@ INSERT INTO statuses (id, code, name, description, domain, is_active) VALUES
   (1, 'CONFIRMED', 'Confirmée', NULL, 'BOOKING', 1),
   (2, 'PENDING', 'En attente', NULL, 'BOOKING', 1),
   (3, 'WAITING', 'Liste d''attente', NULL, 'BOOKING', 1),
-  (4, 'CANCELLED', 'Annulée', NULL, 'BOOKING', 1);
+  (4, 'CANCELLED', 'Annulée', NULL, 'BOOKING', 1),
+  (5, 'REPAIRER', 'Réparateur', 'Répare le matériel de la salle.', 'PERSON', 1),
+  (6, 'BREAKDOWN', 'Dépanneur', 'Intervient en urgence sur le matériel en panne.', 'PERSON', 1);
 
 INSERT INTO security_roles (id, code, name, description, is_system, is_active, created_at, updated_at) VALUES
   (1, 'OWNER', 'Patron', NULL, 1, 1, '2026-01-01 00:00:00', NULL),
@@ -422,6 +449,13 @@ INSERT INTO persons (id, title_id, last_name, first_name, date_of_birth, email, 
   (30, 2, 'Chevalier', 'Laura', '1998-12-14', 'laura.chevalier@mail.fr', '06 00 00 00 30', 1, '2026-01-01 00:00:00', NULL),
   (31, 1, 'Admin', 'Alex', '1984-02-20', 'alex.admin@mail.fr', '06 00 00 00 31', 1, '2026-01-01 00:00:00', NULL);
 
+-- Maintenance workers (statuses domain PERSON): they have no account. Olivier Lambert is inactive.
+INSERT INTO persons (id, title_id, last_name, first_name, date_of_birth, email, phone, status_id, is_active, created_at, updated_at) VALUES
+  (32, 1, 'Roux', 'Bastien', '1980-03-12', 'bastien.roux@mail.fr', '06 00 00 00 32', 5, 1, '2026-01-01 00:00:00', NULL),
+  (33, 2, 'Faure', 'Nadia', '1986-08-21', 'nadia.faure@mail.fr', '06 00 00 00 33', 5, 1, '2026-01-01 00:00:00', NULL),
+  (34, 1, 'André', 'Karim', '1979-05-02', 'karim.andre@mail.fr', '06 00 00 00 34', 6, 1, '2026-01-01 00:00:00', NULL),
+  (35, 1, 'Lambert', 'Olivier', '1990-11-30', 'olivier.lambert@mail.fr', '06 00 00 00 35', 6, 0, '2026-01-01 00:00:00', NULL);
+
 -- Every seeded account uses the test password "Kinetik2026!" (PBKDF2-SHA256, see
 -- src/app/services/auth/password-hasher.ts). Paul Leroy (user 5) is inactive.
 -- '!' is not a valid hash: seed accounts cannot sign in.
@@ -499,21 +533,82 @@ INSERT INTO user_security_roles (id, user_id, security_role_id, assigned_at, ass
   (29, 29, 2, '2026-01-01 00:00:00', NULL),
   (30, 30, 3, '2026-01-01 00:00:00', NULL);
 
-INSERT INTO equipment (id, code, name, description, reference, tags, equipment_status_id, equipment_type_id, quantity, purchase_date, is_active, created_at, updated_at) VALUES
-  (1, 'MAT-01', 'Tapis de course', 'Tapis de course électrique.', 'TC-2000', '["cardio"]', 1, 1, 12, '2024-02-10', 1, '2026-01-01 00:00:00', NULL),
-  (2, 'MAT-02', 'Rameur', 'Rameur à résistance magnétique.', 'RM-450', '["cardio"]', 1, 1, 6, '2024-03-18', 1, '2026-01-01 00:00:00', NULL),
-  (3, 'MAT-03', 'Kettlebell', 'Kettlebell en fonte de 12 kg.', 'KB-12', '["force"]', 1, 2, 20, '2023-11-05', 1, '2026-01-01 00:00:00', NULL),
-  (4, 'MAT-04', 'Corde à sauter', 'Corde à sauter réglable.', 'CS-01', '["cardio"]', 2, 3, 15, '2023-09-21', 1, '2026-01-01 00:00:00', NULL),
-  (5, 'MAT-05', 'Tapis de yoga', 'Tapis antidérapant.', 'TY-10', '["souplesse"]', 1, 3, 25, '2024-06-01', 1, '2026-01-01 00:00:00', NULL),
-  (6, 'MAT-06', 'Banc de musculation', 'Banc réglable.', 'BM-300', '["force"]', 3, 2, 4, '2022-05-12', 1, '2026-01-01 00:00:00', NULL);
+INSERT INTO equipment (id, code, name, description, reference, tags, equipment_type_id, is_active, created_at, updated_at) VALUES
+  (1, 'MAT-01', 'Tapis de course', 'Tapis de course électrique.', 'TC-2000', '["cardio"]', 1, 1, '2026-01-01 00:00:00', NULL),
+  (2, 'MAT-02', 'Rameur', 'Rameur à résistance magnétique.', 'RM-450', '["cardio"]', 1, 1, '2026-01-01 00:00:00', NULL),
+  (3, 'MAT-03', 'Kettlebell', 'Kettlebell en fonte de 12 kg.', 'KB-12', '["force"]', 2, 1, '2026-01-01 00:00:00', NULL),
+  (4, 'MAT-04', 'Corde à sauter', 'Corde à sauter réglable.', 'CS-01', '["cardio"]', 3, 1, '2026-01-01 00:00:00', NULL),
+  (5, 'MAT-05', 'Tapis de yoga', 'Tapis antidérapant.', 'TY-10', '["souplesse"]', 3, 1, '2026-01-01 00:00:00', NULL),
+  (6, 'MAT-06', 'Banc de musculation', 'Banc réglable.', 'BM-300', '["force"]', 2, 1, '2026-01-01 00:00:00', NULL);
 
--- The "Banc de musculation" is not assigned to any room.
-INSERT INTO room_equipment (id, room_id, equipment_id, quantity, start_date, end_date, created_at) VALUES
-  (1, 3, 1, 12, '2024-02-10', NULL, '2026-01-01 00:00:00'),
-  (2, 3, 2, 6, '2024-03-18', NULL, '2026-01-01 00:00:00'),
-  (3, 1, 3, 20, '2023-11-05', NULL, '2026-01-01 00:00:00'),
-  (4, 1, 4, 15, '2023-09-21', NULL, '2026-01-01 00:00:00'),
-  (5, 2, 5, 25, '2024-06-01', NULL, '2026-01-01 00:00:00');
+-- 28 units: the rope CS-01-005 is to repair, the bench BM-300-004 is broken.
+INSERT INTO equipment_units (id, equipment_id, serial_number, equipment_status_id, purchase_date, created_at, updated_at) VALUES
+  (1, 1, 'TC-2000-001', 1, '2024-02-10', '2026-01-01 00:00:00', NULL),
+  (2, 1, 'TC-2000-002', 1, '2024-02-10', '2026-01-01 00:00:00', NULL),
+  (3, 1, 'TC-2000-003', 1, '2024-02-10', '2026-01-01 00:00:00', NULL),
+  (4, 1, 'TC-2000-004', 1, '2024-02-10', '2026-01-01 00:00:00', NULL),
+  (5, 2, 'RM-450-001', 1, '2024-03-18', '2026-01-01 00:00:00', NULL),
+  (6, 2, 'RM-450-002', 1, '2024-03-18', '2026-01-01 00:00:00', NULL),
+  (7, 2, 'RM-450-003', 1, '2024-03-18', '2026-01-01 00:00:00', NULL),
+  (8, 3, 'KB-12-001', 1, '2023-11-05', '2026-01-01 00:00:00', NULL),
+  (9, 3, 'KB-12-002', 1, '2023-11-05', '2026-01-01 00:00:00', NULL),
+  (10, 3, 'KB-12-003', 1, '2023-11-05', '2026-01-01 00:00:00', NULL),
+  (11, 3, 'KB-12-004', 1, '2023-11-05', '2026-01-01 00:00:00', NULL),
+  (12, 3, 'KB-12-005', 1, '2023-11-05', '2026-01-01 00:00:00', NULL),
+  (13, 3, 'KB-12-006', 1, '2023-11-05', '2026-01-01 00:00:00', NULL),
+  (14, 4, 'CS-01-001', 1, '2023-09-21', '2026-01-01 00:00:00', NULL),
+  (15, 4, 'CS-01-002', 1, '2023-09-21', '2026-01-01 00:00:00', NULL),
+  (16, 4, 'CS-01-003', 1, '2023-09-21', '2026-01-01 00:00:00', NULL),
+  (17, 4, 'CS-01-004', 1, '2023-09-21', '2026-01-01 00:00:00', NULL),
+  (18, 4, 'CS-01-005', 2, '2023-09-21', '2026-01-01 00:00:00', NULL),
+  (19, 5, 'TY-10-001', 1, '2024-06-01', '2026-01-01 00:00:00', NULL),
+  (20, 5, 'TY-10-002', 1, '2024-06-01', '2026-01-01 00:00:00', NULL),
+  (21, 5, 'TY-10-003', 1, '2024-06-01', '2026-01-01 00:00:00', NULL),
+  (22, 5, 'TY-10-004', 1, '2024-06-01', '2026-01-01 00:00:00', NULL),
+  (23, 5, 'TY-10-005', 1, '2024-06-01', '2026-01-01 00:00:00', NULL),
+  (24, 5, 'TY-10-006', 1, '2024-06-01', '2026-01-01 00:00:00', NULL),
+  (25, 6, 'BM-300-001', 1, '2022-05-12', '2026-01-01 00:00:00', NULL),
+  (26, 6, 'BM-300-002', 1, '2022-05-12', '2026-01-01 00:00:00', NULL),
+  (27, 6, 'BM-300-003', 1, '2022-05-12', '2026-01-01 00:00:00', NULL),
+  (28, 6, 'BM-300-004', 3, '2022-05-12', '2026-01-01 00:00:00', NULL);
+
+-- Maintenance done by the repairers (32, 33) and the breakdown worker (34).
+-- equipment_status_id: state of the unit after the maintenance.
+INSERT INTO equipment_maintenance (id, equipment_unit_id, maintenance_date, description, person_id, cost, equipment_status_id, created_at) VALUES
+  (1, 1, '2026-06-15', 'Graissage de la bande et contrôle du moteur.', 32, 120.00, 1, '2026-06-15 10:00:00'),
+  (2, 18, '2026-10-02', 'Poignée cassée : pièce commandée.', 34, NULL, 2, '2026-10-02 18:30:00'),
+  (3, 28, '2026-11-20', 'Vérin hors service, réparation impossible.', 33, 80.00, 3, '2026-11-20 09:15:00');
+
+-- Room of each unit. The broken bench BM-300-004 left the main room after its maintenance (end_date).
+INSERT INTO room_equipment (id, room_id, equipment_unit_id, start_date, end_date, created_at) VALUES
+  (1, 3, 1, '2024-02-10', NULL, '2026-01-01 00:00:00'),
+  (2, 3, 2, '2024-02-10', NULL, '2026-01-01 00:00:00'),
+  (3, 3, 3, '2024-02-10', NULL, '2026-01-01 00:00:00'),
+  (4, 3, 4, '2024-02-10', NULL, '2026-01-01 00:00:00'),
+  (5, 3, 5, '2024-03-18', NULL, '2026-01-01 00:00:00'),
+  (6, 3, 6, '2024-03-18', NULL, '2026-01-01 00:00:00'),
+  (7, 3, 7, '2024-03-18', NULL, '2026-01-01 00:00:00'),
+  (8, 1, 8, '2023-11-05', NULL, '2026-01-01 00:00:00'),
+  (9, 1, 9, '2023-11-05', NULL, '2026-01-01 00:00:00'),
+  (10, 1, 10, '2023-11-05', NULL, '2026-01-01 00:00:00'),
+  (11, 1, 11, '2023-11-05', NULL, '2026-01-01 00:00:00'),
+  (12, 1, 12, '2023-11-05', NULL, '2026-01-01 00:00:00'),
+  (13, 1, 13, '2023-11-05', NULL, '2026-01-01 00:00:00'),
+  (14, 1, 14, '2023-09-21', NULL, '2026-01-01 00:00:00'),
+  (15, 1, 15, '2023-09-21', NULL, '2026-01-01 00:00:00'),
+  (16, 1, 16, '2023-09-21', NULL, '2026-01-01 00:00:00'),
+  (17, 1, 17, '2023-09-21', NULL, '2026-01-01 00:00:00'),
+  (18, 1, 18, '2023-09-21', NULL, '2026-01-01 00:00:00'),
+  (19, 2, 19, '2024-06-01', NULL, '2026-01-01 00:00:00'),
+  (20, 2, 20, '2024-06-01', NULL, '2026-01-01 00:00:00'),
+  (21, 2, 21, '2024-06-01', NULL, '2026-01-01 00:00:00'),
+  (22, 2, 22, '2024-06-01', NULL, '2026-01-01 00:00:00'),
+  (23, 2, 23, '2024-06-01', NULL, '2026-01-01 00:00:00'),
+  (24, 2, 24, '2024-06-01', NULL, '2026-01-01 00:00:00'),
+  (25, 3, 25, '2022-05-12', NULL, '2026-01-01 00:00:00'),
+  (26, 3, 26, '2022-05-12', NULL, '2026-01-01 00:00:00'),
+  (27, 3, 27, '2022-05-12', NULL, '2026-01-01 00:00:00'),
+  (28, 3, 28, '2022-05-12', '2026-11-20', '2026-01-01 00:00:00');
 
 INSERT INTO goals (id, person_id, equipment_id, goal_type_id, value, created_at, updated_at) VALUES
   (1, 1, NULL, 1, 3.00, '2026-11-01 00:00:00', NULL);

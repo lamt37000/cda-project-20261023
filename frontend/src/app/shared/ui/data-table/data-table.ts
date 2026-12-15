@@ -33,11 +33,23 @@ export type DataTableLink = {
   queryParams?: Record<string, string>;
 };
 
+/**
+ * An icon button shown on each row, before the edit and delete buttons.
+ * The page that uses the table registers the icon with `provideIcons`.
+ */
+export type DataTableAction<T> = {
+  icon: string;
+  /** Accessible label of the button, e.g. `Salles de Rameur`. */
+  label: (row: T) => string;
+  run: (row: T) => void;
+};
+
 export type DataTableColumn<T extends object> = ColumnDef<typeof features, T> & {
   style?: DataTableColumnStyle;
 };
 
-const TONE_CLASSES: Record<DataTableTone, string> = {
+/** Tailwind classes of a badge of each tone (also used for badges built by a page). */
+export const TONE_CLASSES: Record<DataTableTone, string> = {
   success: 'bg-brand-lime-light text-success',
   warning: 'bg-warning-light text-warning',
   danger: 'bg-destructive-light text-destructive',
@@ -62,6 +74,8 @@ export class DataTable<T extends object> {
   /** Accessible label of the delete button of a row. No delete button when not set. */
   readonly deleteLabel = input<(row: T) => string>();
   readonly delete = output<T>();
+  /** Other buttons of each row. */
+  readonly actions = input<DataTableAction<T>[]>([]);
 
   protected readonly table = injectTable(() => ({
     features,
@@ -69,7 +83,9 @@ export class DataTable<T extends object> {
     data: this.data(),
   }));
 
-  protected readonly hasActions = computed(() => !!this.editLabel() || !!this.deleteLabel());
+  protected readonly hasActions = computed(
+    () => !!this.editLabel() || !!this.deleteLabel() || this.actions().length > 0,
+  );
   protected readonly columnCount = computed(
     () => this.columns().length + (this.hasActions() ? 1 : 0),
   );

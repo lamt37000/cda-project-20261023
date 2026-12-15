@@ -70,6 +70,19 @@
             @if (hasActions()) {
               <td hlmTd class="px-6">
                 <span class="flex gap-1">
+                  @for (action of actions(); track action.icon) {
+                    <button
+                      hlmBtn
+                      variant="ghost"
+                      size="icon-sm"
+                      type="button"
+                      class="text-muted-foreground"
+                      [attr.aria-label]="action.label(row.original)"
+                      (click)="action.run(row.original)"
+                    >
+                      <ng-icon [name]="action.icon" size="16" aria-hidden="true" />
+                    </button>
+                  }
                   @if (editLabel(); as label) {
                     <button
                       hlmBtn

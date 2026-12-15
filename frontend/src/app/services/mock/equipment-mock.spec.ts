@@ -21,12 +21,7 @@ describe('EquipmentMock', () => {
       name: 'Haltère',
       description: 'Haltère de 5 kg.',
       reference: 'HA-5',
-      tags: ['force'],
       type: 'STRENGTH',
-      status: 'GOOD',
-      quantity: 10,
-      purchaseDate: '2026-01-01',
-      roomId: null,
     });
 
     expect(service.items().length).toBe(before + 1);
