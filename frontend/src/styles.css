@@ -7,6 +7,9 @@
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
 @import '@fontsource-variable/inter';
 
+/* Readability of the calendars (angular-calendar) */
+@import './app/shared/calendar/calendar.css';
+
 /*
  * KINETIK graphic charter (Figma: "CDA - wire frame with Design System", Design System frame).
  * Figma variable names are kept in the comments to ease the mapping.

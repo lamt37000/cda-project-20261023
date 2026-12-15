@@ -12,6 +12,7 @@ const SESSIONS: Session[] = [
     startDatetime: '2026-11-09T09:00:00',
     endDatetime: '2026-11-09T10:00:00',
     capacity: 12,
+    cancelledAt: null,
     status: 'PLANNED',
   },
   {
@@ -22,6 +23,7 @@ const SESSIONS: Session[] = [
     startDatetime: '2026-11-09T12:30:00',
     endDatetime: '2026-11-09T13:30:00',
     capacity: 12,
+    cancelledAt: null,
     status: 'PLANNED',
   },
   {
@@ -32,6 +34,7 @@ const SESSIONS: Session[] = [
     startDatetime: '2026-11-09T18:00:00',
     endDatetime: '2026-11-09T19:00:00',
     capacity: 3,
+    cancelledAt: null,
     status: 'PLANNED',
   },
   {
@@ -42,6 +45,7 @@ const SESSIONS: Session[] = [
     startDatetime: '2026-11-11T17:00:00',
     endDatetime: '2026-11-11T18:00:00',
     capacity: 15,
+    cancelledAt: null,
     status: 'PLANNED',
   },
   {
@@ -52,6 +56,7 @@ const SESSIONS: Session[] = [
     startDatetime: '2026-10-30T09:00:00',
     endDatetime: '2026-10-30T10:00:00',
     capacity: 12,
+    cancelledAt: null,
     status: 'DONE',
   },
   {
@@ -62,6 +67,7 @@ const SESSIONS: Session[] = [
     startDatetime: '2026-10-30T17:00:00',
     endDatetime: '2026-10-30T18:00:00',
     capacity: 15,
+    cancelledAt: null,
     status: 'DONE',
   },
 ];

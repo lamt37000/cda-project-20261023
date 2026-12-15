@@ -1,12 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {
-  provideCalendar,
-  withDateAdapter,
-  withDefaults,
-} from '@ascentsparksoftware/angular-calendar';
-import { provideDateFnsAdapter } from '@ascentsparksoftware/angular-calendar/date-fns';
 import { SessionListItem } from '../../../models/session.models';
 import { SessionService } from '../../../services/data/session/session.service';
+import { provideAppCalendar } from '../../../shared/calendar/calendar.providers';
 import { Sessions } from './sessions';
 
 const YOGA: SessionListItem = {
@@ -18,17 +13,22 @@ const YOGA: SessionListItem = {
   status: 'PLANNED',
 };
 
+/** In the future of the fake "now" (Wednesday 11 November 2026, 10:00). */
+const PILATES: SessionListItem = {
+  id: 3,
+  startAt: '2026-11-12T18:00:00',
+  endAt: '2026-11-12T19:00:00',
+  courseTitle: 'Pilates',
+  room: 'Salle 1',
+  status: 'PLANNED',
+};
+
 async function createPage(
   getAll: () => Promise<SessionListItem[]>,
+  update: SessionService['update'] = vi.fn(),
 ): Promise<ComponentFixture<Sessions>> {
   TestBed.configureTestingModule({
-    providers: [
-      { provide: SessionService, useValue: { getAll } },
-      provideCalendar(
-        withDateAdapter(provideDateFnsAdapter()),
-        withDefaults({ locale: 'fr', weekStartsOn: 1 }),
-      ),
-    ],
+    providers: [{ provide: SessionService, useValue: { getAll, update } }, provideAppCalendar()],
   });
   const fixture = TestBed.createComponent(Sessions);
   await fixture.whenStable();
@@ -47,6 +47,23 @@ async function click(fixture: ComponentFixture<Sessions>, label: string): Promis
     ?.click();
   await fixture.whenStable();
 }
+
+/** Drags an event with the keyboard: grab, press each key, then drop. */
+async function dragWithKeyboard(
+  fixture: ComponentFixture<Sessions>,
+  course: string,
+  keys: { key: string; shiftKey?: boolean }[],
+): Promise<void> {
+  const events = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.cal-tg__event'));
+  const event = events.find((element) => element.getAttribute('title')?.startsWith(course));
+  for (const init of [{ key: 'Enter' }, ...keys, { key: 'Enter' }]) {
+    event?.dispatchEvent(new KeyboardEvent('keydown', { ...init, bubbles: true }));
+    fixture.detectChanges();
+  }
+  await fixture.whenStable();
+}
+
+const ONE_HOUR_DOWN = Array.from({ length: 4 }, () => ({ key: 'ArrowDown' }));
 
 describe('Sessions', () => {
   beforeEach(() => {
@@ -89,5 +106,124 @@ describe('Sessions', () => {
     const fixture = await createPage(() => Promise.reject(new Error('failed')));
 
     expect(fixture.nativeElement.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  describe('drag and drop', () => {
+    it('moves a planned session to another time of the same day and saves it', async () => {
+      const update = vi.fn<SessionService['update']>();
+      const fixture = await createPage(async () => [PILATES], update);
+
+      await dragWithKeyboard(fixture, 'Pilates', ONE_HOUR_DOWN);
+
+      expect(update).toHaveBeenCalledExactlyOnceWith(3, {
+        startDatetime: '2026-11-12T19:00:00',
+        endDatetime: '2026-11-12T20:00:00',
+      });
+      expect(eventTooltips(fixture)).toEqual(['Pilates · Salle 1 · Planifiée · 19:00–20:00']);
+      expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
+    });
+
+    it('does not move a session that is done or cancelled', async () => {
+      const update = vi.fn<SessionService['update']>();
+      const fixture = await createPage(async () => [{ ...PILATES, status: 'DONE' }], update);
+
+      await dragWithKeyboard(fixture, 'Pilates', ONE_HOUR_DOWN);
+
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it('does not move a session into the past', async () => {
+      const update = vi.fn<SessionService['update']>();
+      const fixture = await createPage(async () => [YOGA], update);
+
+      await dragWithKeyboard(fixture, 'Yoga', ONE_HOUR_DOWN);
+
+      expect(update).not.toHaveBeenCalled();
+      expect(eventTooltips(fixture)).toEqual(['Yoga · Salle 2 · Planifiée · 12:30–13:30']);
+    });
+
+    it('keeps the duration of the session (no resize)', async () => {
+      const update = vi.fn<SessionService['update']>();
+      const fixture = await createPage(async () => [PILATES], update);
+
+      await dragWithKeyboard(fixture, 'Pilates', [{ key: 'ArrowDown', shiftKey: true }]);
+
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it('restores the previous time and displays an error when the save fails', async () => {
+      const getAll = vi.fn(async () => [PILATES]);
+      const fixture = await createPage(getAll, () => Promise.reject(new Error('failed')));
+
+      await dragWithKeyboard(fixture, 'Pilates', ONE_HOUR_DOWN);
+      await fixture.whenStable();
+
+      expect(getAll).toHaveBeenCalledTimes(2);
+      expect(eventTooltips(fixture)).toEqual(['Pilates · Salle 1 · Planifiée · 18:00–19:00']);
+      expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
+        'Impossible de déplacer la séance',
+      );
+    });
+  });
+
+  describe('readability (RGAA 3.2)', () => {
+    /** WCAG contrast ratio of two `#rrggbb` colors. */
+    function contrast(a: string, b: string): number {
+      const luminance = (hex: string) => {
+        const [r, g, bl] = [1, 3, 5]
+          .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+          .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+      };
+      const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return (light + 0.05) / (dark + 0.05);
+    }
+
+    const token = (fixture: ComponentFixture<Sessions>, name: string): string =>
+      (fixture.nativeElement.querySelector('cal-time-grid') as HTMLElement).style
+        .getPropertyValue(name)
+        .trim();
+
+    it('uses the brand accent, so the today badge text reaches 4.5:1', async () => {
+      const fixture = await createPage(async () => []);
+
+      expect(token(fixture, '--cal-accent')).toBe('#131f32');
+      expect(contrast(token(fixture, '--cal-accent-ink'), '#131f32')).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it('marks the done and cancelled sessions besides their color (RGAA 3.1)', async () => {
+      const fixture = await createPage(async () => [
+        PILATES,
+        { ...YOGA, id: 4, status: 'DONE' },
+        {
+          ...YOGA,
+          id: 5,
+          status: 'CANCELLED',
+          startAt: '2026-11-10T09:00:00',
+          endAt: '2026-11-10T10:00:00',
+        },
+      ]);
+
+      const classes = Array.from<HTMLElement>(
+        fixture.nativeElement.querySelectorAll('.cal-tg__event'),
+      ).map((event) => event.getAttribute('title')?.split(' · ')[2] + ' ' + event.className);
+
+      expect(classes.find((c) => c.startsWith('Planifiée'))).not.toContain('app-calendar-event');
+      expect(classes.find((c) => c.startsWith('Terminée'))).toContain('app-calendar-event--done');
+      expect(classes.find((c) => c.startsWith('Annulée'))).toContain(
+        'app-calendar-event--cancelled',
+      );
+    });
+
+    it.each(['planned', 'done', 'cancelled'])(
+      'writes the %s sessions with a text contrast of at least 4.5:1',
+      async (status) => {
+        const fixture = await createPage(async () => []);
+
+        const fill = token(fixture, `--cal-event-${status}`);
+        const ink = token(fixture, `--cal-event-${status}-ink`);
+        expect(contrast(fill, ink)).toBeGreaterThanOrEqual(4.5);
+      },
+    );
   });
 });

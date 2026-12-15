@@ -1,0 +1,53 @@
+/*
+ * Readability of the calendars (angular-calendar), shared by every page that shows one.
+ * Contrast (RGAA 3.2) is computed by the library from the colors it receives;
+ * these rules enlarge the texts, which are 10-11 px by default, and make the focus visible
+ * (RGAA 10.7). Sizes stay in rem so the texts follow the browser zoom (RGAA 10.4).
+ *
+ * The library styles are encapsulated (`.cal-tg__event[_ngcontent-…]`):
+ * the `:root cal-time-grid` prefix gives these rules a higher specificity.
+ */
+
+:root cal-time-grid {
+  /* Taller hours: a one-hour session shows three lines of text */
+  --cal-tg-hour: 4rem;
+}
+
+:root cal-time-grid .cal-tg__event,
+:root cal-time-grid .cal-tg__chip {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+:root cal-time-grid .cal-tg__event {
+  padding: 0.25rem 0.5rem;
+}
+
+/* Hours and day names: muted 10 px texts by default */
+:root cal-time-grid .cal-tg__tick-label,
+:root cal-time-grid .cal-tg__allday-gutter,
+:root cal-time-grid .cal-tg__colhead-wd {
+  font-size: 0.75rem;
+  color: var(--cal-ink-700);
+}
+
+/* The default ring is the accent at 42 % opacity: too faint on the colored sessions */
+:root cal-time-grid .cal-tg__event:focus-visible,
+:root cal-time-grid .cal-tg__chip:focus-visible,
+:root cal-time-grid .cal-tg__col:focus-visible {
+  outline: 2px solid var(--cal-ink);
+  outline-offset: 2px;
+}
+
+/*
+ * Status markers that do not rely on color (RGAA 3.1): visible even when the title of a
+ * short session is cut. Set them with the `cssClass` of the calendar event.
+ */
+:root cal-time-grid .cal-tg__event.app-calendar-event--cancelled {
+  text-decoration: line-through;
+}
+
+:root cal-time-grid .cal-tg__event.app-calendar-event--done {
+  font-style: italic;
+}

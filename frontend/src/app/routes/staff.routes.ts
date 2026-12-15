@@ -1,19 +1,8 @@
 import { Routes } from '@angular/router';
-import {
-  CalCalendarIntl,
-  provideCalendar,
-  withDateAdapter,
-  withDefaults,
-} from '@ascentsparksoftware/angular-calendar';
-import { provideDateFnsAdapter } from '@ascentsparksoftware/angular-calendar/date-fns';
 import { Dashboard } from '../components/manager/dashboard/dashboard';
 import { ManagersCoach } from '../components/Shared/FormBase/managers-coach/managers-coach';
 import { MANAGEMENT_ROLES, roleGuard } from '../guards/role.guard';
-
-/** Fixed words of the calendar; dates and times already follow the locale. */
-class FrenchCalendarIntl extends CalCalendarIntl {
-  override allDay = 'Journée';
-}
+import { provideAppCalendar } from '../shared/calendar/calendar.providers';
 
 export const STAFF_ROUTES: Routes = [
   {
@@ -47,14 +36,7 @@ export const STAFF_ROUTES: Routes = [
           {
             path: 'sessions',
             canMatch: [roleGuard(MANAGEMENT_ROLES)],
-            // Provided here, not in app.config.ts, to keep the calendar out of the initial bundle
-            providers: [
-              provideCalendar(
-                withDateAdapter(provideDateFnsAdapter()),
-                withDefaults({ locale: 'fr', weekStartsOn: 1 }),
-              ),
-              { provide: CalCalendarIntl, useClass: FrenchCalendarIntl },
-            ],
+            providers: [provideAppCalendar()],
             loadComponent: () =>
               import('../components/manager/sessions/sessions').then((m) => m.Sessions),
           },
