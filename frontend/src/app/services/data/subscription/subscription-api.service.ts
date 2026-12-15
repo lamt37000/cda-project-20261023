@@ -15,8 +15,11 @@ export class SubscriptionApiService extends SubscriptionService {
   private readonly http = inject(HttpClient);
   private readonly url = `${inject(API_BASE_URL)}/subscriptions`;
 
-  search({ page, pageSize }: SubscriptionSearch): Promise<Page<Subscription>> {
-    const params = new HttpParams().set('page', page).set('pageSize', pageSize);
+  search({ page, pageSize, activeOnly }: SubscriptionSearch): Promise<Page<Subscription>> {
+    let params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    if (activeOnly) {
+      params = params.set('activeOnly', true);
+    }
     return firstValueFrom(this.http.get<Page<Subscription>>(this.url, { params }));
   }
 

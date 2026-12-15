@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Route, UrlTree } from '@angular/router';
 import { Auth } from '../services/auth/auth';
-import { guestGuard, roleGuard } from './role.guard';
+import { anonymousGuard, guestGuard, roleGuard } from './role.guard';
 
 describe('role guards', () => {
   let finishCheck: () => void;
@@ -36,6 +36,18 @@ describe('role guards', () => {
     auth.hasAnyRole.mockReturnValue(false);
     finishCheck();
     expect(await run(roleGuard(['MANAGER']))).toBe(false);
+  });
+
+  it('lets a signed-in user fall through the anonymous pages to their space', async () => {
+    const result = run(anonymousGuard);
+    finishCheck();
+    expect(await result).toBe(false);
+  });
+
+  it('opens the anonymous pages to a visitor', async () => {
+    auth.user = () => null;
+    finishCheck();
+    expect(await run(anonymousGuard)).toBe(true);
   });
 
   it('sends a signed-in user away from the guest pages once the session is checked', async () => {

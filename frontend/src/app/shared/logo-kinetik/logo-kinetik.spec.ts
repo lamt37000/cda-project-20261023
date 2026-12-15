@@ -31,6 +31,11 @@ describe('LogoKinetik', () => {
     expect(query('span')?.classList).toContain(nameClass);
   });
 
+  it('gives screen readers the whole name, not the visible "INETIK"', () => {
+    expect(query('span')?.getAttribute('aria-hidden')).toBe('true');
+    expect(query('.sr-only')?.textContent).toBe('Kinetik');
+  });
+
   it('hides the name when showName is false', async () => {
     fixture.componentRef.setInput('showName', false);
     await fixture.whenStable();

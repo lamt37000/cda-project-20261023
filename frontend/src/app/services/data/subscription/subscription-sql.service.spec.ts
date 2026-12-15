@@ -57,6 +57,15 @@ describe('SubscriptionSqlService', () => {
     expect(page.items.map((s) => s.code)).toEqual(['ABO-1AN']);
   });
 
+  it('lists only the active subscriptions when asked', async () => {
+    await service.update(2, { isActive: false });
+
+    const page = await service.search({ page: 1, pageSize: 10, activeOnly: true });
+
+    expect(page.total).toBe(2);
+    expect(page.items.map((s) => s.code)).toEqual(['ABO-Mois', 'ABO-1AN']);
+  });
+
   it('returns undefined for an unknown id', async () => {
     expect(await service.getById(999)).toBeUndefined();
   });

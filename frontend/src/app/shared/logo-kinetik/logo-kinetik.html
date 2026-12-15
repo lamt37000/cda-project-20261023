@@ -11,10 +11,13 @@
   </svg>
 
   @if (showName()) {
+    <!-- The K is the symbol: screen readers get the whole name instead of "INETIK" -->
     <span
       class="font-extrabold tracking-[0.5px] text-[var(--kinetik-logo-color,white)]"
       [class]="sizeClasses().name"
+      aria-hidden="true"
       >INETIK</span
     >
+    <span class="sr-only">Kinetik</span>
   }
 </div>

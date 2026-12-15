@@ -89,6 +89,10 @@ All text/background pairs above meet WCAG AA (≥ 4.5:1). Differences from Figma
 - **Input borders** (`bordure` on white, 1.23:1) are below the 3:1 non-text contrast of WCAG 1.4.11. They are kept as in Figma until the design team reviews them.
 - **Citron on white** (1.38:1) must never be used for text or as the only indicator of meaning. Use it as a background with `nuit` text.
 - **No dark theme:** Figma does not define one, so there is no `.dark` palette.
+- **Focus on a `nuit` background:** the spartan focus ring (`ring` = `nuit2`) is invisible on `nuit` (1.16:1). Links and buttons on a dark background add `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-brand-lime` (12:1). `outline-solid` is needed on spartan buttons, whose `outline-none` otherwise keeps the outline style at `none`.
+- **Landing page scale (to be validated):** the public landing page uses a larger scale than the Figma charter to look like a marketing page: section titles `text-3xl md:text-4xl` (instead of 24 px), sections `py-20 md:py-28`, hero title up to `text-6xl`. The rest of the application keeps the charter scale.
+- **Hero veil:** flat `bg-brand-night/80` below `lg`, left-to-right gradient from `lg` (95 % → 80 % at 60 % → 55 %). The hero text stays in `max-w-2xl`, where the veil is at least 75 % opaque, which keeps white text above 7:1 even on a white pixel. Do not widen that container without checking the contrast again.
+- **Smooth scrolling:** only the public landing page scrolls smoothly to its anchors (`html:has(app-landing)` in `styles.css`), and only when the user does not ask for reduced motion. The rest of the application keeps instant scrolling.
 
 ## Rules for contributors
 
