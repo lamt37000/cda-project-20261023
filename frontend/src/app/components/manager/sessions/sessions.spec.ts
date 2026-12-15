@@ -1,12 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {
-  provideCalendar,
-  withDateAdapter,
-  withDefaults,
-} from '@ascentsparksoftware/angular-calendar';
-import { provideDateFnsAdapter } from '@ascentsparksoftware/angular-calendar/date-fns';
 import { SessionListItem } from '../../../models/session.models';
 import { SessionService } from '../../../services/data/session/session.service';
+import { provideAppCalendar } from '../../../shared/calendar/calendar.providers';
 import { Sessions } from './sessions';
 
 const YOGA: SessionListItem = {
@@ -22,13 +17,7 @@ async function createPage(
   getAll: () => Promise<SessionListItem[]>,
 ): Promise<ComponentFixture<Sessions>> {
   TestBed.configureTestingModule({
-    providers: [
-      { provide: SessionService, useValue: { getAll } },
-      provideCalendar(
-        withDateAdapter(provideDateFnsAdapter()),
-        withDefaults({ locale: 'fr', weekStartsOn: 1 }),
-      ),
-    ],
+    providers: [{ provide: SessionService, useValue: { getAll } }, provideAppCalendar()],
   });
   const fixture = TestBed.createComponent(Sessions);
   await fixture.whenStable();
