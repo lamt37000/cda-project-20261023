@@ -424,6 +424,22 @@ describe('Sessions', () => {
       expect(dialog(fixture)).toBeUndefined();
     });
 
+    it('opens nothing while the sessions failed to load', async () => {
+      const getById = vi.fn(async () => PILATES_SESSION);
+      const fixture = await createPage(
+        async () => {
+          throw new Error('offline');
+        },
+        vi.fn(),
+        getById,
+      );
+
+      await clickSession(fixture, 3);
+
+      expect(getById).not.toHaveBeenCalled();
+      expect(dialog(fixture)).toBeUndefined();
+    });
+
     it('edits the focused session with F2, since Enter moves it', async () => {
       const getById = vi.fn(async () => PILATES_SESSION);
       const fixture = await createPage(async () => [PILATES], vi.fn(), getById);

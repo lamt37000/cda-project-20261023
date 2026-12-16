@@ -19,6 +19,7 @@ import {
   CLOSING_MINUTES,
   OPENING_MINUTES,
   Session,
+  SessionFormOptions,
   SessionInput,
 } from '../../../models/session.models';
 import {
@@ -31,6 +32,9 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 
 /** Until a course is chosen, the end time follows this duration. */
 const DEFAULT_DURATION_MINUTES = 60;
+
+/** Choices while they are loading, or when they failed to load. */
+const NO_OPTIONS: SessionFormOptions = { courses: [], rooms: [], coaches: [] };
 
 /** Values of the form. Select values are ids as strings, `''` while nothing is chosen. */
 type SessionForm = {
@@ -85,9 +89,13 @@ export class SessionEditDialog {
   });
 
   protected readonly optionsFailed = computed(() => this.options.error() !== undefined);
-  protected readonly courses = computed(() => this.options.value()?.courses ?? []);
-  protected readonly rooms = computed(() => this.options.value()?.rooms ?? []);
-  protected readonly coaches = computed(() => this.options.value()?.coaches ?? []);
+  /** `value()` throws once the loading failed: no choices until they are loaded. */
+  private readonly loadedOptions = computed(() =>
+    this.options.hasValue() ? this.options.value() : NO_OPTIONS,
+  );
+  protected readonly courses = computed(() => this.loadedOptions().courses);
+  protected readonly rooms = computed(() => this.loadedOptions().rooms);
+  protected readonly coaches = computed(() => this.loadedOptions().coaches);
   /** Shown in the dialog: a toast would be inert behind the modal dialog. */
   protected readonly saveError = signal<string | null>(null);
   protected readonly isEdit = computed(() => this.session() !== undefined);

@@ -246,6 +246,20 @@ describe('SessionEditDialog', () => {
     expect(alerts(fixture)).toEqual(["L'enregistrement a échoué."]);
   });
 
+  it('tells when the choices cannot be loaded, and offers none', async () => {
+    getFormOptions.mockRejectedValueOnce(new Error('offline'));
+    const fixture = await createDialog();
+
+    expect(alerts(fixture)).toEqual(['Impossible de charger les cours, les salles et les coachs.']);
+    const options = (id: string): string[] =>
+      Array.from<HTMLOptionElement>(field(fixture, id).querySelectorAll('option')).map((option) =>
+        option.textContent.trim(),
+      );
+    expect(options('session-course')).toEqual(['Choisir un cours']);
+    expect(options('session-room')).toEqual(['Choisir une salle']);
+    expect(options('session-coach')).toEqual(['Choisir un coach']);
+  });
+
   describe('editing a session', () => {
     it('opens filled with the session, and lists its choices even when inactive', async () => {
       const fixture = await createDialog({ session: SESSION });

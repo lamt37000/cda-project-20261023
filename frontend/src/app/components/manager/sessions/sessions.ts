@@ -198,7 +198,11 @@ export class Sessions {
 
   /** Opens a planned session in the dialog; done and cancelled sessions cannot change. */
   protected async editSession(id: string): Promise<void> {
-    const item = this.sessions.value()?.find((session) => String(session.id) === id);
+    // `value()` throws once the loading failed
+    if (!this.sessions.hasValue()) {
+      return;
+    }
+    const item = this.sessions.value().find((session) => String(session.id) === id);
     if (item?.status !== 'PLANNED') {
       return;
     }
