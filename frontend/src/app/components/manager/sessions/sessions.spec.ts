@@ -442,6 +442,39 @@ describe('Sessions', () => {
       expect(dialog(fixture)).toBeUndefined();
     });
 
+    it('does not edit a cancelled session that is over', async () => {
+      const getById = vi.fn(async () => PILATES_SESSION);
+      const fixture = await createPage(
+        async () => [{ ...YOGA, status: 'CANCELLED' }],
+        vi.fn(),
+        getById,
+      );
+
+      await clickSession(fixture, 2);
+
+      expect(getById).not.toHaveBeenCalled();
+      expect(dialog(fixture)).toBeUndefined();
+    });
+
+    it('makes the done and the past cancelled sessions read-only', async () => {
+      const fixture = await createPage(async () => [
+        { ...YOGA, status: 'CANCELLED' },
+        { ...PILATES, status: 'CANCELLED' },
+        { ...PILATES, id: 4, status: 'PLANNED' },
+        { ...YOGA, id: 5, status: 'DONE' },
+      ]);
+
+      const readonly = grid(fixture)
+        .events()
+        .map((event) => [event.id, event.isReadonly]);
+      expect(readonly).toEqual([
+        ['2', true],
+        ['3', false],
+        ['4', false],
+        ['5', true],
+      ]);
+    });
+
     it('opens nothing while the sessions failed to load', async () => {
       const getById = vi.fn(async () => PILATES_SESSION);
       const fixture = await createPage(

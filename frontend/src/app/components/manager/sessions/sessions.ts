@@ -67,8 +67,19 @@ function minutesSinceMidnight(date: Date): number {
   return (date.getTime() - startOfDay(date).getTime()) / 60_000;
 }
 
+/**
+ * Done sessions cannot change, nor cancelled ones once their end has passed (like a done
+ * session): they can no longer be restored or edited.
+ */
+function isLocked(session: SessionListItem, now: Date): boolean {
+  return (
+    session.status === 'DONE' ||
+    (session.status === 'CANCELLED' && new Date(session.endAt).getTime() <= now.getTime())
+  );
+}
+
 /** Session datetimes have no offset: `new Date()` and the calendar both use the browser time zone. */
-function toEvent(session: SessionListItem): CalendarEvent {
+function toEvent(session: SessionListItem, now: Date): CalendarEvent {
   const status = SESSION_STATUS_LABELS[session.status];
   return {
     id: String(session.id),
@@ -77,9 +88,9 @@ function toEvent(session: SessionListItem): CalendarEvent {
     end: new Date(session.endAt),
     status: session.status,
     cssClass: STATUS_CLASSES[session.status],
-    // A read-only session ignores clicks: cancelled sessions stay clickable to be edited
-    // or restored, and `isAllowedChange` refuses their moves.
-    isReadonly: session.status === 'DONE',
+    // A read-only session ignores clicks: cancelled sessions stay clickable until their end,
+    // to be edited or restored, and `isAllowedChange` refuses their moves.
+    isReadonly: isLocked(session, now),
   };
 }
 
@@ -163,9 +174,13 @@ export class Sessions {
   protected readonly newSession = signal<NewSession | null>(null);
   /** The session being edited in the dialog, `null` while it is closed. */
   protected readonly editedSession = signal<Session | null>(null);
-  protected readonly events = computed(() =>
-    this.sessions.hasValue() ? this.sessions.value().map(toEvent) : [],
-  );
+  protected readonly events = computed(() => {
+    if (!this.sessions.hasValue()) {
+      return [];
+    }
+    const now = new Date();
+    return this.sessions.value().map((session) => toEvent(session, now));
+  });
 
   protected readonly statusColors = STATUS_COLORS;
   protected readonly accentColor = CALENDAR_ACCENT_COLOR;
@@ -199,14 +214,14 @@ export class Sessions {
     }
   }
 
-  /** Opens a planned or cancelled session in the dialog; done sessions cannot change. */
+  /** Opens a planned or cancelled session in the dialog, unless it is locked (`isLocked`). */
   protected async editSession(id: string): Promise<void> {
     // `value()` throws once the loading failed
     if (!this.sessions.hasValue()) {
       return;
     }
     const item = this.sessions.value().find((session) => String(session.id) === id);
-    if (!item || item.status === 'DONE') {
+    if (!item || isLocked(item, new Date())) {
       return;
     }
     try {
