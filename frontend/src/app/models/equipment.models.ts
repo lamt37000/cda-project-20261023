@@ -56,7 +56,7 @@ export type SelectOption = {
 export type EquipmentUnit = {
   id: number;
   equipmentId: number;
-  /** Unique, e.g. `BM-300-004`. */
+  /** Unique, e.g. `BM300-1905-061`. */
   serialNumber: string;
   status: EquipmentStatus;
   /** ISO date (`2024-02-10`), or `null` when unknown. */
@@ -66,20 +66,21 @@ export type EquipmentUnit = {
   roomLabel: string | null;
 };
 
-/** Data sent to add several units at once. Their serial numbers are made automatically. */
+/** Data sent to add several units at once: one unit per serial number. */
 export type EquipmentUnitsInput = {
   equipmentId: number;
-  count: number;
+  /** Serial numbers written on the machines, unique. */
+  serialNumbers: string[];
   status: EquipmentStatus;
   purchaseDate: string | null;
   roomId: number | null;
 };
 
-/** Data sent to update a unit. */
-export type EquipmentUnitInput = Pick<
-  EquipmentUnit,
-  'serialNumber' | 'status' | 'purchaseDate' | 'roomId'
->;
+/**
+ * Data sent to update a unit. The state is not in it: it changes only with a maintenance,
+ * so that the history tells why a unit is in its state.
+ */
+export type EquipmentUnitInput = Pick<EquipmentUnit, 'serialNumber' | 'purchaseDate' | 'roomId'>;
 
 /** One maintenance (table `equipment_maintenance`) done on a unit. */
 export type EquipmentMaintenance = {
@@ -103,6 +104,15 @@ export type EquipmentMaintenance = {
 export type EquipmentMaintenanceInput = Omit<EquipmentMaintenance, 'id' | 'personName'> & {
   unitId: number;
 };
+
+/**
+ * Data sent to correct a maintenance typed with a mistake. The state after the maintenance is not
+ * in it: to change the state of the unit, record a new maintenance.
+ */
+export type EquipmentMaintenanceCorrection = Pick<
+  EquipmentMaintenance,
+  'date' | 'personId' | 'cost' | 'description'
+>;
 
 /** Colour of the badge of each state (tones of the `DataTable`). */
 export const EQUIPMENT_STATUS_TONES: Record<EquipmentStatus, 'success' | 'warning' | 'danger'> = {

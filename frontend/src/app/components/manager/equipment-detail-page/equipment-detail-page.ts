@@ -71,7 +71,7 @@ export class EquipmentDetailPage {
   /** Id of the equipment, from the URL (`withComponentInputBinding`). */
   readonly id = input.required({ transform: numberAttribute });
   /**
-   * Serial number searched in the « Matériel » list (`?serial=BM-300-004`), or undefined.
+   * Serial number searched in the « Matériel » list (`?serial=BM300-1905-061`), or undefined.
    * When it is given, the table shows only the units whose serial number contains it.
    */
   readonly serial = input<string>();
@@ -187,7 +187,7 @@ export class EquipmentDetailPage {
     } catch (error) {
       this.toast.error(
         error instanceof UnitInUseError
-          ? `L'exemplaire ${row.serialNumber} a des maintenances : passez-le plutôt « Hors service ».`
+          ? `L'exemplaire ${row.serialNumber} a un historique de maintenance : il ne peut pas être supprimé. Pour le sortir du parc, enregistrez une maintenance « Hors service ».`
           : 'La suppression a échoué.',
       );
     }

@@ -5,7 +5,7 @@ import { SQL_DATABASE_CONFIG } from '../sql/sql-database';
 import { EquipmentMaintenanceSqlService } from './equipment-maintenance-sql.service';
 import { EquipmentUnitSqlService } from './equipment-unit-sql.service';
 
-/** A maintenance on the treadmill TC-2000-001 (unit 1), in the « Salle principale ». */
+/** A maintenance on the treadmill TC24F81-0093 (unit 1), in the « Salle principale ». */
 const NEW_MAINTENANCE: EquipmentMaintenanceInput = {
   unitId: 1,
   date: '2026-12-15',
@@ -19,7 +19,7 @@ describe('EquipmentMaintenanceSqlService', () => {
   let service: EquipmentMaintenanceSqlService;
   let units: EquipmentUnitSqlService;
 
-  /** The treadmill TC-2000-001 as the units service returns it. */
+  /** The treadmill TC24F81-0093 as the units service returns it. */
   async function treadmill() {
     const [unit] = await units.getUnits(1);
     return unit;
@@ -97,9 +97,27 @@ describe('EquipmentMaintenanceSqlService', () => {
     expect(await treadmill()).toMatchObject({ status: 'BROKEN', roomId: null, roomLabel: null });
   });
 
-  it('deletes a maintenance', async () => {
-    await service.delete(1);
+  it('corrects a maintenance without changing the state of the unit', async () => {
+    // Maintenance 2 left the rope CS01-77561 (unit 18) « À réparer ».
+    await service.update(2, {
+      date: '2026-10-03',
+      personId: 32,
+      cost: 15,
+      description: 'Poignée cassée : pièce commandée chez le fabricant.',
+    });
 
-    expect(await service.getHistory(1)).toEqual([]);
+    expect(await service.getHistory(18)).toEqual([
+      {
+        id: 2,
+        date: '2026-10-03',
+        description: 'Poignée cassée : pièce commandée chez le fabricant.',
+        personId: 32,
+        personName: 'Bastien Roux',
+        cost: 15,
+        statusAfter: 'TO_REPAIR',
+      },
+    ]);
+    const rope = (await units.getUnits(4)).find((unit) => unit.id === 18);
+    expect(rope?.status).toBe('TO_REPAIR');
   });
 });

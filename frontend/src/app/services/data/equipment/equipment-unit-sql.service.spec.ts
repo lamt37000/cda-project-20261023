@@ -5,10 +5,9 @@ import { SqlDatabase, SQL_DATABASE_CONFIG } from '../sql/sql-database';
 import { EquipmentUnitSqlService } from './equipment-unit-sql.service';
 import { DuplicateSerialNumberError, UnitInUseError } from './equipment-unit.service';
 
-/** The bench BM-300-001 (unit 25), in the « Salle principale » (room 3). */
+/** The bench BM300-1904-112 (unit 25), in the « Salle principale » (room 3). */
 const BENCH: EquipmentUnitInput = {
-  serialNumber: 'BM-300-001',
-  status: 'GOOD',
+  serialNumber: 'BM300-1904-112',
   purchaseDate: '2022-05-12',
   roomId: 3,
 };
@@ -23,7 +22,7 @@ describe('EquipmentUnitSqlService', () => {
     return units.map((unit) => unit.serialNumber);
   }
 
-  /** Rooms of the bench BM-300-001, oldest first: the history of `room_equipment`. */
+  /** Rooms of the bench BM300-1904-112, oldest first: the history of `room_equipment`. */
   function roomHistory() {
     return database.query<{ roomId: number; ended: number }>(
       `SELECT room_id AS roomId, end_date IS NOT NULL AS ended
@@ -62,15 +61,15 @@ describe('EquipmentUnitSqlService', () => {
     const units = await service.getUnits(6);
 
     expect(units.map((unit) => unit.serialNumber)).toEqual([
-      'BM-300-001',
-      'BM-300-002',
-      'BM-300-003',
-      'BM-300-004',
+      'BM300-1904-112',
+      'BM300-1904-187',
+      'BM300-1905-023',
+      'BM300-1905-061',
     ]);
     expect(units[0]).toEqual({
       id: 25,
       equipmentId: 6,
-      serialNumber: 'BM-300-001',
+      serialNumber: 'BM300-1904-112',
       status: 'GOOD',
       purchaseDate: '2022-05-12',
       roomId: 3,
@@ -80,10 +79,10 @@ describe('EquipmentUnitSqlService', () => {
     expect(units[3]).toMatchObject({ status: 'BROKEN', roomId: null, roomLabel: null });
   });
 
-  it('adds units with the serial numbers that follow the last one', async () => {
+  it('adds one unit per serial number typed', async () => {
     await service.createUnits({
       equipmentId: 6,
-      count: 2,
+      serialNumbers: ['BM300-2207-401', 'BM300-2207-455'],
       status: 'GOOD',
       purchaseDate: null,
       roomId: 1,
@@ -91,28 +90,43 @@ describe('EquipmentUnitSqlService', () => {
 
     const units = await service.getUnits(6);
     expect(units.slice(4)).toMatchObject([
-      { serialNumber: 'BM-300-005', status: 'GOOD', purchaseDate: null, roomLabel: 'Salle 1' },
-      { serialNumber: 'BM-300-006', status: 'GOOD', purchaseDate: null, roomLabel: 'Salle 1' },
+      { serialNumber: 'BM300-2207-401', status: 'GOOD', purchaseDate: null, roomLabel: 'Salle 1' },
+      { serialNumber: 'BM300-2207-455', status: 'GOOD', purchaseDate: null, roomLabel: 'Salle 1' },
     ]);
   });
 
-  it('starts the serial numbers with the code of an equipment without reference', async () => {
-    await database.run('UPDATE equipment SET reference = NULL WHERE id = 6');
+  it('adds nothing when a serial number is already used, case ignored', async () => {
+    const error = await service
+      .createUnits({
+        equipmentId: 6,
+        serialNumbers: ['BM300-2207-401', 'tc24f81-0093'],
+        status: 'GOOD',
+        purchaseDate: null,
+        roomId: null,
+      })
+      .catch((e: unknown) => e);
 
-    await service.createUnits({
-      equipmentId: 6,
-      count: 1,
-      status: 'GOOD',
-      purchaseDate: null,
-      roomId: null,
-    });
+    expect(error).toBeInstanceOf(DuplicateSerialNumberError);
+    expect((error as DuplicateSerialNumberError).serialNumber).toBe('tc24f81-0093');
+    // The transaction is cancelled: the first number is not added either.
+    expect(await serialNumbers(6)).not.toContain('BM300-2207-401');
+  });
 
-    expect(await serialNumbers(6)).toContain('MAT-06-005');
+  it('refuses the same serial number twice in the list', async () => {
+    await expect(
+      service.createUnits({
+        equipmentId: 6,
+        serialNumbers: ['BM300-2207-401', 'bm300-2207-401'],
+        status: 'GOOD',
+        purchaseDate: null,
+        roomId: null,
+      }),
+    ).rejects.toBeInstanceOf(DuplicateSerialNumberError);
   });
 
   it('refuses a serial number already used, case ignored', async () => {
     await expect(
-      service.update(25, { ...BENCH, serialNumber: 'bm-300-002' }),
+      service.update(25, { ...BENCH, serialNumber: 'bm300-1904-187' }),
     ).rejects.toBeInstanceOf(DuplicateSerialNumberError);
   });
 
@@ -127,16 +141,17 @@ describe('EquipmentUnitSqlService', () => {
     ]);
   });
 
-  it('keeps a unit set « Hors service » by hand in its room', async () => {
-    await service.update(25, { ...BENCH, serialNumber: 'BM-1', status: 'BROKEN' });
+  it('changes the serial number and purchase date, not the state nor the room', async () => {
+    // The broken bench BM300-1905-061 (28): its state changes only with a maintenance.
+    await service.update(28, { serialNumber: 'BM-1', purchaseDate: null, roomId: null });
 
     const units = await service.getUnits(6);
-    expect(units.find((unit) => unit.id === 25)).toMatchObject({
+    expect(units.find((unit) => unit.id === 28)).toMatchObject({
       serialNumber: 'BM-1',
       status: 'BROKEN',
-      roomLabel: 'Salle principale',
+      purchaseDate: null,
+      roomId: null,
     });
-    expect(await roomHistory()).toEqual([{ roomId: 3, ended: 0 }]);
   });
 
   it('takes a unit out of its room when no room is chosen', async () => {
@@ -149,12 +164,12 @@ describe('EquipmentUnitSqlService', () => {
   it('deletes a unit without maintenance, with its room history', async () => {
     await service.delete(25);
 
-    expect(await serialNumbers(6)).not.toContain('BM-300-001');
+    expect(await serialNumbers(6)).not.toContain('BM300-1904-112');
     expect(await roomHistory()).toEqual([]);
   });
 
   it('refuses to delete a unit that has a maintenance history', async () => {
-    // BM-300-004 (28) has been maintained.
+    // BM300-1905-061 (28) has been maintained.
     await expect(service.delete(28)).rejects.toBeInstanceOf(UnitInUseError);
   });
 });

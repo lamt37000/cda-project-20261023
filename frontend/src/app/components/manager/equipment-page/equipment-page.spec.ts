@@ -130,13 +130,13 @@ describe('EquipmentPage', () => {
     const fixture = await createPage();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
-    // « bm-300-004 » is not in the code, the name or the reference: it is a serial number.
-    fixture.componentInstance['filterModel'].set({ query: ' bm-300-004 ' });
+    // « bm300-1905-061 » is not in the code, the name or the reference: it is a serial number.
+    fixture.componentInstance['filterModel'].set({ query: ' bm300-1905-061 ' });
     await fixture.whenStable();
     button(fixture, 'Exemplaires de Banc de musculation').click();
 
     expect(navigate).toHaveBeenCalledWith(['/resources', 6], {
-      queryParams: { serial: 'bm-300-004' },
+      queryParams: { serial: 'bm300-1905-061' },
     });
   });
 

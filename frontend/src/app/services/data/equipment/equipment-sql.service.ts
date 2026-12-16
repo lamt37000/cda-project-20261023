@@ -147,7 +147,7 @@ export class EquipmentSqlService extends EquipmentService {
 /**
  * Builds the `WHERE` clause of `search` and its `?` values.
  * The text is looked for in the code, the name, the reference and the serial numbers of the units:
- * `BM-300-004` finds the « Banc de musculation ».
+ * `BM300-1905-061` finds the « Banc de musculation ».
  */
 function buildFilter(query: string | undefined): { where: string; params: SqlValue[] } {
   const text = query?.trim();

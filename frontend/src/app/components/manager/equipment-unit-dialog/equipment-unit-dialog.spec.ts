@@ -12,7 +12,7 @@ import { EquipmentUnitDialog } from './equipment-unit-dialog';
 const UNIT: EquipmentUnit = {
   id: 28,
   equipmentId: 6,
-  serialNumber: 'BM-300-004',
+  serialNumber: 'BM300-1905-061',
   status: 'BROKEN',
   purchaseDate: '2022-05-12',
   roomId: 3,
@@ -77,7 +77,7 @@ describe('EquipmentUnitDialog', () => {
     });
   });
 
-  it('adds several units: number, state, purchase date and room', async () => {
+  it('adds one unit per serial number typed, with state, purchase date and room', async () => {
     const fixture = await createDialog(null);
     const saved = vi.fn();
     fixture.componentInstance.saved.subscribe(saved);
@@ -86,43 +86,75 @@ describe('EquipmentUnitDialog', () => {
       'Ajouter des exemplaires',
     );
     expect(field(fixture, 'unit-serial-number')).toBeNull();
-    type(field(fixture, 'unit-count'), '3');
+    // Spaces and empty lines are ignored.
+    type(field(fixture, 'unit-serial-numbers'), ' BM300-2207-401 \n\nBM300-2207-455\n');
     type(field(fixture, 'unit-purchase-date'), '2026-12-01');
     type(field(fixture, 'unit-room'), '1');
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('#unit-serial-numbers-hint').textContent).toContain(
+      'Exemplaires à ajouter : 2',
+    );
     await submit(fixture);
 
     expect(service.createUnits).toHaveBeenCalledWith({
       equipmentId: 6,
-      count: 3,
+      serialNumbers: ['BM300-2207-401', 'BM300-2207-455'],
       status: 'GOOD',
       purchaseDate: '2026-12-01',
       roomId: 1,
     });
     expect(saved).toHaveBeenCalled();
-    expect(toastMessages()).toEqual(['3 exemplaires ont été ajoutés.']);
+    expect(toastMessages()).toEqual(['2 exemplaires ont été ajoutés.']);
   });
 
-  it('refuses a number of units that is not between 1 and 50', async () => {
+  it('asks for at least one serial number', async () => {
     const fixture = await createDialog(null);
 
-    type(field(fixture, 'unit-count'), '51');
+    type(field(fixture, 'unit-serial-numbers'), '  \n ');
     await submit(fixture);
 
     expect(service.createUnits).not.toHaveBeenCalled();
-    expect(fixture.nativeElement.querySelector('#unit-count-error')?.textContent).toContain(
-      '50 exemplaires maximum',
+    expect(
+      fixture.nativeElement.querySelector('#unit-serial-numbers-error')?.textContent,
+    ).toContain('Saisissez au moins un n° de série.');
+  });
+
+  it('refuses the same serial number typed twice, case ignored', async () => {
+    const fixture = await createDialog(null);
+
+    type(field(fixture, 'unit-serial-numbers'), 'AB-1\nab-1');
+    await submit(fixture);
+
+    expect(service.createUnits).not.toHaveBeenCalled();
+    expect(
+      fixture.nativeElement.querySelector('#unit-serial-numbers-error')?.textContent,
+    ).toContain('Le n° « ab-1 » est saisi deux fois.');
+  });
+
+  it('tells which serial number is already used by another unit', async () => {
+    service.createUnits.mockRejectedValue(new DuplicateSerialNumberError('TC24F81-0093'));
+    const fixture = await createDialog(null);
+
+    type(field(fixture, 'unit-serial-numbers'), 'TC24F81-0093');
+    await submit(fixture);
+
+    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
+      'Le n° de série « TC24F81-0093 » est déjà utilisé',
     );
   });
 
-  it('is pre-filled with the unit to edit: a broken unit can stay in its room', async () => {
+  it('is pre-filled with the unit to edit, its state shown but not editable', async () => {
     const fixture = await createDialog();
 
     expect(fixture.nativeElement.querySelector('h2').textContent).toContain(
       "Modifier l'exemplaire",
     );
-    expect(field(fixture, 'unit-count')).toBeNull();
-    expect(field(fixture, 'unit-serial-number').value).toBe('BM-300-004');
-    expect(field(fixture, 'unit-status').value).toBe('BROKEN');
+    expect(field(fixture, 'unit-serial-numbers')).toBeNull();
+    expect(field(fixture, 'unit-serial-number').value).toBe('BM300-1905-061');
+    expect(field(fixture, 'unit-status')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#unit-status-fixed').textContent).toContain(
+      'Hors service',
+    );
     expect(field(fixture, 'unit-purchase-date').value).toBe('2022-05-12');
     expect(field(fixture, 'unit-room').value).toBe('3');
   });
@@ -136,7 +168,6 @@ describe('EquipmentUnitDialog', () => {
 
     expect(service.update).toHaveBeenCalledWith(28, {
       serialNumber: 'BM-0007',
-      status: 'BROKEN',
       purchaseDate: '2022-05-12',
       roomId: null,
     });
@@ -156,7 +187,7 @@ describe('EquipmentUnitDialog', () => {
   });
 
   it('tells when the serial number is already used and stays open', async () => {
-    service.update.mockRejectedValue(new DuplicateSerialNumberError('BM-300-001'));
+    service.update.mockRejectedValue(new DuplicateSerialNumberError('BM300-1904-112'));
     const fixture = await createDialog();
     const closed = vi.fn();
     fixture.componentInstance.closed.subscribe(closed);

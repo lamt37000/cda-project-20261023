@@ -11,12 +11,12 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { form, FormField, max, maxLength, required, submit } from '@angular/forms/signals';
-import { HlmInput } from '@spartan-ng/helm/input';
+import { form, FormField, maxLength, required, submit, validate } from '@angular/forms/signals';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import {
   EquipmentStatus,
   EquipmentUnit,
+  EQUIPMENT_STATUS_LABELS,
   EQUIPMENT_STATUS_OPTIONS,
 } from '../../../models/equipment.models';
 import {
@@ -24,18 +24,46 @@ import {
   EquipmentUnitService,
 } from '../../../services/data/equipment/equipment-unit.service';
 import { FORM_CONTROLS } from '../../../shared/ui/form-controls';
-import { wholeNumber } from '../../../shared/ui/form-validators';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 
 /** Most units added at once. */
 const MAX_COUNT = 50;
+/** Longest serial number (column `serial_number`). */
+const MAX_LENGTH = 50;
+
+/** The serial numbers typed in the text area, one per line, without the empty lines. */
+export function parseSerialNumbers(text: string): string[] {
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '');
+}
+
+/** Error message for the typed serial numbers, or undefined when they are valid. */
+function serialNumbersError(serialNumbers: string[]): string | undefined {
+  if (serialNumbers.length === 0) {
+    return 'Saisissez au moins un n° de série.';
+  }
+  if (serialNumbers.length > MAX_COUNT) {
+    return `${MAX_COUNT} exemplaires maximum à la fois.`;
+  }
+  const tooLong = serialNumbers.find((serial) => serial.length > MAX_LENGTH);
+  if (tooLong) {
+    return `Le n° « ${tooLong} » fait plus de ${MAX_LENGTH} caractères.`;
+  }
+  const twice = serialNumbers.find((serial, index) =>
+    serialNumbers.slice(0, index).some((other) => other.toLowerCase() === serial.toLowerCase()),
+  );
+  return twice ? `Le n° « ${twice} » est saisi deux fois.` : undefined;
+}
 
 /** Values of the form. The room id is a string: the value of a <select> ('' = no room). */
 type UnitForm = {
-  /** Number of units to add (creation only). */
-  count: number | null;
-  /** Serial number (edition only: it is made automatically at creation). */
+  /** Serial numbers of the units to add, one per line (creation only). */
+  serialNumbers: string;
+  /** Serial number of the unit (edition only). */
   serialNumber: string;
+  /** State of the new units (creation only: then it changes with a maintenance). */
   status: EquipmentStatus;
   /** `yyyy-MM-dd`, or empty. */
   purchaseDate: string;
@@ -44,7 +72,7 @@ type UnitForm = {
 
 function toForm(unit: EquipmentUnit | undefined): UnitForm {
   return {
-    count: 1,
+    serialNumbers: '',
     serialNumber: unit?.serialNumber ?? '',
     status: unit?.status ?? 'GOOD',
     purchaseDate: unit?.purchaseDate ?? '',
@@ -53,12 +81,14 @@ function toForm(unit: EquipmentUnit | undefined): UnitForm {
 }
 
 /**
- * Add units to an equipment (no `unit`), or edit one unit, in a modal dialog.
+ * Add units to an equipment (no `unit`): one unit per serial number typed, or edit one unit,
+ * in a modal dialog.
  * The room is free whatever the state: a broken unit stays in its room until it is moved out here.
+ * The state is chosen for new units only: then it changes with a maintenance.
  */
 @Component({
   selector: 'app-equipment-unit-dialog',
-  imports: [FormField, FORM_CONTROLS, HlmInput, HlmLabel],
+  imports: [FormField, FORM_CONTROLS, HlmLabel],
   templateUrl: './equipment-unit-dialog.html',
 })
 export class EquipmentUnitDialog {
@@ -76,20 +106,31 @@ export class EquipmentUnitDialog {
   protected readonly isEdit = computed(() => this.unit() !== undefined);
 
   protected readonly statuses = EQUIPMENT_STATUS_OPTIONS;
+  protected readonly statusLabel = (unit: EquipmentUnit) => EQUIPMENT_STATUS_LABELS[unit.status];
   private readonly rooms = resource({ loader: () => this.unitService.getRooms() });
   protected readonly roomOptions = computed(() =>
     this.rooms.hasValue() ? this.rooms.value() : [],
   );
 
   protected readonly model = linkedSignal(() => toForm(this.unit()));
+  /** Number of units that the typed serial numbers will add. */
+  protected readonly newCount = computed(
+    () => parseSerialNumbers(this.model().serialNumbers).length,
+  );
   protected readonly unitForm = form(this.model, (path) => {
-    wholeNumber(path.count, 1, 'Le nombre');
-    max(path.count, MAX_COUNT, { message: `${MAX_COUNT} exemplaires maximum à la fois.` });
+    // Creation: the list of serial numbers.
+    validate(path.serialNumbers, ({ value }) => {
+      const message = this.isEdit() ? undefined : serialNumbersError(parseSerialNumbers(value()));
+      return message ? { kind: 'serialNumbers', message } : undefined;
+    });
+    // Edition: the serial number of the unit.
     required(path.serialNumber, {
       when: () => this.isEdit(),
       message: 'Le n° de série est obligatoire.',
     });
-    maxLength(path.serialNumber, 50, { message: 'Le n° de série fait 50 caractères maximum.' });
+    maxLength(path.serialNumber, MAX_LENGTH, {
+      message: `Le n° de série fait ${MAX_LENGTH} caractères maximum.`,
+    });
   });
 
   constructor() {
@@ -112,14 +153,14 @@ export class EquipmentUnitDialog {
       try {
         if (unit) {
           const serialNumber = values.serialNumber.trim();
-          await this.unitService.update(unit.id, { serialNumber, status, purchaseDate, roomId });
+          await this.unitService.update(unit.id, { serialNumber, purchaseDate, roomId });
           this.toast.success(`L'exemplaire ${serialNumber} a été modifié.`);
         } else {
-          // The validator makes the count required.
-          const count = values.count as number;
+          const serialNumbers = parseSerialNumbers(values.serialNumbers);
+          const count = serialNumbers.length;
           await this.unitService.createUnits({
             equipmentId: this.equipmentId(),
-            count,
+            serialNumbers,
             status,
             purchaseDate,
             roomId,
@@ -133,7 +174,7 @@ export class EquipmentUnitDialog {
       } catch (error) {
         this.saveError.set(
           error instanceof DuplicateSerialNumberError
-            ? 'Ce n° de série est déjà utilisé par un autre exemplaire.'
+            ? `Le n° de série « ${error.serialNumber} » est déjà utilisé par un autre exemplaire.`
             : "L'enregistrement a échoué.",
         );
       }

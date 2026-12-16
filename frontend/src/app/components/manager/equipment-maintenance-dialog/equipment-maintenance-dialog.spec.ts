@@ -8,7 +8,7 @@ import { EquipmentMaintenanceDialog } from './equipment-maintenance-dialog';
 const UNIT: EquipmentUnit = {
   id: 1,
   equipmentId: 1,
-  serialNumber: 'TC-2000-001',
+  serialNumber: 'TC24F81-0093',
   status: 'TO_REPAIR',
   purchaseDate: null,
   roomId: 3,
@@ -31,7 +31,7 @@ describe('EquipmentMaintenanceDialog', () => {
     getTechnicians: Mock<EquipmentMaintenanceService['getTechnicians']>;
     getHistory: Mock<EquipmentMaintenanceService['getHistory']>;
     create: Mock<EquipmentMaintenanceService['create']>;
-    delete: Mock<EquipmentMaintenanceService['delete']>;
+    update: Mock<EquipmentMaintenanceService['update']>;
   };
 
   async function createDialog(unit = UNIT): Promise<ComponentFixture<EquipmentMaintenanceDialog>> {
@@ -77,7 +77,7 @@ describe('EquipmentMaintenanceDialog', () => {
       ]),
       getHistory: vi.fn(async () => HISTORY),
       create: vi.fn(async () => undefined),
-      delete: vi.fn(async () => undefined),
+      update: vi.fn(async () => undefined),
     };
     HTMLDialogElement.prototype.showModal = vi.fn();
     HTMLDialogElement.prototype.close = vi.fn();
@@ -181,20 +181,67 @@ describe('EquipmentMaintenanceDialog', () => {
     );
   });
 
-  it('deletes a maintenance after confirmation', async () => {
-    vi.stubGlobal(
-      'confirm',
-      vi.fn(() => true),
-    );
+  it('cannot delete a maintenance: the history explains the state of the unit', async () => {
     const fixture = await createDialog();
 
+    expect(fixture.nativeElement.querySelector('button[aria-label^="Supprimer"]')).toBeNull();
+  });
+
+  it('corrects a maintenance of the history, without changing its state', async () => {
+    const fixture = await createDialog();
+    const saved = vi.fn();
+    fixture.componentInstance.saved.subscribe(saved);
+    // The dialog is not really open in the tests: check that the title is given the focus.
+    const focus = vi.spyOn(fixture.nativeElement.querySelector('h3'), 'focus');
+
     fixture.nativeElement
-      .querySelector('button[aria-label="Supprimer la maintenance du 01/09/2026"]')
+      .querySelector('button[aria-label="Modifier la maintenance du 01/09/2026"]')
       .click();
     await fixture.whenStable();
 
-    expect(service.delete).toHaveBeenCalledWith(7);
-    expect(service.getHistory).toHaveBeenCalledTimes(2);
+    expect(fixture.nativeElement.querySelector('h3').textContent).toContain(
+      'Correction de la maintenance du 01/09/2026',
+    );
+    expect(focus).toHaveBeenCalled();
+    expect(field(fixture, 'maintenance-date').value).toBe('2026-09-01');
+    expect(field(fixture, 'maintenance-person').value).toBe('32');
+    expect(field(fixture, 'maintenance-description').value).toBe('Maintenance 7');
+    // The state after the maintenance is shown, but cannot be changed.
+    expect(field(fixture, 'maintenance-status-after')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#maintenance-status-fixed').textContent).toContain(
+      'À réparer',
+    );
+
+    type(field(fixture, 'maintenance-description'), 'Courroie changée.');
+    await submit(fixture);
+
+    expect(service.update).toHaveBeenCalledWith(7, {
+      date: '2026-09-01',
+      personId: 32,
+      cost: 120,
+      description: 'Courroie changée.',
+    });
+    expect(service.create).not.toHaveBeenCalled();
+    expect(saved).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('h3').textContent).toContain('Nouvelle maintenance');
+  });
+
+  it('cancels a correction and goes back to a new maintenance', async () => {
+    const fixture = await createDialog();
+    fixture.nativeElement
+      .querySelector('button[aria-label="Modifier la maintenance du 01/09/2026"]')
+      .click();
+    await fixture.whenStable();
+
+    const cancel = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.includes('Annuler la correction'));
+    cancel?.click();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('h3').textContent).toContain('Nouvelle maintenance');
+    expect(field(fixture, 'maintenance-description').value).toBe('');
+    expect(service.update).not.toHaveBeenCalled();
   });
 
   it('shows an error when saving fails', async () => {

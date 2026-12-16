@@ -85,7 +85,7 @@ describe('EquipmentSqlService', () => {
     expect(await codes('mat-03')).toEqual(['MAT-03']);
     expect(await codes('tapis')).toEqual(['MAT-01', 'MAT-05']);
     expect(await codes('RM-450')).toEqual(['MAT-02']);
-    expect(await codes('bm-300-004')).toEqual(['MAT-06']);
+    expect(await codes('bm300-1905-061')).toEqual(['MAT-06']);
     expect(await codes('   ')).toHaveLength(6);
   });
 

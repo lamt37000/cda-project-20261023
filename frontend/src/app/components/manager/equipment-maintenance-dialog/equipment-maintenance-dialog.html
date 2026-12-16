@@ -16,12 +16,19 @@
     [totalItems]="total()"
     [pageSize]="pageSize"
     [(page)]="page"
-    [deleteLabel]="deleteLabel"
-    (delete)="remove($event)"
+    [editLabel]="editLabel"
+    (edit)="edit($event)"
   />
 
   <form novalidate class="mt-6 flex flex-col gap-4" (submit)="save($event)">
-    <h3 class="font-semibold">Nouvelle maintenance</h3>
+    <!-- tabindex -1: the focus comes here when a maintenance of the table is edited. -->
+    <h3 #formTitle tabindex="-1" class="font-semibold">
+      @if (editing(); as maintenance) {
+        Correction de la maintenance du {{ maintenance.date | date: 'dd/MM/yyyy' }}
+      } @else {
+        Nouvelle maintenance
+      }
+    </h3>
 
     <div class="grid gap-4 sm:grid-cols-2">
       <app-input-field
@@ -56,24 +63,37 @@
         }
       </div>
 
-      <div class="flex flex-col gap-2">
-        <label hlmLabel for="maintenance-status-after">État après intervention</label>
-        <select
-          id="maintenance-status-after"
-          class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
-          [formField]="maintenanceForm.statusAfter"
-          [attr.aria-describedby]="leavesRoom() ? 'maintenance-leaves-room' : null"
-        >
-          @for (status of statuses; track status.value) {
-            <option [value]="status.value">{{ status.label }}</option>
-          }
-        </select>
-        @if (leavesRoom()) {
-          <p id="maintenance-leaves-room" class="text-warning text-sm">
-            Il sera retiré de sa salle ({{ unit().roomLabel }}).
+      @if (editing()) {
+        <!-- The state cannot be corrected: it is the history of the unit. -->
+        <div class="flex flex-col gap-2">
+          <p class="text-sm font-medium">État après intervention</p>
+          <p id="maintenance-status-fixed" class="text-sm">
+            {{ editingStatusLabel() }}
+            <span class="text-muted-foreground block">
+              Non modifiable : pour changer l'état, enregistrez une nouvelle maintenance.
+            </span>
           </p>
-        }
-      </div>
+        </div>
+      } @else {
+        <div class="flex flex-col gap-2">
+          <label hlmLabel for="maintenance-status-after">État après intervention</label>
+          <select
+            id="maintenance-status-after"
+            class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
+            [formField]="maintenanceForm.statusAfter"
+            [attr.aria-describedby]="leavesRoom() ? 'maintenance-leaves-room' : null"
+          >
+            @for (status of statuses; track status.value) {
+              <option [value]="status.value">{{ status.label }}</option>
+            }
+          </select>
+          @if (leavesRoom()) {
+            <p id="maintenance-leaves-room" class="text-warning text-sm">
+              Il sera retiré de sa salle ({{ unit().roomLabel }}).
+            </p>
+          }
+        </div>
+      }
 
       @let cost = maintenanceForm.cost();
       @let costInvalid = cost.invalid() && cost.touched();
@@ -123,10 +143,18 @@
     }
 
     <div class="mt-2 grid grid-cols-2 gap-2">
-      <app-cancel-button label="Fermer" [fullWidth]="true" (clicked)="close()" />
+      @if (editing()) {
+        <app-cancel-button
+          label="Annuler la correction"
+          [fullWidth]="true"
+          (clicked)="cancelEdit()"
+        />
+      } @else {
+        <app-cancel-button label="Fermer" [fullWidth]="true" (clicked)="close()" />
+      }
       <app-save-button
         type="submit"
-        label="Enregistrer la maintenance"
+        [label]="editing() ? 'Enregistrer la correction' : 'Enregistrer la maintenance'"
         [fullWidth]="true"
         [loading]="maintenanceForm().submitting()"
       />

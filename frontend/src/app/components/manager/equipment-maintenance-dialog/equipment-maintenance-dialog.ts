@@ -1,4 +1,4 @@
-import { formatCurrency, formatDate } from '@angular/common';
+import { DatePipe, formatCurrency, formatDate } from '@angular/common';
 import {
   afterNextRender,
   Component,
@@ -49,12 +49,14 @@ type MaintenanceForm = {
 };
 
 /**
- * Maintenance history of a unit, and form to record a new one.
- * The unit takes the « État après intervention »; when it is « Hors service », it leaves its room.
+ * Maintenance history of a unit, and form to record a new one or to correct one.
+ * A new maintenance gives its « État après intervention » to the unit; when it is « Hors service »,
+ * the unit leaves its room. A maintenance is never deleted: the history explains the state of the
+ * unit. A correction changes the date, the worker, the cost and the description, not the state.
  */
 @Component({
   selector: 'app-equipment-maintenance-dialog',
-  imports: [DataTable, FormField, FORM_CONTROLS, HlmInput, HlmLabel],
+  imports: [DataTable, DatePipe, FormField, FORM_CONTROLS, HlmInput, HlmLabel],
   templateUrl: './equipment-maintenance-dialog.html',
 })
 export class EquipmentMaintenanceDialog {
@@ -103,16 +105,24 @@ export class EquipmentMaintenanceDialog {
     { accessorKey: 'cost', header: 'Coût', style: { width: '100px' } },
     { accessorKey: 'statusAfter', header: 'État après', style: { width: '120px' } },
   ];
-  protected readonly deleteLabel = (row: MaintenanceRow) =>
-    `Supprimer la maintenance du ${row.date}`;
+  protected readonly editLabel = (row: MaintenanceRow) => `Modifier la maintenance du ${row.date}`;
+
+  /** The maintenance being corrected in the form, or undefined for a new one. */
+  protected readonly editing = signal<EquipmentMaintenance | undefined>(undefined);
+  private readonly formTitle = viewChild.required<ElementRef<HTMLElement>>('formTitle');
 
   protected readonly statuses = EQUIPMENT_STATUS_OPTIONS;
   // linkedSignal: the form is filled once the `unit` input is known.
   protected readonly model = linkedSignal(() => this.emptyForm());
   /** « Hors service » chosen for a unit in a room: the dialog warns that it will leave it. */
   protected readonly leavesRoom = computed(
-    () => this.model().statusAfter === 'BROKEN' && this.unit().roomId !== null,
+    () => !this.editing() && this.model().statusAfter === 'BROKEN' && this.unit().roomId !== null,
   );
+  /** Label of the state after the maintenance being corrected, e.g. « Bon ». */
+  protected readonly editingStatusLabel = computed(() => {
+    const maintenance = this.editing();
+    return maintenance ? EQUIPMENT_STATUS_LABELS[maintenance.statusAfter] : '';
+  });
   protected readonly maintenanceForm = form(this.model, (path) => {
     required(path.date, { message: 'La date est obligatoire.' });
     required(path.personId, { message: "Choisissez l'intervenant." });
@@ -133,20 +143,28 @@ export class EquipmentMaintenanceDialog {
     this.error.set(null);
     await submit(this.maintenanceForm, async () => {
       const values = this.model();
+      const fields = {
+        date: values.date,
+        personId: Number(values.personId),
+        cost: values.cost,
+        description: values.description.trim(),
+      };
+      const editing = this.editing();
       try {
-        await this.maintenanceService.create({
-          unitId: this.unit().id,
-          date: values.date,
-          personId: Number(values.personId),
-          cost: values.cost,
-          description: values.description.trim(),
-          statusAfter: values.statusAfter,
-        });
-        this.saved.emit();
-        this.model.set(this.emptyForm());
-        this.maintenanceForm().reset();
-        // The new maintenance is the most recent one: it is on the first page.
-        this.page.set(1);
+        if (editing) {
+          // A correction: the state of the unit does not change, so `saved` is not emitted.
+          await this.maintenanceService.update(editing.id, fields);
+        } else {
+          await this.maintenanceService.create({
+            ...fields,
+            unitId: this.unit().id,
+            statusAfter: values.statusAfter,
+          });
+          this.saved.emit();
+          // The new maintenance is the most recent one: it is on the first page.
+          this.page.set(1);
+        }
+        this.cancelEdit();
         this.history.reload();
       } catch {
         this.error.set("L'enregistrement de la maintenance a échoué.");
@@ -154,21 +172,31 @@ export class EquipmentMaintenanceDialog {
     });
   }
 
-  protected async remove(row: MaintenanceRow): Promise<void> {
-    if (!confirm(`Supprimer la maintenance du ${row.date} ?`)) {
+  /** Fills the form with the maintenance of the row, to correct it. */
+  protected edit(row: MaintenanceRow): void {
+    const maintenance = this.history.value()?.find((item) => item.id === row.id);
+    if (!maintenance) {
       return;
     }
     this.error.set(null);
-    try {
-      await this.maintenanceService.delete(row.id);
-      if (this.pageRows().length === 1 && this.page() > 1) {
-        // The page is now empty: show the previous one.
-        this.page.update((page) => page - 1);
-      }
-      this.history.reload();
-    } catch {
-      this.error.set('La suppression a échoué.');
-    }
+    this.editing.set(maintenance);
+    this.model.set({
+      date: maintenance.date,
+      personId: String(maintenance.personId),
+      cost: maintenance.cost,
+      description: maintenance.description,
+      statusAfter: maintenance.statusAfter,
+    });
+    this.maintenanceForm().reset();
+    // The form is below the table: move the focus to it.
+    this.formTitle().nativeElement.focus();
+  }
+
+  /** Back to the form of a new maintenance. */
+  protected cancelEdit(): void {
+    this.editing.set(undefined);
+    this.model.set(this.emptyForm());
+    this.maintenanceForm().reset();
   }
 
   private toRow(maintenance: EquipmentMaintenance): MaintenanceRow {

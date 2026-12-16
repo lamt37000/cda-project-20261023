@@ -13,51 +13,64 @@
       <app-input-field
         inputId="unit-serial-number"
         label="N° de série"
-        placeholder="BM-300-001"
         [formField]="unitForm.serialNumber"
       />
     } @else {
-      @let count = unitForm.count();
-      @let countInvalid = count.invalid() && count.touched();
+      @let serials = unitForm.serialNumbers();
+      @let serialsInvalid = serials.invalid() && serials.touched();
       <div class="flex flex-col gap-2">
-        <label hlmLabel for="unit-count">
-          Nombre d'exemplaires <span aria-hidden="true">*</span>
+        <label hlmLabel for="unit-serial-numbers">
+          N° de série <span aria-hidden="true">*</span>
         </label>
-        <input
-          hlmInput
-          id="unit-count"
-          type="number"
-          step="1"
-          [formField]="unitForm.count"
-          [forceInvalid]="countInvalid"
-          [attr.aria-describedby]="countInvalid ? 'unit-count-error' : 'unit-count-hint'"
-        />
-        @if (countInvalid) {
-          <p id="unit-count-error" role="alert" class="text-destructive text-sm">
-            {{ count.errors()[0].message }}
+        <textarea
+          id="unit-serial-numbers"
+          rows="4"
+          class="border-input w-full rounded-md border bg-transparent px-2.5 py-2 text-sm shadow-xs"
+          placeholder="Un n° par ligne"
+          [formField]="unitForm.serialNumbers"
+          [attr.aria-invalid]="serialsInvalid"
+          [attr.aria-describedby]="
+            serialsInvalid ? 'unit-serial-numbers-error' : 'unit-serial-numbers-hint'
+          "
+        ></textarea>
+        @if (serialsInvalid) {
+          <p id="unit-serial-numbers-error" role="alert" class="text-destructive text-sm">
+            {{ serials.errors()[0].message }}
           </p>
         } @else {
-          <p id="unit-count-hint" class="text-muted-foreground text-sm">
-            Les n° de série sont créés à partir de la référence du matériel, à la suite des
-            derniers.
+          <p id="unit-serial-numbers-hint" class="text-muted-foreground text-sm">
+            Le n° inscrit sur chaque machine, un par ligne.
+            <br />
+            Exemplaires à ajouter : {{ newCount() }}
           </p>
         }
       </div>
     }
 
     <div class="grid gap-4 sm:grid-cols-2">
-      <div class="flex flex-col gap-2">
-        <label hlmLabel for="unit-status">État</label>
-        <select
-          id="unit-status"
-          class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
-          [formField]="unitForm.status"
-        >
-          @for (status of statuses; track status.value) {
-            <option [value]="status.value">{{ status.label }}</option>
-          }
-        </select>
-      </div>
+      @if (unit(); as current) {
+        <!-- The state changes only with a maintenance: the history tells why. -->
+        <div class="flex flex-col gap-2">
+          <p class="text-sm font-medium">État</p>
+          <p id="unit-status-fixed" class="text-sm">
+            {{ statusLabel(current) }}
+            <span class="text-muted-foreground block">Change avec une maintenance.</span>
+          </p>
+        </div>
+      } @else {
+        <div class="flex flex-col gap-2">
+          <label hlmLabel for="unit-status">État à l'arrivée</label>
+          <select
+            id="unit-status"
+            class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
+            [formField]="unitForm.status"
+          >
+            @for (status of statuses; track status.value) {
+              <option [value]="status.value">{{ status.label }}</option>
+            }
+          </select>
+        </div>
+      }
 
       <app-input-field
         inputId="unit-purchase-date"

@@ -1,6 +1,7 @@
 import { inject, Service } from '@angular/core';
 import {
   EquipmentMaintenance,
+  EquipmentMaintenanceCorrection,
   EquipmentMaintenanceInput,
   SelectOption,
 } from '../../../models/equipment.models';
@@ -65,7 +66,16 @@ export class EquipmentMaintenanceSqlService extends EquipmentMaintenanceService 
     });
   }
 
-  async delete(id: number): Promise<void> {
-    await this.database.run('DELETE FROM equipment_maintenance WHERE id = ?', [id]);
+  async update(
+    id: number,
+    { date, personId, cost, description }: EquipmentMaintenanceCorrection,
+  ): Promise<void> {
+    // The state after the maintenance is not changed: the unit keeps its state.
+    await this.database.run(
+      `UPDATE equipment_maintenance
+          SET maintenance_date = ?, person_id = ?, cost = ?, description = ?
+        WHERE id = ?`,
+      [date, personId, cost, description, id],
+    );
   }
 }

@@ -25,7 +25,7 @@ const UNITS: EquipmentUnit[] = [
   {
     id: 25,
     equipmentId: 6,
-    serialNumber: 'BM-300-001',
+    serialNumber: 'BM300-1904-112',
     status: 'GOOD',
     purchaseDate: '2022-05-12',
     roomId: 3,
@@ -34,7 +34,7 @@ const UNITS: EquipmentUnit[] = [
   {
     id: 26,
     equipmentId: 6,
-    serialNumber: 'BM-300-002',
+    serialNumber: 'BM300-1904-187',
     status: 'GOOD',
     purchaseDate: null,
     roomId: 3,
@@ -43,7 +43,7 @@ const UNITS: EquipmentUnit[] = [
   {
     id: 28,
     equipmentId: 6,
-    serialNumber: 'BM-300-004',
+    serialNumber: 'BM300-1905-061',
     status: 'BROKEN',
     purchaseDate: '2022-05-12',
     roomId: null,
@@ -135,17 +135,17 @@ describe('EquipmentDetailPage', () => {
 
     expect(units.getUnits).toHaveBeenCalledWith(6);
     expect(rowTexts(fixture)).toEqual([
-      'BM-300-001 Bon Salle principale 12/05/2022',
-      'BM-300-002 Bon Salle principale —',
-      'BM-300-004 Hors service Aucune salle 12/05/2022',
+      'BM300-1904-112 Bon Salle principale 12/05/2022',
+      'BM300-1904-187 Bon Salle principale —',
+      'BM300-1905-061 Hors service Aucune salle 12/05/2022',
     ]);
   });
 
   it('shows only the units matching the searched serial number', async () => {
-    const fixture = await createPage('6', 'bm-300-004');
+    const fixture = await createPage('6', 'bm300-1905-061');
 
-    expect(rowTexts(fixture)).toEqual(['BM-300-004 Hors service Aucune salle 12/05/2022']);
-    expect(text(fixture, 'p[role="status"]')).toContain('« bm-300-004 »');
+    expect(rowTexts(fixture)).toEqual(['BM300-1905-061 Hors service Aucune salle 12/05/2022']);
+    expect(text(fixture, 'p[role="status"]')).toContain('« bm300-1905-061 »');
     // The badges still count all the units of the equipment.
     expect(text(fixture, 'ul')).toBe('2 Bon 1 Hors service');
   });
@@ -173,18 +173,20 @@ describe('EquipmentDetailPage', () => {
     expect(text(fixture, 'app-equipment-unit-dialog h2')).toBe('Ajouter des exemplaires');
 
     fixture.componentInstance['closeUnitDialog']();
-    button(fixture, 'Modifier BM-300-002').click();
+    button(fixture, 'Modifier BM300-1904-187').click();
     await fixture.whenStable();
     expect(text(fixture, 'app-equipment-unit-dialog h2')).toBe("Modifier l'exemplaire");
 
-    button(fixture, 'Maintenance de BM-300-004').click();
+    button(fixture, 'Maintenance de BM300-1905-061').click();
     await fixture.whenStable();
-    expect(text(fixture, 'app-equipment-maintenance-dialog h2')).toBe('Maintenance · BM-300-004');
+    expect(text(fixture, 'app-equipment-maintenance-dialog h2')).toBe(
+      'Maintenance · BM300-1905-061',
+    );
   });
 
   it('reloads the units after a maintenance', async () => {
     const fixture = await createPage();
-    button(fixture, 'Maintenance de BM-300-004').click();
+    button(fixture, 'Maintenance de BM300-1905-061').click();
     await fixture.whenStable();
 
     fixture.debugElement
@@ -202,7 +204,7 @@ describe('EquipmentDetailPage', () => {
     );
     const fixture = await createPage();
 
-    button(fixture, 'Supprimer BM-300-002').click();
+    button(fixture, 'Supprimer BM300-1904-187').click();
     await fixture.whenStable();
 
     expect(units.delete).toHaveBeenCalledWith(26);
@@ -217,12 +219,12 @@ describe('EquipmentDetailPage', () => {
     const fixture = await createPage();
     units.delete.mockRejectedValue(new UnitInUseError(28));
 
-    button(fixture, 'Supprimer BM-300-004').click();
+    button(fixture, 'Supprimer BM300-1905-061').click();
     await fixture.whenStable();
 
     const [message] = TestBed.inject(ToastService)
       .toasts()
       .map((toast) => toast.message);
-    expect(message).toContain('a des maintenances');
+    expect(message).toContain('historique de maintenance');
   });
 });

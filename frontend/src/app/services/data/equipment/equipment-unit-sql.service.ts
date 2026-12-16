@@ -6,7 +6,7 @@ import {
   SelectOption,
 } from '../../../models/equipment.models';
 import { SqlDatabase } from '../sql/sql-database';
-import { moveUnitToRoom, setUnitStatus } from './equipment-unit-rules';
+import { moveUnitToRoom } from './equipment-unit-rules';
 import {
   DuplicateSerialNumberError,
   EquipmentUnitService,
@@ -44,22 +44,21 @@ export class EquipmentUnitSqlService extends EquipmentUnitService {
 
   createUnits({
     equipmentId,
-    count,
+    serialNumbers,
     status,
     purchaseDate,
     roomId,
   }: EquipmentUnitsInput): Promise<void> {
     return this.database.transaction(async () => {
-      // The serial numbers start with the reference of the equipment (its code when it has none).
-      const [{ prefix }] = await this.database.query<{ prefix: string }>(
-        "SELECT COALESCE(NULLIF(reference, ''), code) AS prefix FROM equipment WHERE id = ?",
-        [equipmentId],
-      );
-      let number = await this.lastSerialNumber(equipmentId);
-      for (let i = 0; i < count; i++) {
-        number++;
-        // BM-300 and 5 give BM-300-005.
-        const serialNumber = `${prefix}-${String(number).padStart(3, '0')}`;
+      const added: string[] = [];
+      for (const serialNumber of serialNumbers) {
+        // The same number twice in the list is refused like a number already in the database.
+        if (added.some((other) => other.toLowerCase() === serialNumber.toLowerCase())) {
+          throw new DuplicateSerialNumberError(serialNumber);
+        }
+        await this.assertSerialNumberAvailable(serialNumber);
+        added.push(serialNumber);
+
         await this.database.run(
           `INSERT INTO equipment_units
              (equipment_id, serial_number, equipment_status_id, purchase_date, created_at)
@@ -76,22 +75,14 @@ export class EquipmentUnitSqlService extends EquipmentUnitService {
 
   update(
     unitId: number,
-    { serialNumber, status, purchaseDate, roomId }: EquipmentUnitInput,
+    { serialNumber, purchaseDate, roomId }: EquipmentUnitInput,
   ): Promise<void> {
     return this.database.transaction(async () => {
-      const [used] = await this.database.query<{ id: number }>(
-        `SELECT id FROM equipment_units
-          WHERE serial_number = ? COLLATE NOCASE AND id <> ? LIMIT 1`,
-        [serialNumber, unitId],
-      );
-      if (used) {
-        throw new DuplicateSerialNumberError(serialNumber);
-      }
+      await this.assertSerialNumberAvailable(serialNumber, unitId);
       await this.database.run(
-        'UPDATE equipment_units SET serial_number = ?, purchase_date = ? WHERE id = ?',
-        [serialNumber, purchaseDate, unitId],
+        'UPDATE equipment_units SET serial_number = ?, purchase_date = ?, updated_at = ? WHERE id = ?',
+        [serialNumber, purchaseDate, new Date().toISOString(), unitId],
       );
-      await setUnitStatus(this.database, unitId, status);
       await moveUnitToRoom(this.database, unitId, roomId);
     });
   }
@@ -111,13 +102,21 @@ export class EquipmentUnitSqlService extends EquipmentUnitService {
     });
   }
 
-  /** Highest number at the end of the serial numbers of the equipment (`BM-300-004` → 4), or 0. */
-  private async lastSerialNumber(equipmentId: number): Promise<number> {
-    const rows = await this.database.query<{ serialNumber: string }>(
-      'SELECT serial_number AS serialNumber FROM equipment_units WHERE equipment_id = ?',
-      [equipmentId],
+  /**
+   * A serial number is unique among all the units, case ignored (`ab-1` = `AB-1`).
+   * `exceptId`: the unit being edited, which may keep its own number.
+   */
+  private async assertSerialNumberAvailable(
+    serialNumber: string,
+    exceptId: number | null = null,
+  ): Promise<void> {
+    const [used] = await this.database.query<{ id: number }>(
+      `SELECT id FROM equipment_units
+        WHERE serial_number = ? COLLATE NOCASE AND id IS NOT ? LIMIT 1`,
+      [serialNumber, exceptId],
     );
-    const numbers = rows.map((row) => Number(row.serialNumber.split('-').pop()) || 0);
-    return Math.max(0, ...numbers);
+    if (used) {
+      throw new DuplicateSerialNumberError(serialNumber);
+    }
   }
 }

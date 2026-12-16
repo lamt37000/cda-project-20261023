@@ -9,6 +9,7 @@ import { SqlDatabase } from '../sql/sql-database';
 /** Today as `yyyy-MM-dd`, in the local time of the browser. */
 const TODAY = "date('now', 'localtime')";
 
+/** Only a maintenance changes the state of a unit: the history tells why it is in that state. */
 export async function setUnitStatus(
   database: SqlDatabase,
   unitId: number,

@@ -5,7 +5,10 @@ import {
   SelectOption,
 } from '../../../models/equipment.models';
 
-/** Thrown by `update` when another unit already uses the serial number (case ignored). */
+/**
+ * Thrown by `createUnits` / `update` when another unit already uses the serial number
+ * (case ignored), or when the same number is given twice.
+ */
 export class DuplicateSerialNumberError extends Error {
   constructor(readonly serialNumber: string) {
     super(`Serial number ${serialNumber} is already used`);
@@ -31,13 +34,14 @@ export abstract class EquipmentUnitService {
   /** The units of the equipment, sorted by serial number, with the room where they are now. */
   abstract getUnits(equipmentId: number): Promise<EquipmentUnit[]>;
   /**
-   * Adds `count` units. Their serial numbers are the reference of the equipment (its code when
-   * it has none) and a number that follows the last one: `BM-300-005`, `BM-300-006`...
+   * Adds one unit per serial number (the numbers written on the machines), all with the same state,
+   * purchase date and room. Nothing is added when one number is already used:
+   * rejects with `DuplicateSerialNumberError`.
    */
   abstract createUnits(data: EquipmentUnitsInput): Promise<void>;
   /**
-   * Changes the serial number, state, purchase date and room of the unit. Changing the state does
-   * not move the unit. Rejects with `DuplicateSerialNumberError` when the number is already used.
+   * Changes the serial number, purchase date and room of the unit (its state changes only with a
+   * maintenance). Rejects with `DuplicateSerialNumberError` when the number is already used.
    */
   abstract update(unitId: number, data: EquipmentUnitInput): Promise<void>;
   /** Rejects with `UnitInUseError` when the unit has a maintenance history. */
