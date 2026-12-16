@@ -2,7 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { CalTimeGridView, EventChange, ZonedDateTime } from '@ascentsparksoftware/angular-calendar';
 import { SessionListItem } from '../../../models/session.models';
-import { SessionService } from '../../../services/data/session/session.service';
+import {
+  SessionConflictError,
+  SessionService,
+} from '../../../services/data/session/session.service';
 import { provideAppCalendar } from '../../../shared/calendar/calendar.providers';
 import { SessionCreateDialog } from '../session-create-dialog/session-create-dialog';
 import { Sessions } from './sessions';
@@ -178,6 +181,27 @@ describe('Sessions', () => {
         'Impossible de déplacer la séance',
       );
     });
+
+    it.each([
+      ['room', 'La salle est déjà occupée sur ce créneau'],
+      ['coach', 'Le coach a déjà une séance sur ce créneau'],
+    ] as const)(
+      'explains that the %s is taken and restores the previous time',
+      async (resource, message) => {
+        const fixture = await createPage(
+          async () => [PILATES],
+          () => Promise.reject(new SessionConflictError(resource)),
+        );
+
+        await dragWithKeyboard(fixture, 'Pilates', ONE_HOUR_DOWN);
+        await fixture.whenStable();
+
+        expect(eventTooltips(fixture)).toEqual(['Pilates · Salle 1 · Planifiée · 18:00–19:00']);
+        expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
+          message,
+        );
+      },
+    );
   });
 
   describe('readability (RGAA 3.2)', () => {

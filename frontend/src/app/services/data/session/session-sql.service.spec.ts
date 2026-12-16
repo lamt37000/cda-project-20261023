@@ -240,5 +240,43 @@ describe('SessionSqlService', () => {
         roomId: 3,
       });
     });
+    it('refuses to move a session onto the time of another one in its room or with its coach', async () => {
+      const first = await service.create(YOGA);
+      const second = await service.create({
+        ...YOGA,
+        roomId: 3,
+        professorId: 7,
+        startDatetime: '2027-01-04T12:00:00',
+        endDatetime: '2027-01-04T13:00:00',
+      });
+      const sameTime = { startDatetime: YOGA.startDatetime, endDatetime: YOGA.endDatetime };
+
+      await expect(service.update(second.id, { ...sameTime, roomId: 2 })).rejects.toEqual(
+        new SessionConflictError('room'),
+      );
+      await expect(service.update(second.id, { ...sameTime, professorId: 2 })).rejects.toEqual(
+        new SessionConflictError('coach'),
+      );
+      // Nothing changed
+      expect(await service.getById(second.id)).toMatchObject({ roomId: 3, professorId: 7 });
+      // A session does not conflict with itself, nor with another room and coach
+      await expect(
+        service.update(first.id, { endDatetime: '2027-01-04T11:30:00' }),
+      ).resolves.toMatchObject({ endDatetime: '2027-01-04T11:30:00' });
+      await expect(service.update(second.id, sameTime)).resolves.toMatchObject(sameTime);
+    });
+
+    it('refuses to restore a cancelled session whose time was taken', async () => {
+      const cancelled = await service.create({ ...YOGA, cancelledAt: '2026-12-01T09:00:00' });
+      await service.create(YOGA);
+
+      await expect(service.update(cancelled.id, { cancelledAt: null })).rejects.toEqual(
+        new SessionConflictError('room'),
+      );
+      // Other changes of a cancelled session are not checked
+      await expect(service.update(cancelled.id, { capacity: 8 })).resolves.toMatchObject({
+        capacity: 8,
+      });
+    });
   });
 });

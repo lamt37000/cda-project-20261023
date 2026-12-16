@@ -38,6 +38,15 @@ const SELECT_SESSION = `
          ${isoDateTime('cancelled_at')} AS cancelledAt
   FROM sessions`;
 
+/** Fields that change when or where a session takes place, and who teaches it. */
+const SCHEDULE_FIELDS = [
+  'roomId',
+  'professorId',
+  'startDatetime',
+  'endDatetime',
+  'cancelledAt',
+] as const satisfies (keyof SessionInput)[];
+
 type SessionListRow = Omit<SessionListItem, 'status'> & { cancelledAt: string | null };
 
 @Service()
@@ -113,44 +122,57 @@ export class SessionSqlService extends SessionService {
   /**
    * `datetime()` stores the ISO values in the dump format (`YYYY-MM-DD HH:MM:SS`).
    * `cancelledAt: null` restores a cancelled session; leaving it out keeps it as is.
+   * A change of time, room or coach (or a restored session) is checked like `create`.
    */
-  async update(id: number, changes: Partial<SessionInput>): Promise<Session> {
-    await this.database.run(
-      `UPDATE sessions
-       SET course_id = COALESCE(?, course_id),
-           room_id = COALESCE(?, room_id),
-           professor_id = COALESCE(?, professor_id),
-           start_datetime = COALESCE(datetime(?), start_datetime),
-           end_datetime = COALESCE(datetime(?), end_datetime),
-           capacity = COALESCE(?, capacity),
-           cancelled_at = CASE WHEN ? THEN datetime(?) ELSE cancelled_at END
-       WHERE id = ?`,
-      [
-        changes.courseId ?? null,
-        changes.roomId ?? null,
-        changes.professorId ?? null,
-        changes.startDatetime ?? null,
-        changes.endDatetime ?? null,
-        changes.capacity ?? null,
-        changes.cancelledAt === undefined ? 0 : 1,
-        changes.cancelledAt ?? null,
-        id,
-      ],
-    );
-    return this.getExisting(id);
+  update(id: number, changes: Partial<SessionInput>): Promise<Session> {
+    return this.database.transaction(async () => {
+      const current = await this.getExisting(id);
+      const updated: SessionInput = { ...current, ...changes };
+      const reschedules = SCHEDULE_FIELDS.some((field) => changes[field] !== undefined);
+      if (reschedules && updated.cancelledAt === null) {
+        await this.assertAvailable(updated, id);
+      }
+      await this.database.run(
+        `UPDATE sessions
+         SET course_id = COALESCE(?, course_id),
+             room_id = COALESCE(?, room_id),
+             professor_id = COALESCE(?, professor_id),
+             start_datetime = COALESCE(datetime(?), start_datetime),
+             end_datetime = COALESCE(datetime(?), end_datetime),
+             capacity = COALESCE(?, capacity),
+             cancelled_at = CASE WHEN ? THEN datetime(?) ELSE cancelled_at END
+         WHERE id = ?`,
+        [
+          changes.courseId ?? null,
+          changes.roomId ?? null,
+          changes.professorId ?? null,
+          changes.startDatetime ?? null,
+          changes.endDatetime ?? null,
+          changes.capacity ?? null,
+          changes.cancelledAt === undefined ? 0 : 1,
+          changes.cancelledAt ?? null,
+          id,
+        ],
+      );
+      return this.getExisting(id);
+    });
   }
 
-  /** Rejects when another session, not cancelled, uses the room or the coach at that time. */
-  private async assertAvailable(data: SessionInput): Promise<void> {
+  /**
+   * Rejects when another session, not cancelled, uses the room or the coach at that time.
+   * `ignoredId` is the session being updated, which does not conflict with itself.
+   */
+  private async assertAvailable(data: SessionInput, ignoredId = -1): Promise<void> {
     const [busy] = await this.database.query<{ roomId: number; professorId: number }>(
       `SELECT room_id AS roomId, professor_id AS professorId
        FROM sessions
        WHERE cancelled_at IS NULL
+         AND id <> ?
          AND (room_id = ? OR professor_id = ?)
          AND start_datetime < datetime(?) AND end_datetime > datetime(?)
        ORDER BY room_id = ? DESC
        LIMIT 1`,
-      [data.roomId, data.professorId, data.endDatetime, data.startDatetime, data.roomId],
+      [ignoredId, data.roomId, data.professorId, data.endDatetime, data.startDatetime, data.roomId],
     );
     if (busy) {
       throw new SessionConflictError(busy.roomId === data.roomId ? 'room' : 'coach');
