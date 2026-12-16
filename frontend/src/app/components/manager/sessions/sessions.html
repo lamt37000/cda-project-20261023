@@ -9,10 +9,8 @@
 @if (loadFailed()) {
   <p role="alert" class="text-destructive mb-4 text-sm">Impossible de charger les séances.</p>
 }
-@if (moveFailed()) {
-  <p role="alert" class="text-destructive mb-4 text-sm">
-    Impossible de déplacer la séance : l’horaire précédent est rétabli.
-  </p>
+@if (moveError(); as message) {
+  <p role="alert" class="text-destructive mb-4 text-sm">{{ message }}</p>
 }
 
 <div class="mb-4 flex items-center gap-2">

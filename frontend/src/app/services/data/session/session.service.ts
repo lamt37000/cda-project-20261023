@@ -5,7 +5,7 @@ import {
   SessionListItem,
 } from '../../../models/session.models';
 
-/** Thrown by `create` when the room or the coach already has a session at that time. */
+/** Thrown by `create` / `update` when the room or the coach is taken at that time. */
 export class SessionConflictError extends Error {
   constructor(readonly resource: 'room' | 'coach') {
     super(`The ${resource} already has a session at that time`);
@@ -28,6 +28,9 @@ export abstract class SessionService {
    * (not cancelled) overlapping the new one.
    */
   abstract create(data: SessionInput): Promise<Session>;
-  /** Updates the given fields only; rejects when the session does not exist. */
+  /**
+   * Updates the given fields only; rejects when the session does not exist, and with
+   * `SessionConflictError` like `create` when its new time, room or coach is taken.
+   */
   abstract update(id: number, changes: Partial<SessionInput>): Promise<Session>;
 }

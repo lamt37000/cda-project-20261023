@@ -28,7 +28,10 @@ import {
   SessionListItem,
   SessionStatus,
 } from '../../../models/session.models';
-import { SessionService } from '../../../services/data/session/session.service';
+import {
+  SessionConflictError,
+  SessionService,
+} from '../../../services/data/session/session.service';
 import { CALENDAR_ACCENT_COLOR } from '../../../shared/calendar/calendar-theme';
 import { SessionCreateDialog } from '../session-create-dialog/session-create-dialog';
 
@@ -120,6 +123,16 @@ function nextPlannableHour(now: Date): Date {
     : next;
 }
 
+/** The previous time is restored when a move fails: the message says why. */
+function moveErrorMessage(error: unknown): string {
+  if (!(error instanceof SessionConflictError)) {
+    return 'Impossible de déplacer la séance : l’horaire précédent est rétabli.';
+  }
+  return error.resource === 'room'
+    ? 'La salle est déjà occupée sur ce créneau : l’horaire précédent est rétabli.'
+    : 'Le coach a déjà une séance sur ce créneau : l’horaire précédent est rétabli.';
+}
+
 /** Time range of the new session; `end` is set when a range was selected on the calendar. */
 type NewSession = { start: Date; end?: Date };
 
@@ -137,7 +150,8 @@ export class Sessions {
   private readonly sessions = resource({ loader: () => this.sessionService.getAll() });
 
   protected readonly loadFailed = computed(() => this.sessions.error() !== undefined);
-  protected readonly moveFailed = signal(false);
+  /** Why the last move was not saved, `null` when it was. */
+  protected readonly moveError = signal<string | null>(null);
   /** The range of the session being planned in the dialog, `null` while it is closed. */
   protected readonly newSession = signal<NewSession | null>(null);
   protected readonly events = computed(() =>
@@ -205,14 +219,14 @@ export class Sessions {
     const startAt = toLocalIso(new Date(change.start.epochMs));
     const endAt = toLocalIso(new Date(change.end.epochMs));
 
-    this.moveFailed.set(false);
+    this.moveError.set(null);
     this.sessions.update((sessions) =>
       sessions?.map((session) => (session.id === id ? { ...session, startAt, endAt } : session)),
     );
     try {
       await this.sessionService.update(id, { startDatetime: startAt, endDatetime: endAt });
-    } catch {
-      this.moveFailed.set(true);
+    } catch (error) {
+      this.moveError.set(moveErrorMessage(error));
       this.sessions.reload();
     }
   }
