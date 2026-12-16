@@ -42,6 +42,11 @@
   </h2>
 </div>
 
+<p id="sessions-keyboard-help" class="text-muted-foreground mb-2 text-sm">
+  Cliquez sur une séance planifiée pour la modifier, ou sur un horaire libre pour en planifier une.
+  Au clavier : Entrée pour déplacer une séance, F2 pour la modifier.
+</p>
+
 <cal-time-grid
   class="border-border rounded-2xl border"
   [events]="events()"
@@ -56,13 +61,28 @@
   [validateChange]="isAllowedChange"
   (eventChanged)="onEventChanged($event)"
   (slotSelected)="planSessionAt($event)"
-/>
+  (eventClicked)="editSession($event.event.id)"
+  (keydown.f2)="editFocusedSession($event)"
+>
+  <!-- The id lets F2 find the focused session. -->
+  <ng-template calEventTemplate let-event>
+    <span class="app-calendar-event-title" [attr.data-session-id]="event.id">{{
+      event.title
+    }}</span>
+  </ng-template>
+</cal-time-grid>
 
 @if (newSession(); as range) {
-  <app-session-create-dialog
+  <app-session-edit-dialog
     [start]="range.start"
     [end]="range.end"
-    (saved)="onSessionCreated()"
-    (closed)="closeNewSession()"
+    (saved)="onSessionSaved()"
+    (closed)="closeDialog()"
+  />
+} @else if (editedSession(); as session) {
+  <app-session-edit-dialog
+    [session]="session"
+    (saved)="onSessionSaved()"
+    (closed)="closeDialog()"
   />
 }

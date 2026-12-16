@@ -4,7 +4,9 @@
   aria-labelledby="session-dialog-title"
   (close)="closed.emit()"
 >
-  <h2 id="session-dialog-title" class="mb-4 text-xl font-bold">Nouvelle séance</h2>
+  <h2 id="session-dialog-title" class="mb-4 text-xl font-bold">
+    {{ isEdit() ? 'Modifier la séance' : 'Nouvelle séance' }}
+  </h2>
 
   @if (optionsFailed()) {
     <p role="alert" class="text-destructive mb-4 text-sm">
@@ -23,7 +25,7 @@
         [formField]="sessionForm.courseId"
         [attr.aria-invalid]="courseInvalid"
         [attr.aria-describedby]="courseInvalid ? 'session-course-error' : null"
-        (change)="applyCourseDefaults()"
+        (change)="applyCourseDefaults(true)"
       >
         <option value="">Choisir un cours</option>
         @for (option of courses(); track option.id) {
@@ -48,7 +50,7 @@
           [formField]="sessionForm.roomId"
           [attr.aria-invalid]="roomInvalid"
           [attr.aria-describedby]="roomInvalid ? 'session-room-error' : null"
-          (change)="applyCourseDefaults()"
+          (change)="applyCourseDefaults(false)"
         >
           <option value="">Choisir une salle</option>
           @for (option of rooms(); track option.id) {
@@ -138,7 +140,7 @@
       <app-cancel-button [fullWidth]="true" (clicked)="close()" />
       <app-save-button
         type="submit"
-        label="Planifier la séance"
+        [label]="isEdit() ? 'Enregistrer la séance' : 'Planifier la séance'"
         [fullWidth]="true"
         [loading]="sessionForm().submitting()"
       />

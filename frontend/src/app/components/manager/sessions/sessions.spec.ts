@@ -1,13 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { CalTimeGridView, EventChange, ZonedDateTime } from '@ascentsparksoftware/angular-calendar';
-import { SessionListItem } from '../../../models/session.models';
+import {
+  CalendarEvent,
+  CalTimeGridView,
+  EventChange,
+  ZonedDateTime,
+} from '@ascentsparksoftware/angular-calendar';
+import { Session, SessionListItem } from '../../../models/session.models';
+import { ToastService } from '../../../shared/ui/toast/toast.service';
 import {
   SessionConflictError,
   SessionService,
 } from '../../../services/data/session/session.service';
 import { provideAppCalendar } from '../../../shared/calendar/calendar.providers';
-import { SessionCreateDialog } from '../session-create-dialog/session-create-dialog';
+import { SessionEditDialog } from '../session-edit-dialog/session-edit-dialog';
 import { Sessions } from './sessions';
 
 const YOGA: SessionListItem = {
@@ -32,6 +38,7 @@ const PILATES: SessionListItem = {
 async function createPage(
   getAll: () => Promise<SessionListItem[]>,
   update: SessionService['update'] = vi.fn(),
+  getById: SessionService['getById'] = vi.fn(),
 ): Promise<ComponentFixture<Sessions>> {
   TestBed.configureTestingModule({
     providers: [
@@ -40,6 +47,7 @@ async function createPage(
         useValue: {
           getAll,
           update,
+          getById,
           getFormOptions: async () => ({ courses: [], rooms: [], coaches: [] }),
           create: vi.fn(),
         },
@@ -279,8 +287,8 @@ describe('Sessions', () => {
     const zoned = (date: Date): ZonedDateTime => ({ epochMs: date.getTime() }) as ZonedDateTime;
 
     /** The open dialog, or `undefined`. */
-    const dialog = (fixture: ComponentFixture<Sessions>): SessionCreateDialog | undefined =>
-      fixture.debugElement.query(By.directive(SessionCreateDialog))?.componentInstance;
+    const dialog = (fixture: ComponentFixture<Sessions>): SessionEditDialog | undefined =>
+      fixture.debugElement.query(By.directive(SessionEditDialog))?.componentInstance;
 
     it('opens the dialog on the next full hour with the « Nouvelle séance » button', async () => {
       const fixture = await createPage(async () => []);
@@ -350,6 +358,103 @@ describe('Sessions', () => {
       const getAll = vi.fn(async () => []);
       const fixture = await createPage(getAll);
       await click(fixture, 'Nouvelle séance');
+
+      dialog(fixture)?.saved.emit();
+      dialog(fixture)?.closed.emit();
+      await fixture.whenStable();
+
+      expect(getAll).toHaveBeenCalledTimes(2);
+      expect(dialog(fixture)).toBeUndefined();
+    });
+  });
+
+  describe('editing a session', () => {
+    beforeEach(() => {
+      HTMLDialogElement.prototype.showModal = vi.fn();
+      HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
+        this.dispatchEvent(new Event('close'));
+      });
+    });
+
+    /** The full session of PILATES, as `getById` returns it. */
+    const PILATES_SESSION: Session = {
+      id: 3,
+      courseId: 6,
+      roomId: 1,
+      professorId: 2,
+      startDatetime: PILATES.startAt,
+      endDatetime: PILATES.endAt,
+      capacity: 15,
+      cancelledAt: null,
+      status: 'PLANNED',
+    };
+
+    const grid = (fixture: ComponentFixture<Sessions>): CalTimeGridView =>
+      fixture.debugElement.query(By.directive(CalTimeGridView)).componentInstance;
+
+    const dialog = (fixture: ComponentFixture<Sessions>): SessionEditDialog | undefined =>
+      fixture.debugElement.query(By.directive(SessionEditDialog))?.componentInstance;
+
+    async function clickSession(fixture: ComponentFixture<Sessions>, id: number): Promise<void> {
+      grid(fixture).eventClicked.emit({ event: { id: String(id) } as CalendarEvent });
+      await fixture.whenStable();
+    }
+
+    it('opens the dialog on the clicked planned session', async () => {
+      const getById = vi.fn(async () => PILATES_SESSION);
+      const fixture = await createPage(async () => [PILATES], vi.fn(), getById);
+
+      await clickSession(fixture, 3);
+
+      expect(getById).toHaveBeenCalledWith(3);
+      expect(dialog(fixture)?.session()).toEqual(PILATES_SESSION);
+    });
+
+    it('does not edit a session that is done or cancelled', async () => {
+      const getById = vi.fn(async () => PILATES_SESSION);
+      const fixture = await createPage(
+        async () => [{ ...PILATES, status: 'CANCELLED' }],
+        vi.fn(),
+        getById,
+      );
+
+      await clickSession(fixture, 3);
+
+      expect(getById).not.toHaveBeenCalled();
+      expect(dialog(fixture)).toBeUndefined();
+    });
+
+    it('edits the focused session with F2, since Enter moves it', async () => {
+      const getById = vi.fn(async () => PILATES_SESSION);
+      const fixture = await createPage(async () => [PILATES], vi.fn(), getById);
+
+      const event = fixture.nativeElement.querySelector('.cal-tg__event') as HTMLElement;
+      event.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true }));
+      await fixture.whenStable();
+
+      expect(getById).toHaveBeenCalledWith(3);
+      expect(dialog(fixture)?.session()).toEqual(PILATES_SESSION);
+    });
+
+    it('tells when the session cannot be opened and reloads the calendar', async () => {
+      const getAll = vi.fn(async () => [PILATES]);
+      const fixture = await createPage(getAll, vi.fn(), async () => undefined);
+
+      await clickSession(fixture, 3);
+
+      expect(dialog(fixture)).toBeUndefined();
+      expect(getAll).toHaveBeenCalledTimes(2);
+      expect(
+        TestBed.inject(ToastService)
+          .toasts()
+          .map((toast) => toast.message),
+      ).toEqual(["Impossible d'ouvrir la séance."]);
+    });
+
+    it('reloads the sessions once the changes are saved, and closes the dialog', async () => {
+      const getAll = vi.fn(async () => [PILATES]);
+      const fixture = await createPage(getAll, vi.fn(), async () => PILATES_SESSION);
+      await clickSession(fixture, 3);
 
       dialog(fixture)?.saved.emit();
       dialog(fixture)?.closed.emit();

@@ -70,6 +70,9 @@ export type SessionCoachOption = {
   name: string;
 };
 
+/** The course, room and coach of a session, as chosen in the session form. */
+export type SessionChoices = Pick<SessionInput, 'courseId' | 'roomId' | 'professorId'>;
+
 /** Choices of the session form: active courses, rooms and coaches, sorted by name. */
 export type SessionFormOptions = {
   courses: SessionCourseOption[];

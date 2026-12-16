@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import {
   CalendarEvent,
+  CalEventTemplate,
   CalTimeGridView,
   EventChange,
   ZonedDateTime,
@@ -24,6 +25,7 @@ import {
 import {
   CLOSING_MINUTES,
   OPENING_MINUTES,
+  Session,
   SESSION_STATUS_LABELS,
   SessionListItem,
   SessionStatus,
@@ -33,7 +35,8 @@ import {
   SessionService,
 } from '../../../services/data/session/session.service';
 import { CALENDAR_ACCENT_COLOR } from '../../../shared/calendar/calendar-theme';
-import { SessionCreateDialog } from '../session-create-dialog/session-create-dialog';
+import { ToastService } from '../../../shared/ui/toast/toast.service';
+import { SessionEditDialog } from '../session-edit-dialog/session-edit-dialog';
 
 /** The calendar needs hex values, not CSS variables. */
 const STATUS_COLORS: Record<SessionStatus, string> = {
@@ -137,7 +140,7 @@ function moveErrorMessage(error: unknown): string {
 type NewSession = { start: Date; end?: Date };
 
 @Component({
-  imports: [CalTimeGridView, DatePipe, HlmButton, NgIcon, SessionCreateDialog],
+  imports: [CalEventTemplate, CalTimeGridView, DatePipe, HlmButton, NgIcon, SessionEditDialog],
   providers: [provideIcons({ lucideChevronLeft, lucideChevronRight, lucidePlus })],
   selector: 'app-sessions',
   templateUrl: './sessions.html',
@@ -146,6 +149,7 @@ type NewSession = { start: Date; end?: Date };
 })
 export class Sessions {
   private readonly sessionService = inject(SessionService);
+  private readonly toast = inject(ToastService);
 
   private readonly sessions = resource({ loader: () => this.sessionService.getAll() });
 
@@ -154,6 +158,8 @@ export class Sessions {
   protected readonly moveError = signal<string | null>(null);
   /** The range of the session being planned in the dialog, `null` while it is closed. */
   protected readonly newSession = signal<NewSession | null>(null);
+  /** The session being edited in the dialog, `null` while it is closed. */
+  protected readonly editedSession = signal<Session | null>(null);
   protected readonly events = computed(() =>
     this.sessions.hasValue() ? this.sessions.value().map(toEvent) : [],
   );
@@ -190,11 +196,46 @@ export class Sessions {
     }
   }
 
-  protected closeNewSession(): void {
-    this.newSession.set(null);
+  /** Opens a planned session in the dialog; done and cancelled sessions cannot change. */
+  protected async editSession(id: string): Promise<void> {
+    const item = this.sessions.value()?.find((session) => String(session.id) === id);
+    if (item?.status !== 'PLANNED') {
+      return;
+    }
+    try {
+      const session = await this.sessionService.getById(item.id);
+      if (!session) {
+        throw new Error(`Session ${id} not found`);
+      }
+      this.editedSession.set(session);
+    } catch {
+      this.toast.error("Impossible d'ouvrir la séance.");
+      this.sessions.reload();
+    }
   }
 
-  protected onSessionCreated(): void {
+  /**
+   * F2 on a focused session edits it: with the keyboard, Enter already moves the session.
+   * The id is read from the title of the session (`calEventTemplate`).
+   */
+  protected editFocusedSession(event: Event): void {
+    const target = event.target as HTMLElement;
+    const id = target
+      .closest('.cal-tg__event')
+      ?.querySelector('[data-session-id]')
+      ?.getAttribute('data-session-id');
+    if (id) {
+      event.preventDefault();
+      void this.editSession(id);
+    }
+  }
+
+  protected closeDialog(): void {
+    this.newSession.set(null);
+    this.editedSession.set(null);
+  }
+
+  protected onSessionSaved(): void {
     this.sessions.reload();
   }
 

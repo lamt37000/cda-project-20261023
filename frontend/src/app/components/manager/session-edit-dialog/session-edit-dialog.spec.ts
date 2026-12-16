@@ -6,7 +6,7 @@ import {
   SessionService,
 } from '../../../services/data/session/session.service';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
-import { SessionCreateDialog } from './session-create-dialog';
+import { SessionEditDialog } from './session-edit-dialog';
 
 const OPTIONS: SessionFormOptions = {
   courses: [
@@ -23,34 +23,56 @@ const OPTIONS: SessionFormOptions = {
 /** Thursday 12 November 2026, 18:00: in the future of the fake "now". */
 const START = new Date(2026, 10, 12, 18);
 
-describe('SessionCreateDialog', () => {
-  let create: Mock<SessionService['create']>;
+/** A planned Yoga session on Friday 13 November 2026, 10:00-11:30: longer than the course. */
+const SESSION: Session = {
+  id: 7,
+  courseId: 4,
+  roomId: 3,
+  professorId: 2,
+  startDatetime: '2026-11-13T10:00:00',
+  endDatetime: '2026-11-13T11:30:00',
+  capacity: 10,
+  cancelledAt: null,
+  status: 'PLANNED',
+};
 
-  async function createDialog(end?: Date): Promise<ComponentFixture<SessionCreateDialog>> {
+describe('SessionEditDialog', () => {
+  let create: Mock<SessionService['create']>;
+  let update: Mock<SessionService['update']>;
+  let getFormOptions: Mock<SessionService['getFormOptions']>;
+
+  /** Plans a new session from START, or edits `session`. */
+  async function createDialog(
+    inputs: { end?: Date; session?: Session } = {},
+  ): Promise<ComponentFixture<SessionEditDialog>> {
     const service: SessionService = {
       getAll: vi.fn(),
       getById: vi.fn(),
-      getFormOptions: async () => OPTIONS,
+      getFormOptions,
       create,
-      update: vi.fn(),
+      update,
     };
     TestBed.configureTestingModule({
-      imports: [SessionCreateDialog],
+      imports: [SessionEditDialog],
       providers: [{ provide: SessionService, useValue: service }],
     });
-    const fixture = TestBed.createComponent(SessionCreateDialog);
-    fixture.componentRef.setInput('start', START);
-    fixture.componentRef.setInput('end', end);
+    const fixture = TestBed.createComponent(SessionEditDialog);
+    if (inputs.session) {
+      fixture.componentRef.setInput('session', inputs.session);
+    } else {
+      fixture.componentRef.setInput('start', START);
+      fixture.componentRef.setInput('end', inputs.end);
+    }
     await fixture.whenStable();
     return fixture;
   }
 
-  function field(fixture: ComponentFixture<SessionCreateDialog>, id: string): HTMLInputElement {
+  function field(fixture: ComponentFixture<SessionEditDialog>, id: string): HTMLInputElement {
     return fixture.nativeElement.querySelector(`#${id}`) as HTMLInputElement;
   }
 
   async function choose(
-    fixture: ComponentFixture<SessionCreateDialog>,
+    fixture: ComponentFixture<SessionEditDialog>,
     id: string,
     value: string,
   ): Promise<void> {
@@ -62,7 +84,7 @@ describe('SessionCreateDialog', () => {
   }
 
   async function type(
-    fixture: ComponentFixture<SessionCreateDialog>,
+    fixture: ComponentFixture<SessionEditDialog>,
     id: string,
     value: string,
   ): Promise<void> {
@@ -72,18 +94,18 @@ describe('SessionCreateDialog', () => {
     await fixture.whenStable();
   }
 
-  async function fillIn(fixture: ComponentFixture<SessionCreateDialog>): Promise<void> {
+  async function fillIn(fixture: ComponentFixture<SessionEditDialog>): Promise<void> {
     await choose(fixture, 'session-course', '4');
     await choose(fixture, 'session-room', '1');
     await choose(fixture, 'session-coach', '2');
   }
 
-  async function submit(fixture: ComponentFixture<SessionCreateDialog>): Promise<void> {
+  async function submit(fixture: ComponentFixture<SessionEditDialog>): Promise<void> {
     fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
     await fixture.whenStable();
   }
 
-  const alerts = (fixture: ComponentFixture<SessionCreateDialog>): string[] =>
+  const alerts = (fixture: ComponentFixture<SessionEditDialog>): string[] =>
     Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('[role="alert"]')).map((alert) =>
       alert.textContent.trim(),
     );
@@ -91,6 +113,8 @@ describe('SessionCreateDialog', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 10, 11, 10) });
     create = vi.fn(async (data) => ({ id: 99, ...data, status: 'PLANNED' }) as Session);
+    update = vi.fn(async (id, changes) => ({ ...SESSION, ...changes, id }) as Session);
+    getFormOptions = vi.fn(async () => OPTIONS);
     HTMLDialogElement.prototype.showModal = vi.fn();
     HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
       this.dispatchEvent(new Event('close'));
@@ -125,7 +149,7 @@ describe('SessionCreateDialog', () => {
   });
 
   it('keeps the end of a range selected on the calendar', async () => {
-    const fixture = await createDialog(new Date(2026, 10, 12, 19, 30));
+    const fixture = await createDialog({ end: new Date(2026, 10, 12, 19, 30) });
 
     await choose(fixture, 'session-course', '5');
 
@@ -220,5 +244,77 @@ describe('SessionCreateDialog', () => {
     expect(alerts(fixture)).toEqual(['Le coach a déjà une séance sur ce créneau.']);
     await submit(fixture);
     expect(alerts(fixture)).toEqual(["L'enregistrement a échoué."]);
+  });
+
+  describe('editing a session', () => {
+    it('opens filled with the session, and lists its choices even when inactive', async () => {
+      const fixture = await createDialog({ session: SESSION });
+
+      expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Modifier la séance');
+      expect(getFormOptions).toHaveBeenCalledWith(SESSION);
+      expect(field(fixture, 'session-course').value).toBe('4');
+      expect(field(fixture, 'session-room').value).toBe('3');
+      expect(field(fixture, 'session-coach').value).toBe('2');
+      expect(field(fixture, 'session-date').value).toBe('2026-11-13');
+      expect(field(fixture, 'session-start').value).toBe('10:00');
+      expect(field(fixture, 'session-end').value).toBe('11:30');
+      expect(field(fixture, 'session-capacity').value).toBe('10');
+    });
+
+    it('saves the changes, without touching the cancellation, and closes', async () => {
+      const fixture = await createDialog({ session: SESSION });
+      const saved = vi.fn();
+      fixture.componentInstance.saved.subscribe(saved);
+
+      await choose(fixture, 'session-room', '1');
+      // A new room keeps the duration of the session
+      expect(field(fixture, 'session-end').value).toBe('11:30');
+      await type(fixture, 'session-start', '14:00');
+      await type(fixture, 'session-end', '15:00');
+      await submit(fixture);
+
+      expect(create).not.toHaveBeenCalled();
+      expect(update).toHaveBeenCalledWith(7, {
+        courseId: 4,
+        roomId: 1,
+        professorId: 2,
+        startDatetime: '2026-11-13T14:00:00',
+        endDatetime: '2026-11-13T15:00:00',
+        // Salle 1 holds 12 people: the capacity follows the course and the room
+        capacity: 12,
+      });
+      expect(saved).toHaveBeenCalled();
+      expect(
+        TestBed.inject(ToastService)
+          .toasts()
+          .map((toast) => toast.message),
+      ).toEqual(['La séance « Yoga » a été modifiée.']);
+    });
+
+    it('edits an ongoing session as long as its start does not change', async () => {
+      // Started at 9:30, "now" is 10:00
+      const ongoing = {
+        ...SESSION,
+        startDatetime: '2026-11-11T09:30:00',
+        endDatetime: '2026-11-11T10:30:00',
+      };
+      const fixture = await createDialog({ session: ongoing });
+
+      await type(fixture, 'session-capacity', '8');
+      await submit(fixture);
+      expect(update).toHaveBeenCalledWith(7, expect.objectContaining({ capacity: 8 }));
+
+      await type(fixture, 'session-start', '09:45');
+      expect(alerts(fixture)).toEqual(['La séance ne peut pas commencer dans le passé.']);
+    });
+
+    it('explains that the new time of the room or the coach is taken', async () => {
+      update.mockRejectedValueOnce(new SessionConflictError('coach'));
+      const fixture = await createDialog({ session: SESSION });
+
+      await submit(fixture);
+
+      expect(alerts(fixture)).toEqual(['Le coach a déjà une séance sur ce créneau.']);
+    });
   });
 });

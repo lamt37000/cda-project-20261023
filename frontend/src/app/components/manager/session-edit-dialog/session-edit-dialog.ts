@@ -15,7 +15,12 @@ import { form, FormField, required, submit, validate } from '@angular/forms/sign
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { addMinutes, format, isValid, startOfDay } from 'date-fns';
-import { CLOSING_MINUTES, OPENING_MINUTES, SessionInput } from '../../../models/session.models';
+import {
+  CLOSING_MINUTES,
+  OPENING_MINUTES,
+  Session,
+  SessionInput,
+} from '../../../models/session.models';
 import {
   SessionConflictError,
   SessionService,
@@ -49,14 +54,20 @@ const CLOSING_TIME = timeOfDay(CLOSING_MINUTES);
 /** Local datetime of the form fields; invalid while one of them is empty. */
 const dateTime = (date: string, time: string): Date => new Date(`${date}T${time}`);
 
-/** Plan a new session in a modal dialog, from `start` (and `end` when a range was selected). */
+/**
+ * Plan a new session (from `start`, and `end` when a range was selected) or edit a `session`,
+ * in a modal dialog.
+ */
 @Component({
-  selector: 'app-session-create-dialog',
+  selector: 'app-session-edit-dialog',
   imports: [FormField, FORM_CONTROLS, HlmInput, HlmLabel],
-  templateUrl: './session-create-dialog.html',
+  templateUrl: './session-edit-dialog.html',
 })
-export class SessionCreateDialog {
-  readonly start = input.required<Date>();
+export class SessionEditDialog {
+  /** The session to edit; without it, a new session is planned from `start`. */
+  readonly session = input<Session>();
+  /** Start of a new session. */
+  readonly start = input<Date>();
   /** End of the selected range; without it, the end follows the duration of the course. */
   readonly end = input<Date>();
   readonly saved = output<void>();
@@ -66,7 +77,12 @@ export class SessionCreateDialog {
   private readonly toast = inject(ToastService);
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
-  private readonly options = resource({ loader: () => this.sessionService.getFormOptions() });
+  // The choices of the edited session are listed even when they became inactive.
+  private readonly options = resource({
+    // An object: `undefined` params (a new session) would not load anything.
+    params: () => ({ session: this.session() }),
+    loader: ({ params }) => this.sessionService.getFormOptions(params.session),
+  });
 
   protected readonly optionsFailed = computed(() => this.options.error() !== undefined);
   protected readonly courses = computed(() => this.options.value()?.courses ?? []);
@@ -74,18 +90,11 @@ export class SessionCreateDialog {
   protected readonly coaches = computed(() => this.options.value()?.coaches ?? []);
   /** Shown in the dialog: a toast would be inert behind the modal dialog. */
   protected readonly saveError = signal<string | null>(null);
+  protected readonly isEdit = computed(() => this.session() !== undefined);
 
   protected readonly model = linkedSignal<SessionForm>(() => {
-    const start = this.start();
-    return {
-      courseId: '',
-      roomId: '',
-      coachId: '',
-      date: format(start, 'yyyy-MM-dd'),
-      startTime: format(start, 'HH:mm'),
-      endTime: format(this.end() ?? addMinutes(start, DEFAULT_DURATION_MINUTES), 'HH:mm'),
-      capacity: null,
-    };
+    const session = this.session();
+    return session ? fromSession(session) : newSession(this.start() ?? new Date(), this.end());
   });
 
   protected readonly sessionForm = form(this.model, (path) => {
@@ -102,7 +111,12 @@ export class SessionCreateDialog {
       if (value() < OPENING_TIME) {
         return { kind: 'opening', message: `La séance commence à ${OPENING_TIME} au plus tôt.` };
       }
-      return dateTime(valueOf(path.date), value()) < new Date()
+      // An ongoing session can still be edited, as long as its start does not change.
+      const start = `${valueOf(path.date)}T${value()}:00`;
+      if (start === this.session()?.startDatetime) {
+        return undefined;
+      }
+      return new Date(start) < new Date()
         ? { kind: 'past', message: 'La séance ne peut pas commencer dans le passé.' }
         : undefined;
     });
@@ -135,10 +149,11 @@ export class SessionCreateDialog {
   }
 
   /**
-   * Called when the course or the room changes: the end follows the duration of the course
-   * (unless a range was selected) and the capacity is the smallest of the course and the room.
+   * Called when the course or the room changes: the capacity becomes the smallest of the course
+   * and the room. When the course changes, the end also follows its duration, unless a range
+   * was selected.
    */
-  protected applyCourseDefaults(): void {
+  protected applyCourseDefaults(courseChanged: boolean): void {
     const values = this.model();
     const course = this.courses().find(({ id }) => String(id) === values.courseId);
     if (!course) {
@@ -147,7 +162,7 @@ export class SessionCreateDialog {
     const room = this.rooms().find(({ id }) => String(id) === values.roomId);
     const start = dateTime(values.date, values.startTime);
     const endTime =
-      this.end() || !isValid(start)
+      !courseChanged || this.end() || !isValid(start)
         ? values.endTime
         : format(addMinutes(start, course.durationMinutes), 'HH:mm');
     this.model.set({
@@ -166,7 +181,7 @@ export class SessionCreateDialog {
     this.saveError.set(null);
     await submit(this.sessionForm, async () => {
       const values = this.model();
-      const data: SessionInput = {
+      const data: Omit<SessionInput, 'cancelledAt'> = {
         courseId: Number(values.courseId),
         roomId: Number(values.roomId),
         professorId: Number(values.coachId),
@@ -174,12 +189,17 @@ export class SessionCreateDialog {
         endDatetime: `${values.date}T${values.endTime}:00`,
         // The validators make the capacity required.
         capacity: values.capacity as number,
-        cancelledAt: null,
       };
+      const session = this.session();
+      const course = this.courses().find(({ id }) => id === data.courseId);
       try {
-        await this.sessionService.create(data);
-        const course = this.courses().find(({ id }) => id === data.courseId);
-        this.toast.success(`La séance « ${course?.name} » a été planifiée.`);
+        if (session) {
+          await this.sessionService.update(session.id, data);
+          this.toast.success(`La séance « ${course?.name} » a été modifiée.`);
+        } else {
+          await this.sessionService.create({ ...data, cancelledAt: null });
+          this.toast.success(`La séance « ${course?.name} » a été planifiée.`);
+        }
         this.saved.emit();
         this.close();
       } catch (error) {
@@ -187,6 +207,33 @@ export class SessionCreateDialog {
       }
     });
   }
+}
+
+/** Form values of an existing session. */
+function fromSession(session: Session): SessionForm {
+  const start = new Date(session.startDatetime);
+  return {
+    courseId: String(session.courseId),
+    roomId: String(session.roomId),
+    coachId: String(session.professorId),
+    date: format(start, 'yyyy-MM-dd'),
+    startTime: format(start, 'HH:mm'),
+    endTime: format(new Date(session.endDatetime), 'HH:mm'),
+    capacity: session.capacity,
+  };
+}
+
+/** Form values of a new session: nothing chosen yet. */
+function newSession(start: Date, end: Date | undefined): SessionForm {
+  return {
+    courseId: '',
+    roomId: '',
+    coachId: '',
+    date: format(start, 'yyyy-MM-dd'),
+    startTime: format(start, 'HH:mm'),
+    endTime: format(end ?? addMinutes(start, DEFAULT_DURATION_MINUTES), 'HH:mm'),
+    capacity: null,
+  };
 }
 
 function conflictMessage(error: unknown): string {
