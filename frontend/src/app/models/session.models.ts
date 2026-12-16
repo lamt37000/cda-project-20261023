@@ -47,3 +47,32 @@ export type SessionListItem = {
   room: string;
   status: SessionStatus;
 };
+
+/** Opening hours of the club, in minutes since midnight: sessions take place inside them. */
+export const OPENING_MINUTES = 6 * 60;
+export const CLOSING_MINUTES = 23 * 60;
+
+export type SessionCourseOption = {
+  id: number;
+  name: string;
+  durationMinutes: number;
+  maxCapacity: number;
+};
+
+export type SessionRoomOption = {
+  id: number;
+  label: string;
+  capacity: number;
+};
+
+export type SessionCoachOption = {
+  id: number;
+  name: string;
+};
+
+/** Choices of the session form: active courses, rooms and coaches, sorted by name. */
+export type SessionFormOptions = {
+  courses: SessionCourseOption[];
+  rooms: SessionRoomOption[];
+  coaches: SessionCoachOption[];
+};

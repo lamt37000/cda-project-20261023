@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { TestBed } from '@angular/core/testing';
 import { SQL_DATABASE_CONFIG, SqlDatabase } from '../sql/sql-database';
+import { SessionInput } from '../../../models/session.models';
+import { SessionConflictError } from './session.service';
 import { SessionSqlService } from './session-sql.service';
 
 describe('SessionSqlService', () => {
@@ -143,5 +145,100 @@ describe('SessionSqlService', () => {
 
   it('fails to update an unknown session', async () => {
     await expect(service.update(-1, { capacity: 10 })).rejects.toThrow('Session -1 not found');
+  });
+
+  it('lists the active courses, rooms and coaches for the session form', async () => {
+    const { courses, rooms, coaches } = await service.getFormOptions();
+
+    // Pilates and the Salle Zen are inactive, Hugo Girard too
+    expect(courses.map((course) => course.name)).toEqual([
+      'Cross training',
+      'Fitness Cardio',
+      'Musculation',
+      'Yoga',
+      'Zumba',
+    ]);
+    expect(courses.find((course) => course.name === 'Yoga')).toEqual({
+      id: 4,
+      name: 'Yoga',
+      durationMinutes: 60,
+      maxCapacity: 12,
+    });
+    expect(rooms).toEqual([
+      { id: 1, label: 'Salle 1', capacity: 12 },
+      { id: 2, label: 'Salle 2', capacity: 15 },
+      { id: 3, label: 'Salle principale', capacity: 30 },
+    ]);
+    expect(coaches).toContainEqual({ id: 2, name: 'Sophie Martin' });
+    expect(coaches.map((coach) => coach.id)).not.toContain(13);
+  });
+
+  describe('create', () => {
+    /** On a day without sessions in the dump. */
+    const YOGA: SessionInput = {
+      courseId: 4,
+      roomId: 2,
+      professorId: 2,
+      startDatetime: '2027-01-04T10:00:00',
+      endDatetime: '2027-01-04T11:00:00',
+      capacity: 12,
+      cancelledAt: null,
+    };
+
+    it('creates a planned session and stores the datetimes in the dump format', async () => {
+      freezeTime();
+      const database = TestBed.inject(SqlDatabase);
+
+      const session = await service.create(YOGA);
+
+      expect(session).toEqual({ id: expect.any(Number), ...YOGA, status: 'PLANNED' });
+      const [row] = await database.query<{ start: string; end: string }>(
+        'SELECT start_datetime AS start, end_datetime AS end FROM sessions WHERE id = ?',
+        [session.id],
+      );
+      expect(row).toEqual({ start: '2027-01-04 10:00:00', end: '2027-01-04 11:00:00' });
+      expect((await service.getAll()).map((item) => item.id)).toContain(session.id);
+    });
+
+    it('refuses a session in a room already used at that time', async () => {
+      await service.create(YOGA);
+
+      // Another coach, overlapping by 30 minutes
+      const overlapping = {
+        ...YOGA,
+        professorId: 6,
+        startDatetime: '2027-01-04T10:30:00',
+        endDatetime: '2027-01-04T11:30:00',
+      };
+      await expect(service.create(overlapping)).rejects.toEqual(new SessionConflictError('room'));
+    });
+
+    it('refuses a session when the coach already teaches at that time', async () => {
+      await service.create(YOGA);
+
+      await expect(service.create({ ...YOGA, roomId: 1 })).rejects.toEqual(
+        new SessionConflictError('coach'),
+      );
+    });
+
+    it('accepts back-to-back sessions and the time of a cancelled session', async () => {
+      await service.create(YOGA);
+      await service.create({
+        ...YOGA,
+        cancelledAt: '2026-12-01T09:00:00',
+        roomId: 3,
+        professorId: 7,
+      });
+
+      const next = {
+        ...YOGA,
+        startDatetime: '2027-01-04T11:00:00',
+        endDatetime: '2027-01-04T12:00:00',
+      };
+      await expect(service.create(next)).resolves.toMatchObject({ roomId: 2 });
+      await expect(service.create({ ...YOGA, roomId: 3, professorId: 7 })).resolves.toMatchObject({
+        roomId: 3,
+      });
+    });
   });
 });
