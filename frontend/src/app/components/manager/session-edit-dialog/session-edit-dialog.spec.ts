@@ -331,4 +331,108 @@ describe('SessionEditDialog', () => {
       expect(alerts(fixture)).toEqual(['Le coach a déjà une séance sur ce créneau.']);
     });
   });
+
+  describe('cancelling and restoring a session', () => {
+    /** SESSION, cancelled on Tuesday 10 November 2026 at 8:00. */
+    const CANCELLED: Session = {
+      ...SESSION,
+      cancelledAt: '2026-11-10T08:00:00',
+      status: 'CANCELLED',
+    };
+
+    const buttonLabels = (fixture: ComponentFixture<SessionEditDialog>): string[] =>
+      Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('button')).map(
+        (button) => button.textContent.trim(),
+      );
+
+    async function clickButton(
+      fixture: ComponentFixture<SessionEditDialog>,
+      label: string,
+    ): Promise<void> {
+      const button = Array.from<HTMLButtonElement>(
+        fixture.nativeElement.querySelectorAll('button'),
+      ).find((candidate) => candidate.textContent.trim() === label);
+      button?.click();
+      await fixture.whenStable();
+    }
+
+    /** The text of the dialog, with its spaces collapsed. */
+    const text = (fixture: ComponentFixture<SessionEditDialog>): string =>
+      (fixture.nativeElement.textContent as string).replace(/\s+/g, ' ');
+
+    const toasts = (): string[] =>
+      TestBed.inject(ToastService)
+        .toasts()
+        .map((toast) => toast.message);
+
+    it('offers no cancellation for a new session', async () => {
+      const fixture = await createDialog();
+
+      expect(buttonLabels(fixture)).toEqual(['Annuler', 'Planifier la séance']);
+    });
+
+    it('cancels the session now and closes', async () => {
+      const fixture = await createDialog({ session: SESSION });
+      const saved = vi.fn();
+      fixture.componentInstance.saved.subscribe(saved);
+      // « Fermer »: « Annuler » would read like cancelling the session
+      expect(buttonLabels(fixture)).toEqual([
+        'Fermer',
+        'Enregistrer la séance',
+        'Annuler la séance',
+      ]);
+
+      await clickButton(fixture, 'Annuler la séance');
+
+      expect(update).toHaveBeenCalledExactlyOnceWith(7, { cancelledAt: '2026-11-11T10:00:00' });
+      expect(saved).toHaveBeenCalled();
+      expect(toasts()).toEqual(['La séance « Yoga » a été annulée.']);
+    });
+
+    it('edits a cancelled session, which stays cancelled', async () => {
+      const fixture = await createDialog({ session: CANCELLED });
+
+      expect(text(fixture)).toContain(
+        'Séance annulée le 10 novembre 2026 à 08:00. Vous pouvez la modifier ou la rétablir.',
+      );
+      await type(fixture, 'session-capacity', '8');
+      await submit(fixture);
+
+      expect(update).toHaveBeenCalledWith(7, expect.not.objectContaining({ cancelledAt: null }));
+      expect(update).toHaveBeenCalledWith(7, expect.objectContaining({ capacity: 8 }));
+    });
+
+    it('restores a cancelled session', async () => {
+      const fixture = await createDialog({ session: CANCELLED });
+      const saved = vi.fn();
+      fixture.componentInstance.saved.subscribe(saved);
+
+      await clickButton(fixture, 'Rétablir la séance');
+
+      expect(update).toHaveBeenCalledExactlyOnceWith(7, { cancelledAt: null });
+      expect(saved).toHaveBeenCalled();
+      expect(toasts()).toEqual(['La séance « Yoga » a été rétablie.']);
+    });
+
+    it('explains that the room or the coach was taken meanwhile', async () => {
+      update.mockRejectedValueOnce(new SessionConflictError('room'));
+      const fixture = await createDialog({ session: CANCELLED });
+      const saved = vi.fn();
+      fixture.componentInstance.saved.subscribe(saved);
+
+      await clickButton(fixture, 'Rétablir la séance');
+
+      expect(alerts(fixture)).toEqual(['La salle est déjà occupée sur ce créneau.']);
+      expect(saved).not.toHaveBeenCalled();
+    });
+
+    it('cannot restore a cancelled session that has started', async () => {
+      const fixture = await createDialog({
+        session: { ...CANCELLED, startDatetime: '2026-11-11T09:30:00' },
+      });
+
+      expect(text(fixture)).toContain('Elle a commencé : elle ne peut plus être rétablie.');
+      expect(buttonLabels(fixture)).toEqual(['Fermer', 'Enregistrer la séance']);
+    });
+  });
 });

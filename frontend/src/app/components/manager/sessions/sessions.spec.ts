@@ -148,9 +148,9 @@ describe('Sessions', () => {
       expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
     });
 
-    it('does not move a session that is done or cancelled', async () => {
+    it.each(['DONE', 'CANCELLED'] as const)('does not move a session %s', async (status) => {
       const update = vi.fn<SessionService['update']>();
-      const fixture = await createPage(async () => [{ ...PILATES, status: 'DONE' }], update);
+      const fixture = await createPage(async () => [{ ...PILATES, status }], update);
 
       await dragWithKeyboard(fixture, 'Pilates', ONE_HOUR_DOWN);
 
@@ -410,10 +410,28 @@ describe('Sessions', () => {
       expect(dialog(fixture)?.session()).toEqual(PILATES_SESSION);
     });
 
-    it('does not edit a session that is done or cancelled', async () => {
-      const getById = vi.fn(async () => PILATES_SESSION);
+    it('opens a cancelled session too, to edit or restore it', async () => {
+      const cancelled: Session = {
+        ...PILATES_SESSION,
+        cancelledAt: '2026-11-10T08:00:00',
+        status: 'CANCELLED',
+      };
+      const getById = vi.fn(async () => cancelled);
       const fixture = await createPage(
         async () => [{ ...PILATES, status: 'CANCELLED' }],
+        vi.fn(),
+        getById,
+      );
+
+      await clickSession(fixture, 3);
+
+      expect(dialog(fixture)?.session()).toEqual(cancelled);
+    });
+
+    it('does not edit a session that is done', async () => {
+      const getById = vi.fn(async () => PILATES_SESSION);
+      const fixture = await createPage(
+        async () => [{ ...PILATES, status: 'DONE' }],
         vi.fn(),
         getById,
       );

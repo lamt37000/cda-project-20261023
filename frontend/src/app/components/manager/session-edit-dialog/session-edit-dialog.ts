@@ -11,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { form, FormField, required, submit, validate } from '@angular/forms/signals';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
@@ -64,7 +65,7 @@ const dateTime = (date: string, time: string): Date => new Date(`${date}T${time}
  */
 @Component({
   selector: 'app-session-edit-dialog',
-  imports: [FormField, FORM_CONTROLS, HlmInput, HlmLabel],
+  imports: [DatePipe, FormField, FORM_CONTROLS, HlmInput, HlmLabel],
   templateUrl: './session-edit-dialog.html',
 })
 export class SessionEditDialog {
@@ -99,6 +100,15 @@ export class SessionEditDialog {
   /** Shown in the dialog: a toast would be inert behind the modal dialog. */
   protected readonly saveError = signal<string | null>(null);
   protected readonly isEdit = computed(() => this.session() !== undefined);
+  /** When the edited session was cancelled, `null` while it is not (or for a new session). */
+  protected readonly cancelledAt = computed(() => this.session()?.cancelledAt ?? null);
+  /** A cancelled session can be restored until it starts. */
+  protected readonly canRestore = computed(() => {
+    const session = this.session();
+    return !!session?.cancelledAt && new Date(session.startDatetime) > new Date();
+  });
+  /** While the session is being cancelled or restored. */
+  protected readonly statusChanging = signal(false);
 
   protected readonly model = linkedSignal<SessionForm>(() => {
     const session = this.session();
@@ -214,6 +224,36 @@ export class SessionEditDialog {
         this.saveError.set(conflictMessage(error));
       }
     });
+  }
+
+  /** Cancels the saved session at once: changes not saved in the form are left out. */
+  protected cancelSession(): Promise<void> {
+    return this.changeCancellation(format(new Date(), "yyyy-MM-dd'T'HH:mm:ss"), 'annulée');
+  }
+
+  /** Restores the saved session, if its room and its coach are still free. */
+  protected restoreSession(): Promise<void> {
+    return this.changeCancellation(null, 'rétablie');
+  }
+
+  private async changeCancellation(cancelledAt: string | null, done: string): Promise<void> {
+    const session = this.session();
+    if (!session) {
+      return;
+    }
+    this.saveError.set(null);
+    this.statusChanging.set(true);
+    try {
+      await this.sessionService.update(session.id, { cancelledAt });
+      const course = this.courses().find(({ id }) => id === session.courseId);
+      this.toast.success(`La séance « ${course?.name} » a été ${done}.`);
+      this.saved.emit();
+      this.close();
+    } catch (error) {
+      this.saveError.set(conflictMessage(error));
+    } finally {
+      this.statusChanging.set(false);
+    }
   }
 }
 

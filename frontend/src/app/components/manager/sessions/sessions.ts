@@ -77,8 +77,9 @@ function toEvent(session: SessionListItem): CalendarEvent {
     end: new Date(session.endAt),
     status: session.status,
     cssClass: STATUS_CLASSES[session.status],
-    // Only upcoming sessions can be rescheduled
-    isReadonly: session.status !== 'PLANNED',
+    // A read-only session ignores clicks: cancelled sessions stay clickable to be edited
+    // or restored, and `isAllowedChange` refuses their moves.
+    isReadonly: session.status === 'DONE',
   };
 }
 
@@ -93,8 +94,8 @@ function isPlannable(start: Date, end: Date): boolean {
 }
 
 /**
- * Accepts a move that stays on the same day, or the selection of a new time range,
- * both plannable. Resizing is refused: sessions keep their duration.
+ * Accepts a move of a planned session that stays on the same day, or the selection of a new
+ * time range, both plannable. Resizing is refused: sessions keep their duration.
  */
 function isAllowedChange(change: EventChange): boolean {
   if (!change.start || !change.end) {
@@ -105,7 +106,9 @@ function isAllowedChange(change: EventChange): boolean {
   switch (change.kind) {
     case 'move':
       return (
-        !!change.event && isSameDay(start, change.event.start as Date) && isPlannable(start, end)
+        change.event?.status === 'PLANNED' &&
+        isSameDay(start, change.event.start as Date) &&
+        isPlannable(start, end)
       );
     case 'create':
       return isPlannable(start, end);
@@ -196,14 +199,14 @@ export class Sessions {
     }
   }
 
-  /** Opens a planned session in the dialog; done and cancelled sessions cannot change. */
+  /** Opens a planned or cancelled session in the dialog; done sessions cannot change. */
   protected async editSession(id: string): Promise<void> {
     // `value()` throws once the loading failed
     if (!this.sessions.hasValue()) {
       return;
     }
     const item = this.sessions.value().find((session) => String(session.id) === id);
-    if (item?.status !== 'PLANNED') {
+    if (!item || item.status === 'DONE') {
       return;
     }
     try {
