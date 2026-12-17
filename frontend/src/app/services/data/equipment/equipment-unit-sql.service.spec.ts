@@ -3,7 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { EquipmentUnitInput } from '../../../models/equipment.models';
 import { SqlDatabase, SQL_DATABASE_CONFIG } from '../sql/sql-database';
 import { EquipmentUnitSqlService } from './equipment-unit-sql.service';
-import { DuplicateSerialNumberError, UnitInUseError } from './equipment-unit.service';
+import {
+  BrokenUnitInRoomError,
+  DuplicateSerialNumberError,
+  UnitInUseError,
+} from './equipment-unit.service';
 
 /** The bench BM300-1904-112 (unit 25), in the « Salle principale » (room 3). */
 const BENCH: EquipmentUnitInput = {
@@ -152,6 +156,30 @@ describe('EquipmentUnitSqlService', () => {
       purchaseDate: null,
       roomId: null,
     });
+  });
+
+  it('refuses to put a « Hors service » unit in a room', async () => {
+    // The broken bench BM300-1905-061 (28) is in no room.
+    await expect(
+      service.update(28, { serialNumber: 'BM300-1905-061', purchaseDate: null, roomId: 1 }),
+    ).rejects.toBeInstanceOf(BrokenUnitInRoomError);
+
+    const units = await service.getUnits(6);
+    expect(units.find((unit) => unit.id === 28)?.roomId).toBeNull();
+  });
+
+  it('refuses to add « Hors service » units in a room, and adds nothing', async () => {
+    await expect(
+      service.createUnits({
+        equipmentId: 6,
+        serialNumbers: ['BM300-2207-401'],
+        status: 'BROKEN',
+        purchaseDate: null,
+        roomId: 1,
+      }),
+    ).rejects.toBeInstanceOf(BrokenUnitInRoomError);
+
+    expect(await serialNumbers(6)).not.toContain('BM300-2207-401');
   });
 
   it('takes a unit out of its room when no room is chosen', async () => {

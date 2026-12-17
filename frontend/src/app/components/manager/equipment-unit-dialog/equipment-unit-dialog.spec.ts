@@ -8,15 +8,15 @@ import {
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { EquipmentUnitDialog } from './equipment-unit-dialog';
 
-/** A broken bench, still in the main room. */
+/** A broken bench: it is in no room. */
 const UNIT: EquipmentUnit = {
   id: 28,
   equipmentId: 6,
   serialNumber: 'BM300-1905-061',
   status: 'BROKEN',
   purchaseDate: '2022-05-12',
-  roomId: 3,
-  roomLabel: 'Salle principale',
+  roomId: null,
+  roomLabel: null,
 };
 
 describe('EquipmentUnitDialog', () => {
@@ -156,7 +156,7 @@ describe('EquipmentUnitDialog', () => {
       'Hors service',
     );
     expect(field(fixture, 'unit-purchase-date').value).toBe('2022-05-12');
-    expect(field(fixture, 'unit-room').value).toBe('3');
+    expect(field(fixture, 'unit-room').value).toBe('');
   });
 
   it('saves the unit, with no room when « Aucune salle » is chosen', async () => {
@@ -172,6 +172,30 @@ describe('EquipmentUnitDialog', () => {
       roomId: null,
     });
     expect(toastMessages()).toEqual(["L'exemplaire BM-0007 a été modifié."]);
+  });
+
+  it('refuses a room for a « Hors service » unit', async () => {
+    const fixture = await createDialog();
+
+    type(field(fixture, 'unit-room'), '1');
+    await submit(fixture);
+
+    expect(service.update).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('#unit-room-error')?.textContent).toContain(
+      'Un exemplaire Hors service ne peut pas être placé dans une salle.',
+    );
+  });
+
+  it('refuses a room for new units added « Hors service »', async () => {
+    const fixture = await createDialog(null);
+
+    type(field(fixture, 'unit-serial-numbers'), 'BM300-2207-401');
+    type(field(fixture, 'unit-status'), 'BROKEN');
+    type(field(fixture, 'unit-room'), '1');
+    await submit(fixture);
+
+    expect(service.createUnits).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('#unit-room-error')).not.toBeNull();
   });
 
   it('asks for the serial number of a unit', async () => {

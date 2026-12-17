@@ -16,6 +16,14 @@ export class DuplicateSerialNumberError extends Error {
   }
 }
 
+/** Thrown by `createUnits` / `update` when a « Hors service » unit is put in a room. */
+export class BrokenUnitInRoomError extends Error {
+  constructor(readonly id: number) {
+    super(`Unit ${id} is broken: it cannot be put in a room`);
+    this.name = 'BrokenUnitInRoomError';
+  }
+}
+
 /** Thrown by `delete` when the unit has a maintenance history. */
 export class UnitInUseError extends Error {
   constructor(readonly id: number) {
@@ -35,13 +43,15 @@ export abstract class EquipmentUnitService {
   abstract getUnits(equipmentId: number): Promise<EquipmentUnit[]>;
   /**
    * Adds one unit per serial number (the numbers written on the machines), all with the same state,
-   * purchase date and room. Nothing is added when one number is already used:
-   * rejects with `DuplicateSerialNumberError`.
+   * purchase date and room. Nothing is added when one number is already used
+   * (`DuplicateSerialNumberError`), or when « Hors service » units are put in a room
+   * (`BrokenUnitInRoomError`).
    */
   abstract createUnits(data: EquipmentUnitsInput): Promise<void>;
   /**
    * Changes the serial number, purchase date and room of the unit (its state changes only with a
-   * maintenance). Rejects with `DuplicateSerialNumberError` when the number is already used.
+   * maintenance). Rejects with `DuplicateSerialNumberError` when the number is already used, and
+   * with `BrokenUnitInRoomError` when the unit is « Hors service » and a room is chosen.
    */
   abstract update(unitId: number, data: EquipmentUnitInput): Promise<void>;
   /** Rejects with `UnitInUseError` when the unit has a maintenance history. */

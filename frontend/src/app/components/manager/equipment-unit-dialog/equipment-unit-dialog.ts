@@ -20,11 +20,14 @@ import {
   EQUIPMENT_STATUS_OPTIONS,
 } from '../../../models/equipment.models';
 import {
+  BrokenUnitInRoomError,
   DuplicateSerialNumberError,
   EquipmentUnitService,
 } from '../../../services/data/equipment/equipment-unit.service';
 import { FORM_CONTROLS } from '../../../shared/ui/form-controls';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
+
+const BROKEN_IN_ROOM_MESSAGE = 'Un exemplaire Hors service ne peut pas être placé dans une salle.';
 
 /** Most units added at once. */
 const MAX_COUNT = 50;
@@ -80,6 +83,17 @@ function toForm(unit: EquipmentUnit | undefined): UnitForm {
   };
 }
 
+/** Message shown in the dialog when the save fails. */
+function saveErrorMessage(error: unknown): string {
+  if (error instanceof DuplicateSerialNumberError) {
+    return `Le n° de série « ${error.serialNumber} » est déjà utilisé par un autre exemplaire.`;
+  }
+  if (error instanceof BrokenUnitInRoomError) {
+    return BROKEN_IN_ROOM_MESSAGE;
+  }
+  return "L'enregistrement a échoué.";
+}
+
 /**
  * Add units to an equipment (no `unit`): one unit per serial number typed, or edit one unit,
  * in a modal dialog.
@@ -113,6 +127,10 @@ export class EquipmentUnitDialog {
   );
 
   protected readonly model = linkedSignal(() => toForm(this.unit()));
+  /** « Hors service »: the state of the unit, or the state chosen for the new units. */
+  private readonly isBroken = computed(
+    () => (this.unit()?.status ?? this.model().status) === 'BROKEN',
+  );
   /** Number of units that the typed serial numbers will add. */
   protected readonly newCount = computed(
     () => parseSerialNumbers(this.model().serialNumbers).length,
@@ -123,6 +141,12 @@ export class EquipmentUnitDialog {
       const message = this.isEdit() ? undefined : serialNumbersError(parseSerialNumbers(value()));
       return message ? { kind: 'serialNumbers', message } : undefined;
     });
+    // A « Hors service » unit cannot be put in a room.
+    validate(path.roomId, ({ value }) =>
+      this.isBroken() && value() !== ''
+        ? { kind: 'brokenInRoom', message: BROKEN_IN_ROOM_MESSAGE }
+        : undefined,
+    );
     // Edition: the serial number of the unit.
     required(path.serialNumber, {
       when: () => this.isEdit(),
@@ -172,11 +196,7 @@ export class EquipmentUnitDialog {
         this.saved.emit();
         this.close();
       } catch (error) {
-        this.saveError.set(
-          error instanceof DuplicateSerialNumberError
-            ? `Le n° de série « ${error.serialNumber} » est déjà utilisé par un autre exemplaire.`
-            : "L'enregistrement a échoué.",
-        );
+        this.saveError.set(saveErrorMessage(error));
       }
     });
   }
