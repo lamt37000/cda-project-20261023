@@ -1,0 +1,27 @@
+<app-container-header
+  headerTitle="Séances"
+  headerSubTitle="Cliquez sur une séance pour voir sa description et la réserver."
+/>
+
+<div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
+  <!-- Planning (liste par jour et calendrier) : à venir -->
+  <div></div>
+
+  <aside hlmCard aria-labelledby="my-bookings-title" class="px-4">
+    <h2 id="my-bookings-title" class="text-lg font-semibold">
+      Mes réservations ({{ upcoming().length }})
+    </h2>
+
+    @if (loadFailed()) {
+      <p role="alert" class="text-destructive text-sm">Impossible de charger vos réservations.</p>
+    } @else if (isLoading()) {
+      <p class="text-muted-foreground text-sm">Chargement...</p>
+    } @else {
+      @for (booking of upcoming(); track booking.id) {
+        <app-booking-card [booking]="booking" (cancelled)="cancel(booking)" />
+      } @empty {
+        <p class="text-muted-foreground text-sm">Aucune réservation à venir.</p>
+      }
+    }
+  </aside>
+</div>

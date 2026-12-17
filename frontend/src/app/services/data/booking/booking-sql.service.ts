@@ -42,4 +42,18 @@ export class BookingSqlService extends BookingService {
       [personId],
     );
   }
+
+  async cancel(personId: number, bookingId: number): Promise<void> {
+    const changed = await this.database.run(
+      `UPDATE bookings
+       SET status_id = (SELECT id FROM statuses WHERE domain = 'BOOKING' AND code = 'CANCELLED'),
+           cancellation_date = datetime('now', 'localtime')
+       WHERE id = ? AND person_id = ?
+         AND status_id <> (SELECT id FROM statuses WHERE domain = 'BOOKING' AND code = 'CANCELLED')`,
+      [bookingId, personId],
+    );
+    if (changed === 0) {
+      throw new Error(`Booking ${bookingId} cannot be cancelled.`);
+    }
+  }
 }

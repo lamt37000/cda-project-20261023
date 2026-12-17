@@ -83,4 +83,20 @@ describe('BookingSqlService', () => {
   it('returns an empty list for a member without bookings', async () => {
     expect(await service.getByPersonId(9999)).toEqual([]);
   });
+
+  it('cancels a booking of the member', async () => {
+    await service.cancel(1, 991);
+
+    const bookings = await service.getByPersonId(1);
+    const [row] = await database.query<{ cancelled: string | null }>(
+      'SELECT cancellation_date AS cancelled FROM bookings WHERE id = 991',
+    );
+    expect(bookings.some((booking) => booking.id === 991)).toBe(false);
+    expect(row.cancelled).not.toBeNull();
+  });
+
+  it('refuses to cancel the booking of another member or an already cancelled one', async () => {
+    await expect(service.cancel(1, 990)).rejects.toThrow();
+    await expect(service.cancel(1, 992)).rejects.toThrow();
+  });
 });
