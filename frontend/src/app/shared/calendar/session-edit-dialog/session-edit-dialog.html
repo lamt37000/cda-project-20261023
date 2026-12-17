@@ -75,28 +75,31 @@
         }
       </div>
 
-      @let coach = sessionForm.coachId();
-      @let coachInvalid = coach.invalid() && coach.touched();
-      <div class="flex flex-col gap-2">
-        <label hlmLabel for="session-coach">Coach <span aria-hidden="true">*</span></label>
-        <select
-          id="session-coach"
-          class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
-          [formField]="sessionForm.coachId"
-          [attr.aria-invalid]="coachInvalid"
-          [attr.aria-describedby]="coachInvalid ? 'session-coach-error' : null"
-        >
-          <option value="">Choisir un coach</option>
-          @for (option of coaches(); track option.id) {
-            <option [value]="option.id">{{ option.name }}</option>
+      <!-- A coach plans their own sessions: no coach to choose. -->
+      @if (fixedCoachId() === undefined) {
+        @let coach = sessionForm.coachId();
+        @let coachInvalid = coach.invalid() && coach.touched();
+        <div class="flex flex-col gap-2">
+          <label hlmLabel for="session-coach">Coach <span aria-hidden="true">*</span></label>
+          <select
+            id="session-coach"
+            class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
+            [formField]="sessionForm.coachId"
+            [attr.aria-invalid]="coachInvalid"
+            [attr.aria-describedby]="coachInvalid ? 'session-coach-error' : null"
+          >
+            <option value="">Choisir un coach</option>
+            @for (option of coaches(); track option.id) {
+              <option [value]="option.id">{{ option.name }}</option>
+            }
+          </select>
+          @if (coachInvalid) {
+            <p id="session-coach-error" role="alert" class="text-destructive text-sm">
+              {{ coach.errors()[0].message }}
+            </p>
           }
-        </select>
-        @if (coachInvalid) {
-          <p id="session-coach-error" role="alert" class="text-destructive text-sm">
-            {{ coach.errors()[0].message }}
-          </p>
-        }
-      </div>
+        </div>
+      }
     </div>
 
     <app-input-field

@@ -75,6 +75,11 @@ export class SessionEditDialog {
   readonly start = input<Date>();
   /** End of the selected range; without it, the end follows the duration of the course. */
   readonly end = input<Date>();
+  /**
+   * PERSONS id of the coach of the session, when it cannot be chosen (a coach plans or edits
+   * their own sessions): the coach field is hidden, and the session is always saved with it.
+   */
+  readonly fixedCoachId = input<number>();
   readonly saved = output<void>();
   readonly closed = output<void>();
 
@@ -112,7 +117,11 @@ export class SessionEditDialog {
 
   protected readonly model = linkedSignal<SessionForm>(() => {
     const session = this.session();
-    return session ? fromSession(session) : newSession(this.start() ?? new Date(), this.end());
+    const values = session
+      ? fromSession(session)
+      : newSession(this.start() ?? new Date(), this.end());
+    const coachId = this.fixedCoachId();
+    return coachId === undefined ? values : { ...values, coachId: String(coachId) };
   });
 
   protected readonly sessionForm = form(this.model, (path) => {
@@ -202,7 +211,7 @@ export class SessionEditDialog {
       const data: Omit<SessionInput, 'cancelledAt'> = {
         courseId: Number(values.courseId),
         roomId: Number(values.roomId),
-        professorId: Number(values.coachId),
+        professorId: this.fixedCoachId() ?? Number(values.coachId),
         startDatetime: `${values.date}T${values.startTime}:00`,
         endDatetime: `${values.date}T${values.endTime}:00`,
         // The validators make the capacity required.

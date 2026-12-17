@@ -43,7 +43,7 @@ describe('SessionEditDialog', () => {
 
   /** Plans a new session from START, or edits `session`. */
   async function createDialog(
-    inputs: { end?: Date; session?: Session } = {},
+    inputs: { end?: Date; session?: Session; fixedCoachId?: number } = {},
   ): Promise<ComponentFixture<SessionEditDialog>> {
     const service: SessionService = {
       getAll: vi.fn(),
@@ -57,6 +57,7 @@ describe('SessionEditDialog', () => {
       providers: [{ provide: SessionService, useValue: service }],
     });
     const fixture = TestBed.createComponent(SessionEditDialog);
+    fixture.componentRef.setInput('fixedCoachId', inputs.fixedCoachId);
     if (inputs.session) {
       fixture.componentRef.setInput('session', inputs.session);
     } else {
@@ -433,6 +434,38 @@ describe('SessionEditDialog', () => {
 
       expect(text(fixture)).toContain('Elle a commencé : elle ne peut plus être rétablie.');
       expect(buttonLabels(fixture)).toEqual(['Fermer', 'Enregistrer la séance']);
+    });
+  });
+
+  describe('with a fixed coach', () => {
+    const COACH_ID = 6;
+
+    it('hides the coach field', async () => {
+      const fixture = await createDialog({ fixedCoachId: COACH_ID });
+
+      expect(field(fixture, 'session-coach')).toBeNull();
+    });
+
+    it('plans the session with the fixed coach, without asking for one', async () => {
+      const fixture = await createDialog({ fixedCoachId: COACH_ID });
+
+      await choose(fixture, 'session-course', '4');
+      await choose(fixture, 'session-room', '1');
+      await submit(fixture);
+
+      expect(create).toHaveBeenCalledWith(expect.objectContaining({ professorId: COACH_ID }));
+      expect(alerts(fixture)).toEqual([]);
+    });
+
+    it('always saves an edited session with the fixed coach', async () => {
+      const fixture = await createDialog({ session: SESSION, fixedCoachId: COACH_ID });
+
+      await submit(fixture);
+
+      expect(update).toHaveBeenCalledWith(
+        SESSION.id,
+        expect.objectContaining({ professorId: COACH_ID }),
+      );
     });
   });
 });
