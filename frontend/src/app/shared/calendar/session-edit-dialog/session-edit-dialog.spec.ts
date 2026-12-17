@@ -5,7 +5,7 @@ import {
   SessionConflictError,
   SessionService,
 } from '../../../services/data/session/session.service';
-import { ToastService } from '../../../shared/ui/toast/toast.service';
+import { ToastService } from '../../ui/toast/toast.service';
 import { SessionEditDialog } from './session-edit-dialog';
 
 const OPTIONS: SessionFormOptions = {

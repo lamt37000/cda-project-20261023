@@ -27,9 +27,9 @@ import {
   SessionConflictError,
   SessionService,
 } from '../../../services/data/session/session.service';
-import { FORM_CONTROLS } from '../../../shared/ui/form-controls';
-import { wholeNumber } from '../../../shared/ui/form-validators';
-import { ToastService } from '../../../shared/ui/toast/toast.service';
+import { FORM_CONTROLS } from '../../ui/form-controls';
+import { wholeNumber } from '../../ui/form-validators';
+import { ToastService } from '../../ui/toast/toast.service';
 
 /** Until a course is chosen, the end time follows this duration. */
 const DEFAULT_DURATION_MINUTES = 60;

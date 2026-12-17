@@ -10,32 +10,21 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft, lucideChevronRight, lucidePlus } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
-import {
-  addDays,
-  addHours,
-  addMinutes,
-  addWeeks,
-  format,
-  isSameDay,
-  roundToNearestMinutes,
-  startOfDay,
-  startOfHour,
-  startOfWeek,
-} from 'date-fns';
-import {
-  CLOSING_MINUTES,
-  OPENING_MINUTES,
-  Session,
-  SessionListItem,
-} from '../../../models/session.models';
+import { addWeeks, format, roundToNearestMinutes, startOfWeek } from 'date-fns';
+import { Session, SessionListItem } from '../../../models/session.models';
 import {
   SessionConflictError,
   SessionService,
 } from '../../../services/data/session/session.service';
 import { CALENDAR_ACCENT_COLOR } from '../../../shared/calendar/calendar-theme';
 import { SESSION_STATUS_COLORS, sessionToEvent } from '../../../shared/calendar/session-calendar';
+import { SessionEditDialog } from '../../../shared/calendar/session-edit-dialog/session-edit-dialog';
+import {
+  isAllowedChange,
+  isLocked,
+  nextPlannableHour,
+} from '../../../shared/calendar/session-rules';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
-import { SessionEditDialog } from '../session-edit-dialog/session-edit-dialog';
 
 /** Grid of the times picked on the calendar, like its drag snap. */
 const SNAP_MINUTES = 15;
@@ -49,73 +38,12 @@ function toLocalIso(date: Date): string {
   return format(date, "yyyy-MM-dd'T'HH:mm:ss");
 }
 
-function minutesSinceMidnight(date: Date): number {
-  return (date.getTime() - startOfDay(date).getTime()) / 60_000;
-}
-
-/**
- * Done sessions cannot change, nor cancelled ones once their end has passed (like a done
- * session): they can no longer be restored or edited.
- */
-function isLocked(session: SessionListItem, now: Date): boolean {
-  return (
-    session.status === 'DONE' ||
-    (session.status === 'CANCELLED' && new Date(session.endAt).getTime() <= now.getTime())
-  );
-}
-
 /**
  * A read-only session ignores clicks: cancelled sessions stay clickable until their end,
  * to be edited or restored, and `isAllowedChange` refuses their moves.
  */
 function toEvent(session: SessionListItem, now: Date): CalendarEvent {
   return sessionToEvent(session, isLocked(session, now));
-}
-
-/** Inside the opening hours of a single day, and not in the past. */
-function isPlannable(start: Date, end: Date): boolean {
-  return (
-    isSameDay(start, end) &&
-    minutesSinceMidnight(start) >= OPENING_MINUTES &&
-    minutesSinceMidnight(end) <= CLOSING_MINUTES &&
-    start.getTime() >= Date.now()
-  );
-}
-
-/**
- * Accepts a move of a planned session that stays on the same day, or the selection of a new
- * time range, both plannable. Resizing is refused: sessions keep their duration.
- */
-function isAllowedChange(change: EventChange): boolean {
-  if (!change.start || !change.end) {
-    return false;
-  }
-  const start = new Date(change.start.epochMs);
-  const end = new Date(change.end.epochMs);
-  switch (change.kind) {
-    case 'move':
-      return (
-        change.event?.status === 'PLANNED' &&
-        isSameDay(start, change.event.start as Date) &&
-        isPlannable(start, end)
-      );
-    case 'create':
-      return isPlannable(start, end);
-    default:
-      return false;
-  }
-}
-
-/** Start proposed by the « Nouvelle séance » button: the next full hour while the club is open. */
-function nextPlannableHour(now: Date): Date {
-  const next = startOfHour(addHours(now, 1));
-  const minutes = minutesSinceMidnight(next);
-  if (minutes < OPENING_MINUTES) {
-    return addMinutes(startOfDay(next), OPENING_MINUTES);
-  }
-  return minutes + 60 > CLOSING_MINUTES
-    ? addMinutes(startOfDay(addDays(next, 1)), OPENING_MINUTES)
-    : next;
 }
 
 /** The previous time is restored when a move fails: the message says why. */
