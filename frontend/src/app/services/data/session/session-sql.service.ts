@@ -2,6 +2,7 @@ import { inject, Service } from '@angular/core';
 import {
   Session,
   SessionCoachOption,
+  SessionChoices,
   SessionCourseOption,
   SessionFormOptions,
   SessionInput,
@@ -65,23 +66,31 @@ export class SessionSqlService extends SessionService {
     }));
   }
 
-  /** Active courses and rooms, and active coaches (role COACH), sorted by name. */
-  async getFormOptions(): Promise<SessionFormOptions> {
+  /**
+   * Active courses and rooms, and active coaches (role COACH), sorted by name. The course,
+   * room and coach of `current` (the edited session) are included even when inactive.
+   */
+  async getFormOptions(current?: SessionChoices): Promise<SessionFormOptions> {
     const courses = await this.database.query<SessionCourseOption>(
       `SELECT id, name, duration_minutes AS durationMinutes, max_capacity AS maxCapacity
-         FROM courses WHERE is_active = 1 ORDER BY name`,
+         FROM courses WHERE is_active = 1 OR id = ? ORDER BY name`,
+      [current?.courseId ?? null],
     );
     const rooms = await this.database.query<SessionRoomOption>(
-      'SELECT id, label, capacity FROM rooms WHERE is_active = 1 ORDER BY label',
+      'SELECT id, label, capacity FROM rooms WHERE is_active = 1 OR id = ? ORDER BY label',
+      [current?.roomId ?? null],
     );
     const coaches = await this.database.query<SessionCoachOption>(
       `SELECT p.id AS id, p.first_name || ' ' || p.last_name AS name
          FROM persons p
-         JOIN users u ON u.person_id = p.id
-         JOIN user_security_roles ur ON ur.user_id = u.id
-         JOIN security_roles r ON r.id = ur.security_role_id
-         WHERE r.code = 'COACH' AND p.is_active = 1 AND u.is_active = 1
+         WHERE p.id = ?
+            OR (p.is_active = 1 AND EXISTS (
+                 SELECT 1 FROM users u
+                   JOIN user_security_roles ur ON ur.user_id = u.id
+                   JOIN security_roles r ON r.id = ur.security_role_id
+                  WHERE u.person_id = p.id AND u.is_active = 1 AND r.code = 'COACH'))
          ORDER BY p.first_name, p.last_name`,
+      [current?.professorId ?? null],
     );
     return { courses, rooms, coaches };
   }

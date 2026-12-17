@@ -1,5 +1,6 @@
 import {
   Session,
+  SessionChoices,
   SessionFormOptions,
   SessionInput,
   SessionListItem,
@@ -21,8 +22,8 @@ export class SessionConflictError extends Error {
 export abstract class SessionService {
   abstract getAll(): Promise<SessionListItem[]>;
   abstract getById(id: number): Promise<Session | undefined>;
-  /** Choices of the session form. */
-  abstract getFormOptions(): Promise<SessionFormOptions>;
+  /** Choices of the session form; those of `current` (the edited session) even when inactive. */
+  abstract getFormOptions(current?: SessionChoices): Promise<SessionFormOptions>;
   /**
    * Rejects with `SessionConflictError` when the room or the coach has another session
    * (not cancelled) overlapping the new one.

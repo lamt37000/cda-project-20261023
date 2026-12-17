@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import {
   CalendarEvent,
+  CalEventTemplate,
   CalTimeGridView,
   EventChange,
   ZonedDateTime,
@@ -24,6 +25,7 @@ import {
 import {
   CLOSING_MINUTES,
   OPENING_MINUTES,
+  Session,
   SESSION_STATUS_LABELS,
   SessionListItem,
   SessionStatus,
@@ -33,7 +35,8 @@ import {
   SessionService,
 } from '../../../services/data/session/session.service';
 import { CALENDAR_ACCENT_COLOR } from '../../../shared/calendar/calendar-theme';
-import { SessionCreateDialog } from '../session-create-dialog/session-create-dialog';
+import { ToastService } from '../../../shared/ui/toast/toast.service';
+import { SessionEditDialog } from '../session-edit-dialog/session-edit-dialog';
 
 /** The calendar needs hex values, not CSS variables. */
 const STATUS_COLORS: Record<SessionStatus, string> = {
@@ -64,8 +67,19 @@ function minutesSinceMidnight(date: Date): number {
   return (date.getTime() - startOfDay(date).getTime()) / 60_000;
 }
 
+/**
+ * Done sessions cannot change, nor cancelled ones once their end has passed (like a done
+ * session): they can no longer be restored or edited.
+ */
+function isLocked(session: SessionListItem, now: Date): boolean {
+  return (
+    session.status === 'DONE' ||
+    (session.status === 'CANCELLED' && new Date(session.endAt).getTime() <= now.getTime())
+  );
+}
+
 /** Session datetimes have no offset: `new Date()` and the calendar both use the browser time zone. */
-function toEvent(session: SessionListItem): CalendarEvent {
+function toEvent(session: SessionListItem, now: Date): CalendarEvent {
   const status = SESSION_STATUS_LABELS[session.status];
   return {
     id: String(session.id),
@@ -74,8 +88,9 @@ function toEvent(session: SessionListItem): CalendarEvent {
     end: new Date(session.endAt),
     status: session.status,
     cssClass: STATUS_CLASSES[session.status],
-    // Only upcoming sessions can be rescheduled
-    isReadonly: session.status !== 'PLANNED',
+    // A read-only session ignores clicks: cancelled sessions stay clickable until their end,
+    // to be edited or restored, and `isAllowedChange` refuses their moves.
+    isReadonly: isLocked(session, now),
   };
 }
 
@@ -90,8 +105,8 @@ function isPlannable(start: Date, end: Date): boolean {
 }
 
 /**
- * Accepts a move that stays on the same day, or the selection of a new time range,
- * both plannable. Resizing is refused: sessions keep their duration.
+ * Accepts a move of a planned session that stays on the same day, or the selection of a new
+ * time range, both plannable. Resizing is refused: sessions keep their duration.
  */
 function isAllowedChange(change: EventChange): boolean {
   if (!change.start || !change.end) {
@@ -102,7 +117,9 @@ function isAllowedChange(change: EventChange): boolean {
   switch (change.kind) {
     case 'move':
       return (
-        !!change.event && isSameDay(start, change.event.start as Date) && isPlannable(start, end)
+        change.event?.status === 'PLANNED' &&
+        isSameDay(start, change.event.start as Date) &&
+        isPlannable(start, end)
       );
     case 'create':
       return isPlannable(start, end);
@@ -137,7 +154,7 @@ function moveErrorMessage(error: unknown): string {
 type NewSession = { start: Date; end?: Date };
 
 @Component({
-  imports: [CalTimeGridView, DatePipe, HlmButton, NgIcon, SessionCreateDialog],
+  imports: [CalEventTemplate, CalTimeGridView, DatePipe, HlmButton, NgIcon, SessionEditDialog],
   providers: [provideIcons({ lucideChevronLeft, lucideChevronRight, lucidePlus })],
   selector: 'app-sessions',
   templateUrl: './sessions.html',
@@ -146,6 +163,7 @@ type NewSession = { start: Date; end?: Date };
 })
 export class Sessions {
   private readonly sessionService = inject(SessionService);
+  private readonly toast = inject(ToastService);
 
   private readonly sessions = resource({ loader: () => this.sessionService.getAll() });
 
@@ -154,9 +172,15 @@ export class Sessions {
   protected readonly moveError = signal<string | null>(null);
   /** The range of the session being planned in the dialog, `null` while it is closed. */
   protected readonly newSession = signal<NewSession | null>(null);
-  protected readonly events = computed(() =>
-    this.sessions.hasValue() ? this.sessions.value().map(toEvent) : [],
-  );
+  /** The session being edited in the dialog, `null` while it is closed. */
+  protected readonly editedSession = signal<Session | null>(null);
+  protected readonly events = computed(() => {
+    if (!this.sessions.hasValue()) {
+      return [];
+    }
+    const now = new Date();
+    return this.sessions.value().map((session) => toEvent(session, now));
+  });
 
   protected readonly statusColors = STATUS_COLORS;
   protected readonly accentColor = CALENDAR_ACCENT_COLOR;
@@ -190,11 +214,50 @@ export class Sessions {
     }
   }
 
-  protected closeNewSession(): void {
-    this.newSession.set(null);
+  /** Opens a planned or cancelled session in the dialog, unless it is locked (`isLocked`). */
+  protected async editSession(id: string): Promise<void> {
+    // `value()` throws once the loading failed
+    if (!this.sessions.hasValue()) {
+      return;
+    }
+    const item = this.sessions.value().find((session) => String(session.id) === id);
+    if (!item || isLocked(item, new Date())) {
+      return;
+    }
+    try {
+      const session = await this.sessionService.getById(item.id);
+      if (!session) {
+        throw new Error(`Session ${id} not found`);
+      }
+      this.editedSession.set(session);
+    } catch {
+      this.toast.error("Impossible d'ouvrir la séance.");
+      this.sessions.reload();
+    }
   }
 
-  protected onSessionCreated(): void {
+  /**
+   * F2 on a focused session edits it: with the keyboard, Enter already moves the session.
+   * The id is read from the title of the session (`calEventTemplate`).
+   */
+  protected editFocusedSession(event: Event): void {
+    const target = event.target as HTMLElement;
+    const id = target
+      .closest('.cal-tg__event')
+      ?.querySelector('[data-session-id]')
+      ?.getAttribute('data-session-id');
+    if (id) {
+      event.preventDefault();
+      void this.editSession(id);
+    }
+  }
+
+  protected closeDialog(): void {
+    this.newSession.set(null);
+    this.editedSession.set(null);
+  }
+
+  protected onSessionSaved(): void {
     this.sessions.reload();
   }
 

@@ -24,6 +24,14 @@
   padding: 0.25rem 0.5rem;
 }
 
+/* Title of a session rendered by a `calEventTemplate`: same clamp as the default title */
+:root cal-time-grid .app-calendar-event-title {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
 /* Hours and day names: muted 10 px texts by default */
 :root cal-time-grid .cal-tg__tick-label,
 :root cal-time-grid .cal-tg__allday-gutter,

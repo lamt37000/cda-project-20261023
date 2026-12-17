@@ -173,6 +173,22 @@ describe('SessionSqlService', () => {
     expect(coaches.map((coach) => coach.id)).not.toContain(13);
   });
 
+  it('also lists the inactive course, room and coach of the edited session', async () => {
+    // Pilates, the Salle Zen and Hugo Girard are inactive
+    const { courses, rooms, coaches } = await service.getFormOptions({
+      courseId: 6,
+      roomId: 4,
+      professorId: 13,
+    });
+
+    expect(courses.map((course) => course.name)).toContain('Pilates');
+    expect(rooms.map((room) => room.label)).toContain('Salle Zen');
+    expect(coaches).toContainEqual({ id: 13, name: 'Hugo Girard' });
+    // The other inactive choices stay hidden
+    expect(courses.length).toBe(6);
+    expect(rooms.length).toBe(4);
+  });
+
   describe('create', () => {
     /** On a day without sessions in the dump. */
     const YOGA: SessionInput = {
