@@ -10,7 +10,6 @@ import {
   SessionRoomOption,
   sessionStatus,
 } from '../../../models/session.models';
-import { SqlValue } from 'sql.js';
 import { SqlDatabase } from '../sql/sql-database';
 import { SessionConflictError, SessionService } from './session.service';
 
@@ -25,6 +24,7 @@ const SELECT_SESSIONS = `
          ${isoDateTime('s.end_datetime')} AS endAt,
          c.name AS courseTitle,
          r.label AS room,
+         s.professor_id AS professorId,
          CAST((strftime('%s', s.end_datetime) - strftime('%s', s.start_datetime)) / 60 AS TEXT)
            AS duration,
          ${isoDateTime('s.cancelled_at')} AS cancelledAt
@@ -56,20 +56,10 @@ export class SessionSqlService extends SessionService {
   private readonly database = inject(SqlDatabase);
 
   /** Every session, whatever its status, earliest first. */
-  getAll(): Promise<SessionListItem[]> {
-    return this.list(`${SELECT_SESSIONS} ORDER BY s.start_datetime, s.id`);
-  }
-
-  /** Sessions of one coach (`professorId` is a PERSONS id), whatever their status, earliest first. */
-  getByProfessor(professorId: number): Promise<SessionListItem[]> {
-    return this.list(
-      `${SELECT_SESSIONS} WHERE s.professor_id = ? ORDER BY s.start_datetime, s.id`,
-      [professorId],
+  async getAll(): Promise<SessionListItem[]> {
+    const rows = await this.database.query<SessionListRow>(
+      `${SELECT_SESSIONS} ORDER BY s.start_datetime, s.id`,
     );
-  }
-
-  private async list(sql: string, params: SqlValue[] = []): Promise<SessionListItem[]> {
-    const rows = await this.database.query<SessionListRow>(sql, params);
     const now = new Date();
     return rows.map(({ cancelledAt, ...session }) => ({
       ...session,

@@ -45,6 +45,8 @@ export type SessionListItem = {
   endAt: string;
   courseTitle: string;
   room: string;
+  /** PERSONS id of the coach who teaches the session. */
+  professorId: number;
   status: SessionStatus;
 };
 

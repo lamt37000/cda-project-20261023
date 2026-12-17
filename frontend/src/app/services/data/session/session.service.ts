@@ -21,8 +21,6 @@ export class SessionConflictError extends Error {
  */
 export abstract class SessionService {
   abstract getAll(): Promise<SessionListItem[]>;
-  /** Sessions taught by the coach (`professorId` is a PERSONS id), whatever their status. */
-  abstract getByProfessor(professorId: number): Promise<SessionListItem[]>;
   abstract getById(id: number): Promise<Session | undefined>;
   /** Choices of the session form; those of `current` (the edited session) even when inactive. */
   abstract getFormOptions(current?: SessionChoices): Promise<SessionFormOptions>;

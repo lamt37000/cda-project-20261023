@@ -7,6 +7,7 @@ const PILATES: SessionListItem = {
   endAt: '2026-11-12T19:00:00',
   courseTitle: 'Pilates',
   room: 'Salle 1',
+  professorId: 2,
   status: 'PLANNED',
 };
 

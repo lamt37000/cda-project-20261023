@@ -97,5 +97,9 @@
         {{ item.label }}
       </li>
     }
+    <li class="flex items-center gap-2">
+      <span class="app-own-session-swatch" [style.background-color]="statusColors.PLANNED"></span>
+      {{ ownSessionPrefix }} : vos séances
+    </li>
   </ul>
 </section>

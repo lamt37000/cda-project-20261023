@@ -22,6 +22,7 @@ const YOGA: SessionListItem = {
   endAt: '2026-11-09T13:30:00',
   courseTitle: 'Yoga',
   room: 'Salle 2',
+  professorId: 2,
   status: 'PLANNED',
 };
 
@@ -32,6 +33,7 @@ const PILATES: SessionListItem = {
   endAt: '2026-11-12T19:00:00',
   courseTitle: 'Pilates',
   room: 'Salle 1',
+  professorId: 2,
   status: 'PLANNED',
 };
 

@@ -58,24 +58,10 @@ describe('SessionSqlService', () => {
       endAt: '2026-11-09T13:15:00',
       courseTitle: 'Yoga',
       room: 'Salle 2',
+      professorId: 2,
       duration: '45',
       status: 'PLANNED',
     });
-  });
-
-  it('lists only the sessions of the given coach, earliest first', async () => {
-    const database = TestBed.inject(SqlDatabase);
-    const expected = await database.query<{ id: number }>(
-      'SELECT id FROM sessions WHERE professor_id = 2 ORDER BY start_datetime, id',
-    );
-
-    const sessions = await service.getByProfessor(2);
-
-    expect(expected.length).toBeGreaterThan(0);
-    expect(sessions.map((session) => session.id)).toEqual(expected.map(({ id }) => id));
-    expect(sessions[0]).toEqual(
-      expect.objectContaining({ courseTitle: expect.any(String), status: expect.any(String) }),
-    );
   });
 
   it('computes the status from the cancellation and the end of each session', async () => {
