@@ -1,7 +1,8 @@
 import { Routes } from '@angular/router';
+import { CoachDashboard } from '../components/coach/dashboard/dashboard';
 import { Dashboard } from '../components/manager/dashboard/dashboard';
 import { ManagersCoach } from '../components/Shared/FormBase/managers-coach/managers-coach';
-import { MANAGEMENT_ROLES, roleGuard } from '../guards/role.guard';
+import { COACH_ROLES, MANAGEMENT_ROLES, roleGuard } from '../guards/role.guard';
 import { provideAppCalendar } from '../shared/calendar/calendar.providers';
 
 export const STAFF_ROUTES: Routes = [
@@ -20,13 +21,11 @@ export const STAFF_ROUTES: Routes = [
             canMatch: [roleGuard(MANAGEMENT_ROLES)],
             component: Dashboard,
           },
-
           {
             path: 'profile',
             loadComponent: () =>
               import('../components/manager/profile-page/profile-page').then((m) => m.ProfilePage),
           },
-
           {
             path: 'users',
             canMatch: [roleGuard(MANAGEMENT_ROLES)],
@@ -40,7 +39,6 @@ export const STAFF_ROUTES: Routes = [
             loadComponent: () =>
               import('../components/manager/sessions/sessions').then((m) => m.Sessions),
           },
-
           {
             path: 'subscriptions',
             canMatch: [roleGuard(MANAGEMENT_ROLES)],
@@ -49,14 +47,12 @@ export const STAFF_ROUTES: Routes = [
                 (m) => m.SubscriptionsPage,
               ),
           },
-
           {
             path: 'lessons',
             canMatch: [roleGuard(MANAGEMENT_ROLES)],
             loadComponent: () =>
               import('../components/manager/courses-page/courses-page').then((m) => m.CoursesPage),
           },
-
           {
             path: 'payments',
             canMatch: [roleGuard(MANAGEMENT_ROLES)],
@@ -88,6 +84,15 @@ export const STAFF_ROUTES: Routes = [
           //   loadComponent: () =>
           //     import('../components/manager/sessions-history/sessions-history').then((m) => m.SessionsHistory), // TODO: à créer
           // },
+
+          // Page principale du coach
+          {
+            path: 'dashboard',
+            pathMatch: 'full',
+            canMatch: [roleGuard(COACH_ROLES)],
+            providers: [provideAppCalendar()],
+            component: CoachDashboard,
+          },
         ],
       },
       // 404 affichée DANS la mise en page back-office

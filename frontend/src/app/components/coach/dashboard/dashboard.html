@@ -1,0 +1,103 @@
+@let range = period();
+
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <h1 class="text-3xl font-bold">Tableau de bord</h1>
+
+  <div
+    class="bg-card border-border flex gap-1 rounded-xl border p-1"
+    role="group"
+    aria-label="Affichage du calendrier"
+  >
+    @for (option of viewOptions; track option.value) {
+      @let selected = view() === option.value;
+      <button
+        hlmBtn
+        variant="ghost"
+        size="sm"
+        type="button"
+        class="px-4 font-semibold"
+        [class.text-muted-foreground]="!selected"
+        [class.bg-brand-night]="selected"
+        [class.text-white]="selected"
+        [class.hover:bg-brand-night]="selected"
+        [class.hover:text-white]="selected"
+        [attr.aria-pressed]="selected"
+        (click)="setView(option.value)"
+      >
+        {{ option.label }}
+      </button>
+    }
+  </div>
+</div>
+
+@if (loadFailed()) {
+  <p role="alert" class="text-destructive mb-4 text-sm">Impossible de charger vos cours.</p>
+}
+
+<div class="mb-4 flex items-center gap-3">
+  <button
+    hlmBtn
+    variant="outline"
+    size="icon-sm"
+    type="button"
+    [attr.aria-label]="view() === 'week' ? 'Semaine précédente' : 'Mois précédent'"
+    (click)="move(-1)"
+  >
+    <ng-icon name="lucideChevronLeft" size="16" aria-hidden="true" />
+  </button>
+  <button
+    hlmBtn
+    variant="outline"
+    size="icon-sm"
+    type="button"
+    [attr.aria-label]="view() === 'week' ? 'Semaine suivante' : 'Mois suivant'"
+    (click)="move(1)"
+  >
+    <ng-icon name="lucideChevronRight" size="16" aria-hidden="true" />
+  </button>
+  <button hlmBtn variant="outline" size="sm" type="button" (click)="showToday()">
+    Aujourd'hui
+  </button>
+  <h2 class="ml-1 text-base font-semibold" aria-live="polite">
+    @if (view() === 'month') {
+      {{ range.start | date: 'MMMM y' }}
+    } @else if (range.sameMonth) {
+      {{ range.start | date: 'd' }} – {{ range.end | date: 'd MMMM y' }}
+    } @else {
+      {{ range.start | date: 'd MMM' }} – {{ range.end | date: 'd MMM y' }}
+    }
+  </h2>
+</div>
+
+<section class="bg-card rounded-2xl p-6 shadow-sm" aria-label="Mes cours">
+  @if (view() === 'week') {
+    <cal-time-grid
+      [events]="events()"
+      [viewDate]="viewDate()"
+      [today]="today"
+      [statusColors]="statusColors"
+      [accentColor]="accentColor"
+      [dayStartMinutes]="dayStartMinutes"
+      [dayEndMinutes]="dayEndMinutes"
+      [editable]="false"
+      [inlineEdit]="false"
+    />
+  } @else {
+    <cal-month-view
+      [events]="events()"
+      [viewDate]="viewDate()"
+      [today]="today"
+      [statusColors]="statusColors"
+      [accentColor]="accentColor"
+    />
+  }
+
+  <ul class="text-muted-foreground mt-4 flex flex-wrap gap-6 text-xs" aria-label="Légende">
+    @for (item of legend; track item.label) {
+      <li class="flex items-center gap-2">
+        <span class="size-2.5 rounded-full" [style.background-color]="item.color"></span>
+        {{ item.label }}
+      </li>
+    }
+  </ul>
+</section>

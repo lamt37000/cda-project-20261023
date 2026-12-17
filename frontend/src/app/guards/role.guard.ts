@@ -7,6 +7,8 @@ import { Auth } from '../services/auth/auth';
 export const STAFF_ROLES: readonly AccessRole[] = ['OWNER', 'MANAGER', 'ADMIN', 'COACH'];
 /** Users of the member layout. */
 export const MEMBER_ROLES: readonly AccessRole[] = ['MEMBER'];
+/** Coach pages (their sessions, history…). */
+export const COACH_ROLES: readonly AccessRole[] = ['COACH'];
 /** Gym management pages (dashboard, users, finances…). */
 export const MANAGEMENT_ROLES: readonly AccessRole[] = ['MANAGER', 'OWNER'];
 

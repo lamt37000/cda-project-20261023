@@ -47,6 +47,7 @@ describe('SessionEditDialog', () => {
   ): Promise<ComponentFixture<SessionEditDialog>> {
     const service: SessionService = {
       getAll: vi.fn(),
+      getByProfessor: vi.fn(),
       getById: vi.fn(),
       getFormOptions,
       create,
