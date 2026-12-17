@@ -6,10 +6,10 @@ import { BookingService } from '../../../../services/data/booking/booking.servic
 import { ToastService } from '../../../../shared/ui/toast/toast.service';
 import { ContainerHeader } from '../../../Shared/container-header/container-header';
 import { BookingCard } from '../booking-card/booking-card';
+import { SessionCalendar } from '../session-calendar/session-calendar';
 
-/** "Séances" page of the member: planning (to come) and "Mes réservations". */
 @Component({
-  imports: [BookingCard, ContainerHeader, HlmCardImports],
+  imports: [BookingCard, ContainerHeader, HlmCardImports, SessionCalendar],
   selector: 'app-reservations',
   templateUrl: './reservations.html',
   styleUrl: './reservations.css',
@@ -18,7 +18,7 @@ export class Reservations {
   private readonly bookingService = inject(BookingService);
   private readonly toast = inject(ToastService);
   private readonly auth = inject(Auth);
-  /** Only the bookings of the signed-in member are read or cancelled. */
+
   private readonly personId = computed(() => this.auth.user()?.personId);
 
   private readonly bookings = resource({
@@ -26,7 +26,6 @@ export class Reservations {
     loader: ({ params: personId }) => this.bookingService.getByPersonId(personId),
   });
 
-  /** Bookings of sessions that have not started yet, earliest first. */
   protected readonly upcoming = computed(() => {
     const now = new Date();
     return this.bookings.hasValue()

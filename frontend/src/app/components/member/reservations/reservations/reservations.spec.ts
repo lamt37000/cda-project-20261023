@@ -62,7 +62,9 @@ describe('Reservations', () => {
     );
 
     expect(titles).toEqual(['Cross training', 'Yoga']);
-    expect(element().querySelector('h2')?.textContent).toContain('Mes réservations (2)');
+    expect(element().querySelector('#my-bookings-title')?.textContent).toContain(
+      'Mes réservations (2)',
+    );
   });
 
   it('cancels a booking and reloads the list', async () => {

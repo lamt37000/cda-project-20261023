@@ -1,0 +1,54 @@
+<div class="mb-4 flex flex-wrap items-center gap-2">
+  <button
+    hlmBtn
+    variant="outline"
+    size="icon-sm"
+    type="button"
+    aria-label="Jours précédents"
+    (click)="move(-1)"
+  >
+    <ng-icon name="lucideChevronLeft" size="16" aria-hidden="true" />
+  </button>
+  <h2 class="text-lg font-semibold" aria-live="polite">
+    Du {{ firstDay() | date: 'EEE d' }} au {{ lastDay() | date: 'EEE d MMMM' }}
+  </h2>
+  <button
+    hlmBtn
+    variant="outline"
+    size="icon-sm"
+    type="button"
+    aria-label="Jours suivants"
+    (click)="move(1)"
+  >
+    <ng-icon name="lucideChevronRight" size="16" aria-hidden="true" />
+  </button>
+  <button hlmBtn variant="outline" size="sm" type="button" (click)="showToday()">
+    Aujourd'hui
+  </button>
+</div>
+
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+  @for (day of days(); track day.date.getTime()) {
+    <section>
+      <h3 class="mb-3 flex items-center gap-2">
+        <span class="sr-only"
+          >{{ day.date | date: 'EEEE d MMMM' }}{{ day.isToday ? ", aujourd'hui" : '' }}</span
+        >
+        <span aria-hidden="true" class="text-muted-foreground text-sm capitalize">{{
+          day.date | date: 'EEEE'
+        }}</span>
+        @if (day.isToday) {
+          <span
+            aria-hidden="true"
+            class="bg-brand-night flex size-8 items-center justify-center rounded-full text-lg font-bold text-white"
+            >{{ day.date | date: 'd' }}</span
+          >
+          <span aria-hidden="true" class="text-xs font-semibold">Aujourd'hui</span>
+        } @else {
+          <span aria-hidden="true" class="text-lg font-bold">{{ day.date | date: 'd' }}</span>
+        }
+      </h3>
+      <p class="text-muted-foreground text-sm">Aucune séance.</p>
+    </section>
+  }
+</div>
