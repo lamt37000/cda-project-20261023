@@ -10,6 +10,7 @@ import {
   ZonedDateTime,
 } from '@ascentsparksoftware/angular-calendar';
 import { provideDateFnsAdapter } from '@ascentsparksoftware/angular-calendar/date-fns';
+import { CLOSING_MINUTES, OPENING_MINUTES } from '../../models/session.models';
 
 /** Fixed words of the calendar; dates and times already follow the locale. */
 export class FrenchCalendarIntl extends CalCalendarIntl {
@@ -76,7 +77,13 @@ export function provideAppCalendar(): EnvironmentProviders {
   return makeEnvironmentProviders([
     provideCalendar(
       withDateAdapter(provideDateFnsAdapter()),
-      withDefaults({ locale: 'fr', weekStartsOn: 1 }),
+      // Time grids show the opening hours of the club, where sessions take place
+      withDefaults({
+        locale: 'fr',
+        weekStartsOn: 1,
+        dayStartMinutes: OPENING_MINUTES,
+        dayEndMinutes: CLOSING_MINUTES,
+      }),
     ),
     { provide: CalCalendarIntl, useClass: FrenchCalendarIntl },
     { provide: CalCalendarA11y, useClass: FrenchCalendarA11y },

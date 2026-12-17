@@ -1,10 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, resource, signal } from '@angular/core';
-import {
-  CalendarEvent,
-  CalMonthView,
-  CalTimeGridView,
-} from '@ascentsparksoftware/angular-calendar';
+import { CalMonthView, CalTimeGridView } from '@ascentsparksoftware/angular-calendar';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -17,47 +13,16 @@ import {
   startOfMonth,
   startOfWeek,
 } from 'date-fns';
-import {
-  CLOSING_MINUTES,
-  OPENING_MINUTES,
-  SESSION_STATUS_LABELS,
-  SessionListItem,
-  SessionStatus,
-} from '../../../models/session.models';
+import { SESSION_STATUS_LABELS, SessionStatus } from '../../../models/session.models';
 import { Auth } from '../../../services/auth/auth';
 import { SessionService } from '../../../services/data/session/session.service';
 import { CALENDAR_ACCENT_COLOR } from '../../../shared/calendar/calendar-theme';
+import { SESSION_STATUS_COLORS, sessionToEvent } from '../../../shared/calendar/session-calendar';
 
 /** Display mode of the calendar (Figma: « Semaine » / « Mois » segment). */
 export type CoachCalendarView = 'week' | 'month';
 
-/** The calendar needs hex values, not CSS variables: Figma info, gris and erreur. */
-const STATUS_COLORS: Record<SessionStatus, string> = {
-  PLANNED: '#3baa3a',
-  DONE: '#64748b',
-  CANCELLED: '#131f32',
-};
-
-/** Marks of the statuses besides their color (RGAA 3.1), styled in shared/calendar/calendar.css. */
-const STATUS_CLASSES: Partial<Record<SessionStatus, string>> = {
-  DONE: 'app-calendar-event--done',
-  CANCELLED: 'app-calendar-event--cancelled',
-};
-
 const WEEK = { weekStartsOn: 1 } as const;
-
-/** Session datetimes have no offset: `new Date()` and the calendar both use the browser time zone. */
-function toEvent(session: SessionListItem): CalendarEvent {
-  return {
-    id: String(session.id),
-    title: `${session.courseTitle} · ${session.room} · ${SESSION_STATUS_LABELS[session.status]}`,
-    start: new Date(session.startAt),
-    end: new Date(session.endAt),
-    status: session.status,
-    cssClass: STATUS_CLASSES[session.status],
-    isReadonly: true,
-  };
-}
 
 /**
  * Coach home page (US #47 « Consulter la liste des cours »): the sessions the signed-in coach
@@ -80,18 +45,18 @@ export class CoachDashboard {
   });
 
   protected readonly loadFailed = computed(() => this.sessions.error() !== undefined);
+  /** The coach only consults the sessions: all are read-only. */
   protected readonly events = computed(() =>
-    this.sessions.hasValue() ? this.sessions.value().map(toEvent) : [],
+    this.sessions.hasValue()
+      ? this.sessions.value().map((session) => sessionToEvent(session, true))
+      : [],
   );
 
-  protected readonly statusColors = STATUS_COLORS;
+  protected readonly statusColors = SESSION_STATUS_COLORS;
   protected readonly accentColor = CALENDAR_ACCENT_COLOR;
-  protected readonly dayStartMinutes = OPENING_MINUTES;
-  protected readonly dayEndMinutes = CLOSING_MINUTES;
-  protected readonly legend = (Object.keys(STATUS_COLORS) as SessionStatus[]).map((status) => ({
-    label: SESSION_STATUS_LABELS[status],
-    color: STATUS_COLORS[status],
-  }));
+  protected readonly legend = (Object.keys(SESSION_STATUS_COLORS) as SessionStatus[]).map(
+    (status) => ({ label: SESSION_STATUS_LABELS[status], color: SESSION_STATUS_COLORS[status] }),
+  );
   protected readonly today = new Date();
 
   protected readonly viewOptions: readonly { value: CoachCalendarView; label: string }[] = [
