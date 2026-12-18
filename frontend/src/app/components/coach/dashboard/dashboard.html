@@ -79,7 +79,15 @@
       [accentColor]="accentColor"
       [editable]="false"
       [inlineEdit]="false"
-    />
+      (click)="editClickedSession($event)"
+    >
+      <!-- Not editable, the grid reports no click: the id lets the page find the clicked session. -->
+      <ng-template calEventTemplate let-event>
+        <span class="app-calendar-event-title" [attr.data-session-id]="event.id">{{
+          event.title
+        }}</span>
+      </ng-template>
+    </cal-time-grid>
   } @else {
     <cal-month-view
       [events]="events()"
@@ -87,6 +95,7 @@
       [today]="today"
       [statusColors]="statusColors"
       [accentColor]="accentColor"
+      (eventClicked)="editSession($event.event.id)"
     />
   }
 
@@ -103,3 +112,12 @@
     </li>
   </ul>
 </section>
+
+@if (editedSession(); as session) {
+  <app-session-edit-dialog
+    [session]="session"
+    [fixedCoachId]="personId()"
+    (saved)="onSessionSaved()"
+    (closed)="closeDialog()"
+  />
+}

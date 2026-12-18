@@ -13,7 +13,7 @@ import {
   SessionService,
 } from '../../../services/data/session/session.service';
 import { provideAppCalendar } from '../../../shared/calendar/calendar.providers';
-import { SessionEditDialog } from '../session-edit-dialog/session-edit-dialog';
+import { SessionEditDialog } from '../../../shared/calendar/session-edit-dialog/session-edit-dialog';
 import { Sessions } from './sessions';
 
 const YOGA: SessionListItem = {
