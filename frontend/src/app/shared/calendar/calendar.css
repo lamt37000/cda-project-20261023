@@ -59,3 +59,64 @@
 :root cal-time-grid .cal-tg__event.app-calendar-event--done {
   font-style: italic;
 }
+
+/* Month view: same status markers on the chips */
+:root cal-month-view .cal-chip.app-calendar-event--cancelled {
+  text-decoration: line-through;
+}
+
+:root cal-month-view .cal-chip.app-calendar-event--done {
+  font-style: italic;
+}
+
+/*
+ * Sessions of the signed-in coach: a lime ribbon across the top-right corner, besides the
+ * « Mon cours » text that starts their title (RGAA 3.1: the ribbon is not the only marker).
+ * Its "nuit" edges keep it visible on every status color (lime alone is faint on the green).
+ * The events are `position: absolute; overflow: hidden`: they hold and clip the ribbon.
+ */
+:root cal-time-grid .cal-tg__event.app-calendar-event--own,
+:root cal-month-view .cal-chip.app-calendar-event--own,
+.app-own-session-swatch {
+  --own-ribbon-width: 3.5rem;
+  --own-ribbon-height: 0.625rem;
+  --own-ribbon-inset: 0.5rem;
+
+  /* The title does not run under the ribbon */
+  padding-right: 1.5rem;
+}
+
+:root cal-month-view .cal-chip.app-calendar-event--own,
+.app-own-session-swatch {
+  --own-ribbon-width: 2rem;
+  --own-ribbon-height: 0.375rem;
+  --own-ribbon-inset: 0.125rem;
+
+  padding-right: 1rem;
+}
+
+:root cal-time-grid .cal-tg__event.app-calendar-event--own::after,
+:root cal-month-view .cal-chip.app-calendar-event--own::after,
+.app-own-session-swatch::after {
+  content: '';
+  position: absolute;
+  top: var(--own-ribbon-inset);
+  /* Centered on the diagonal of the corner */
+  right: calc(var(--own-ribbon-inset) + var(--own-ribbon-height) / 2 - var(--own-ribbon-width) / 2);
+  width: var(--own-ribbon-width);
+  height: var(--own-ribbon-height);
+  background: var(--kinetik-lime);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+/* Sample of the ribbon in a legend: a small event (its color is set by the page) */
+.app-own-session-swatch {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  width: 1.5rem;
+  height: 1rem;
+  padding: 0;
+  border-radius: 0.25rem;
+}

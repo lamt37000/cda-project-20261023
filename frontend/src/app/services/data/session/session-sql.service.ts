@@ -24,6 +24,7 @@ const SELECT_SESSIONS = `
          ${isoDateTime('s.end_datetime')} AS endAt,
          c.name AS courseTitle,
          r.label AS room,
+         s.professor_id AS professorId,
          CAST((strftime('%s', s.end_datetime) - strftime('%s', s.start_datetime)) / 60 AS TEXT)
            AS duration,
          ${isoDateTime('s.cancelled_at')} AS cancelledAt

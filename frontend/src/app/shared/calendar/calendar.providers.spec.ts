@@ -1,5 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { CalCalendarA11y, CalCalendarIntl } from '@ascentsparksoftware/angular-calendar';
+import {
+  CALENDAR_CONFIG,
+  CalCalendarA11y,
+  CalCalendarIntl,
+} from '@ascentsparksoftware/angular-calendar';
+import { CLOSING_MINUTES, OPENING_MINUTES } from '../../models/session.models';
 import { FrenchCalendarA11y, FrenchCalendarIntl, provideAppCalendar } from './calendar.providers';
 
 describe('provideAppCalendar', () => {
@@ -10,6 +15,19 @@ describe('provideAppCalendar', () => {
 
     expect(intl).toBeInstanceOf(FrenchCalendarIntl);
     expect(intl.allDay).toBe('Journée');
+  });
+
+  it('shows the opening hours of the club, weeks starting on Monday', () => {
+    const config = TestBed.inject(CALENDAR_CONFIG);
+
+    expect(config).toEqual(
+      expect.objectContaining({
+        locale: 'fr',
+        weekStartsOn: 1,
+        dayStartMinutes: OPENING_MINUTES,
+        dayEndMinutes: CLOSING_MINUTES,
+      }),
+    );
   });
 
   it('announces drag and drop in French', () => {

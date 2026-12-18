@@ -58,6 +58,7 @@ describe('SessionSqlService', () => {
       endAt: '2026-11-09T13:15:00',
       courseTitle: 'Yoga',
       room: 'Salle 2',
+      professorId: 2,
       duration: '45',
       status: 'PLANNED',
     });

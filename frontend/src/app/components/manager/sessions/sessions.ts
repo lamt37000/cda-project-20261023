@@ -26,30 +26,16 @@ import {
   CLOSING_MINUTES,
   OPENING_MINUTES,
   Session,
-  SESSION_STATUS_LABELS,
   SessionListItem,
-  SessionStatus,
 } from '../../../models/session.models';
 import {
   SessionConflictError,
   SessionService,
 } from '../../../services/data/session/session.service';
 import { CALENDAR_ACCENT_COLOR } from '../../../shared/calendar/calendar-theme';
+import { SESSION_STATUS_COLORS, sessionToEvent } from '../../../shared/calendar/session-calendar';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { SessionEditDialog } from '../session-edit-dialog/session-edit-dialog';
-
-/** The calendar needs hex values, not CSS variables. */
-const STATUS_COLORS: Record<SessionStatus, string> = {
-  PLANNED: '#3baa3a',
-  DONE: '#64748b',
-  CANCELLED: '#131f32',
-};
-
-/** Marks of the statuses besides their color (RGAA 3.1), styled in shared/calendar/calendar.css. */
-const STATUS_CLASSES: Partial<Record<SessionStatus, string>> = {
-  DONE: 'app-calendar-event--done',
-  CANCELLED: 'app-calendar-event--cancelled',
-};
 
 /** Grid of the times picked on the calendar, like its drag snap. */
 const SNAP_MINUTES = 15;
@@ -78,20 +64,12 @@ function isLocked(session: SessionListItem, now: Date): boolean {
   );
 }
 
-/** Session datetimes have no offset: `new Date()` and the calendar both use the browser time zone. */
+/**
+ * A read-only session ignores clicks: cancelled sessions stay clickable until their end,
+ * to be edited or restored, and `isAllowedChange` refuses their moves.
+ */
 function toEvent(session: SessionListItem, now: Date): CalendarEvent {
-  const status = SESSION_STATUS_LABELS[session.status];
-  return {
-    id: String(session.id),
-    title: `${session.courseTitle} · ${session.room} · ${status}`,
-    start: new Date(session.startAt),
-    end: new Date(session.endAt),
-    status: session.status,
-    cssClass: STATUS_CLASSES[session.status],
-    // A read-only session ignores clicks: cancelled sessions stay clickable until their end,
-    // to be edited or restored, and `isAllowedChange` refuses their moves.
-    isReadonly: isLocked(session, now),
-  };
+  return sessionToEvent(session, isLocked(session, now));
 }
 
 /** Inside the opening hours of a single day, and not in the past. */
@@ -182,10 +160,8 @@ export class Sessions {
     return this.sessions.value().map((session) => toEvent(session, now));
   });
 
-  protected readonly statusColors = STATUS_COLORS;
+  protected readonly statusColors = SESSION_STATUS_COLORS;
   protected readonly accentColor = CALENDAR_ACCENT_COLOR;
-  protected readonly dayStartMinutes = OPENING_MINUTES;
-  protected readonly dayEndMinutes = CLOSING_MINUTES;
   protected readonly isAllowedChange = isAllowedChange;
   protected readonly today = new Date();
   /** Monday of the displayed week. */

@@ -45,12 +45,14 @@ export type SessionListItem = {
   endAt: string;
   courseTitle: string;
   room: string;
+  /** PERSONS id of the coach who teaches the session. */
+  professorId: number;
   status: SessionStatus;
 };
 
 /** Opening hours of the club, in minutes since midnight: sessions take place inside them. */
-export const OPENING_MINUTES = 6 * 60;
-export const CLOSING_MINUTES = 23 * 60;
+export const OPENING_MINUTES = 9 * 60;
+export const CLOSING_MINUTES = 19 * 60;
 
 export type SessionCourseOption = {
   id: number;
