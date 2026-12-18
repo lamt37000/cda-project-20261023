@@ -29,8 +29,8 @@ const YOGA: SessionListItem = {
 /** In the future of the fake "now" (Wednesday 11 November 2026, 10:00). */
 const PILATES: SessionListItem = {
   id: 3,
-  startAt: '2026-11-12T18:00:00',
-  endAt: '2026-11-12T19:00:00',
+  startAt: '2026-11-12T17:00:00',
+  endAt: '2026-11-12T18:00:00',
   courseTitle: 'Pilates',
   room: 'Salle 1',
   professorId: 2,
@@ -143,10 +143,10 @@ describe('Sessions', () => {
       await dragWithKeyboard(fixture, 'Pilates', ONE_HOUR_DOWN);
 
       expect(update).toHaveBeenCalledExactlyOnceWith(3, {
-        startDatetime: '2026-11-12T19:00:00',
-        endDatetime: '2026-11-12T20:00:00',
+        startDatetime: '2026-11-12T18:00:00',
+        endDatetime: '2026-11-12T19:00:00',
       });
-      expect(eventTooltips(fixture)).toEqual(['Pilates · Salle 1 · Planifiée · 19:00–20:00']);
+      expect(eventTooltips(fixture)).toEqual(['Pilates · Salle 1 · Planifiée · 18:00–19:00']);
       expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
     });
 
@@ -186,7 +186,7 @@ describe('Sessions', () => {
       await fixture.whenStable();
 
       expect(getAll).toHaveBeenCalledTimes(2);
-      expect(eventTooltips(fixture)).toEqual(['Pilates · Salle 1 · Planifiée · 18:00–19:00']);
+      expect(eventTooltips(fixture)).toEqual(['Pilates · Salle 1 · Planifiée · 17:00–18:00']);
       expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
         'Impossible de déplacer la séance',
       );
@@ -206,7 +206,7 @@ describe('Sessions', () => {
         await dragWithKeyboard(fixture, 'Pilates', ONE_HOUR_DOWN);
         await fixture.whenStable();
 
-        expect(eventTooltips(fixture)).toEqual(['Pilates · Salle 1 · Planifiée · 18:00–19:00']);
+        expect(eventTooltips(fixture)).toEqual(['Pilates · Salle 1 · Planifiée · 17:00–18:00']);
         expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
           message,
         );

@@ -214,8 +214,8 @@ describe('SessionEditDialog', () => {
     await type(fixture, 'session-start', '05:30');
     await type(fixture, 'session-end', '23:30');
     expect(alerts(fixture)).toEqual([
-      'La séance commence à 06:00 au plus tôt.',
-      'La séance se termine à 23:00 au plus tard.',
+      'La séance commence à 09:00 au plus tôt.',
+      'La séance se termine à 19:00 au plus tard.',
     ]);
     expect(create).not.toHaveBeenCalled();
   });
