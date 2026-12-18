@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ContainerHeader } from './container-header';
 
@@ -48,5 +49,20 @@ describe('ContainerHeader', () => {
     element.querySelector('button')?.click();
 
     expect(clicks).toBe(1);
+  });
+
+  it('should display the content given by the page', async () => {
+    @Component({
+      imports: [ContainerHeader],
+      template: `<app-container-header headerTitle="Séances"
+        ><span>Vue</span></app-container-header
+      >`,
+    })
+    class Host {}
+
+    const host = TestBed.createComponent(Host);
+    await host.whenStable();
+
+    expect((host.nativeElement as HTMLElement).querySelector('span')?.textContent).toBe('Vue');
   });
 });

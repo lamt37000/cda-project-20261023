@@ -1,4 +1,5 @@
-import { Component, computed, inject, resource } from '@angular/core';
+import { Component, computed, inject, resource, signal } from '@angular/core';
+import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { BookingListItem } from '../../../../models/booking.models';
 import { Auth } from '../../../../services/auth/auth';
@@ -9,7 +10,7 @@ import { BookingCard } from '../booking-card/booking-card';
 import { SessionCalendar } from '../session-calendar/session-calendar';
 
 @Component({
-  imports: [BookingCard, ContainerHeader, HlmCardImports, SessionCalendar],
+  imports: [BookingCard, ContainerHeader, HlmButton, HlmCardImports, SessionCalendar],
   selector: 'app-reservations',
   templateUrl: './reservations.html',
   styleUrl: './reservations.css',
@@ -18,6 +19,9 @@ export class Reservations {
   private readonly bookingService = inject(BookingService);
   private readonly toast = inject(ToastService);
   private readonly auth = inject(Auth);
+
+  /** Displayed view: the sessions of 3 days, or the agenda of the member. */
+  protected readonly view = signal<'planning' | 'agenda'>('planning');
 
   private readonly personId = computed(() => this.auth.user()?.personId);
 

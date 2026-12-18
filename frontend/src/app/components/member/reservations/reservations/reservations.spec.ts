@@ -88,4 +88,21 @@ describe('Reservations', () => {
 
     expect(error).toHaveBeenCalled();
   });
+
+  it('switches between the planning and the agenda', async () => {
+    const button = (label: string): HTMLButtonElement | undefined =>
+      [...element().querySelectorAll<HTMLButtonElement>('[role="group"] button')].find((item) =>
+        item.textContent?.includes(label),
+      );
+
+    expect(button('Planning')?.getAttribute('aria-pressed')).toBe('true');
+    expect(button('Mon agenda (2)')?.getAttribute('aria-pressed')).toBe('false');
+    expect(element().querySelector('app-session-calendar')).not.toBeNull();
+
+    button('Mon agenda')?.click();
+    await fixture.whenStable();
+
+    expect(button('Mon agenda')?.getAttribute('aria-pressed')).toBe('true');
+    expect(element().querySelector('app-session-calendar')).toBeNull();
+  });
 });
