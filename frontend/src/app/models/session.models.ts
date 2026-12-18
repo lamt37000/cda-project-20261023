@@ -51,8 +51,8 @@ export type SessionListItem = {
 };
 
 /** Opening hours of the club, in minutes since midnight: sessions take place inside them. */
-export const OPENING_MINUTES = 9 * 60;
-export const CLOSING_MINUTES = 19 * 60;
+export const OPENING_MINUTES = 6 * 60;
+export const CLOSING_MINUTES = 23 * 60;
 
 export type SessionCourseOption = {
   id: number;
