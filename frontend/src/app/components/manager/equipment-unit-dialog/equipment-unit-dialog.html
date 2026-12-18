@@ -1,0 +1,120 @@
+<dialog
+  #dialog
+  class="bg-card m-auto max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl p-6 shadow-xl backdrop:bg-black/50"
+  aria-labelledby="unit-dialog-title"
+  (close)="closed.emit()"
+>
+  <h2 id="unit-dialog-title" class="mb-4 text-xl font-bold">
+    {{ isEdit() ? "Modifier l'exemplaire" : 'Ajouter des exemplaires' }}
+  </h2>
+
+  <form novalidate class="flex flex-col gap-4" (submit)="save($event)">
+    @if (isEdit()) {
+      <app-input-field
+        inputId="unit-serial-number"
+        label="N° de série"
+        [formField]="unitForm.serialNumber"
+      />
+    } @else {
+      @let serials = unitForm.serialNumbers();
+      @let serialsInvalid = serials.invalid() && serials.touched();
+      <div class="flex flex-col gap-2">
+        <label hlmLabel for="unit-serial-numbers">
+          N° de série <span aria-hidden="true">*</span>
+        </label>
+        <textarea
+          id="unit-serial-numbers"
+          rows="4"
+          class="border-input w-full rounded-md border bg-transparent px-2.5 py-2 text-sm shadow-xs"
+          placeholder="Un n° par ligne"
+          [formField]="unitForm.serialNumbers"
+          [attr.aria-invalid]="serialsInvalid"
+          [attr.aria-describedby]="
+            serialsInvalid ? 'unit-serial-numbers-error' : 'unit-serial-numbers-hint'
+          "
+        ></textarea>
+        @if (serialsInvalid) {
+          <p id="unit-serial-numbers-error" role="alert" class="text-destructive text-sm">
+            {{ serials.errors()[0].message }}
+          </p>
+        } @else {
+          <p id="unit-serial-numbers-hint" class="text-muted-foreground text-sm">
+            Le n° inscrit sur chaque machine, un par ligne.
+            <br />
+            Exemplaires à ajouter : {{ newCount() }}
+          </p>
+        }
+      </div>
+    }
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      @if (unit(); as current) {
+        <!-- The state changes only with a maintenance: the history tells why. -->
+        <div class="flex flex-col gap-2">
+          <p class="text-sm font-medium">État</p>
+          <p id="unit-status-fixed" class="text-sm">
+            {{ statusLabel(current) }}
+            <span class="text-muted-foreground block">Change avec une maintenance.</span>
+          </p>
+        </div>
+      } @else {
+        <div class="flex flex-col gap-2">
+          <label hlmLabel for="unit-status">État à l'arrivée</label>
+          <select
+            id="unit-status"
+            class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
+            [formField]="unitForm.status"
+          >
+            @for (status of statuses; track status.value) {
+              <option [value]="status.value">{{ status.label }}</option>
+            }
+          </select>
+        </div>
+      }
+
+      <app-input-field
+        inputId="unit-purchase-date"
+        label="Date d'achat"
+        type="date"
+        [formField]="unitForm.purchaseDate"
+      />
+    </div>
+
+    @let room = unitForm.roomId();
+    @let roomInvalid = room.invalid() && room.touched();
+    <div class="flex flex-col gap-2">
+      <label hlmLabel for="unit-room">Salle</label>
+      <select
+        id="unit-room"
+        class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
+        [formField]="unitForm.roomId"
+        [attr.aria-invalid]="roomInvalid"
+        [attr.aria-describedby]="roomInvalid ? 'unit-room-error' : null"
+      >
+        <option value="">Aucune salle</option>
+        @for (room of roomOptions(); track room.id) {
+          <option [value]="room.id">{{ room.label }}</option>
+        }
+      </select>
+      @if (roomInvalid) {
+        <p id="unit-room-error" role="alert" class="text-destructive text-sm">
+          {{ room.errors()[0].message }}
+        </p>
+      }
+    </div>
+
+    @if (saveError(); as message) {
+      <p role="alert" class="text-destructive text-sm">{{ message }}</p>
+    }
+
+    <div class="mt-2 grid grid-cols-2 gap-2">
+      <app-cancel-button [fullWidth]="true" (clicked)="close()" />
+      <app-save-button
+        type="submit"
+        label="Enregistrer"
+        [fullWidth]="true"
+        [loading]="unitForm().submitting()"
+      />
+    </div>
+  </form>
+</dialog>

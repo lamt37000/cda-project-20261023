@@ -1,0 +1,163 @@
+<dialog
+  #dialog
+  class="bg-card m-auto max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl p-6 shadow-xl backdrop:bg-black/50"
+  aria-labelledby="maintenance-dialog-title"
+  (close)="closed.emit()"
+>
+  <h2 id="maintenance-dialog-title" class="mb-4 text-xl font-bold">
+    Maintenance · {{ unit().serialNumber }}
+  </h2>
+
+  <app-data-table
+    caption="Historique de maintenance"
+    emptyMessage="Aucune maintenance enregistrée."
+    [data]="pageRows()"
+    [columns]="columns"
+    [totalItems]="total()"
+    [pageSize]="pageSize"
+    [(page)]="page"
+    [editLabel]="editLabel"
+    (edit)="edit($event)"
+  />
+
+  <form novalidate class="mt-6 flex flex-col gap-4" (submit)="save($event)">
+    <!-- tabindex -1: the focus comes here when a maintenance of the table is edited. -->
+    <h3 #formTitle tabindex="-1" class="font-semibold">
+      @if (editing(); as maintenance) {
+        Correction de la maintenance du {{ maintenance.date | date: 'dd/MM/yyyy' }}
+      } @else {
+        Nouvelle maintenance
+      }
+    </h3>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <app-input-field
+        inputId="maintenance-date"
+        label="Date"
+        type="date"
+        [formField]="maintenanceForm.date"
+      />
+
+      @let person = maintenanceForm.personId();
+      @let personInvalid = person.invalid() && person.touched();
+      <div class="flex flex-col gap-2">
+        <label hlmLabel for="maintenance-person">
+          Intervenant <span aria-hidden="true">*</span>
+        </label>
+        <select
+          id="maintenance-person"
+          class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
+          [formField]="maintenanceForm.personId"
+          [attr.aria-invalid]="personInvalid"
+          [attr.aria-describedby]="personInvalid ? 'maintenance-person-error' : null"
+        >
+          <option value="">Choisir l'intervenant</option>
+          @for (option of technicianOptions(); track option.id) {
+            <option [value]="option.id">{{ option.label }}</option>
+          }
+        </select>
+        @if (personInvalid) {
+          <p id="maintenance-person-error" role="alert" class="text-destructive text-sm">
+            {{ person.errors()[0].message }}
+          </p>
+        }
+      </div>
+
+      @if (editing()) {
+        <!-- The state cannot be corrected: it is the history of the unit. -->
+        <div class="flex flex-col gap-2">
+          <p class="text-sm font-medium">État après intervention</p>
+          <p id="maintenance-status-fixed" class="text-sm">
+            {{ editingStatusLabel() }}
+            <span class="text-muted-foreground block">
+              Non modifiable : pour changer l'état, enregistrez une nouvelle maintenance.
+            </span>
+          </p>
+        </div>
+      } @else {
+        <div class="flex flex-col gap-2">
+          <label hlmLabel for="maintenance-status-after">État après intervention</label>
+          <select
+            id="maintenance-status-after"
+            class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
+            [formField]="maintenanceForm.statusAfter"
+            [attr.aria-describedby]="leavesRoom() ? 'maintenance-leaves-room' : null"
+          >
+            @for (status of statuses; track status.value) {
+              <option [value]="status.value">{{ status.label }}</option>
+            }
+          </select>
+          @if (leavesRoom()) {
+            <p id="maintenance-leaves-room" class="text-warning text-sm">
+              Il sera retiré de sa salle ({{ unit().roomLabel }}).
+            </p>
+          }
+        </div>
+      }
+
+      @let cost = maintenanceForm.cost();
+      @let costInvalid = cost.invalid() && cost.touched();
+      <div class="flex flex-col gap-2">
+        <label hlmLabel for="maintenance-cost">Coût (€)</label>
+        <input
+          hlmInput
+          id="maintenance-cost"
+          type="number"
+          step="0.01"
+          [formField]="maintenanceForm.cost"
+          [forceInvalid]="costInvalid"
+          [attr.aria-describedby]="costInvalid ? 'maintenance-cost-error' : null"
+        />
+        @if (costInvalid) {
+          <p id="maintenance-cost-error" role="alert" class="text-destructive text-sm">
+            {{ cost.errors()[0].message }}
+          </p>
+        }
+      </div>
+    </div>
+
+    @let description = maintenanceForm.description();
+    @let descriptionInvalid = description.invalid() && description.touched();
+    <div class="flex flex-col gap-2">
+      <label hlmLabel for="maintenance-description">
+        Description <span aria-hidden="true">*</span>
+      </label>
+      <textarea
+        id="maintenance-description"
+        rows="3"
+        class="border-input w-full rounded-md border bg-transparent px-2.5 py-2 text-sm shadow-xs"
+        placeholder="Ce qui a été fait sur la machine"
+        [formField]="maintenanceForm.description"
+        [attr.aria-invalid]="descriptionInvalid"
+        [attr.aria-describedby]="descriptionInvalid ? 'maintenance-description-error' : null"
+      ></textarea>
+      @if (descriptionInvalid) {
+        <p id="maintenance-description-error" role="alert" class="text-destructive text-sm">
+          {{ description.errors()[0].message }}
+        </p>
+      }
+    </div>
+
+    @if (error(); as message) {
+      <p role="alert" class="text-destructive text-sm">{{ message }}</p>
+    }
+
+    <div class="mt-2 grid grid-cols-2 gap-2">
+      @if (editing()) {
+        <app-cancel-button
+          label="Annuler la correction"
+          [fullWidth]="true"
+          (clicked)="cancelEdit()"
+        />
+      } @else {
+        <app-cancel-button label="Fermer" [fullWidth]="true" (clicked)="close()" />
+      }
+      <app-save-button
+        type="submit"
+        [label]="editing() ? 'Enregistrer la correction' : 'Enregistrer la maintenance'"
+        [fullWidth]="true"
+        [loading]="maintenanceForm().submitting()"
+      />
+    </div>
+  </form>
+</dialog>

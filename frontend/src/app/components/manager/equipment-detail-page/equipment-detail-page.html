@@ -1,0 +1,59 @@
+<app-back-link link="/resources" label="Retour au matériel" />
+
+@if (equipment.value(); as current) {
+  <div class="mt-2 mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div class="flex flex-col gap-2">
+      <h1 class="text-3xl font-bold">{{ current.name }}</h1>
+      <p class="text-muted-foreground">{{ current.code }} · {{ typeLabel() }}</p>
+      <ul class="flex flex-wrap gap-2" aria-label="État des exemplaires">
+        @for (badge of badges(); track badge.text) {
+          <li class="rounded-full px-3 py-1 text-sm font-semibold" [class]="badge.class">
+            {{ badge.text }}
+          </li>
+        }
+      </ul>
+    </div>
+    <app-save-button label="+ Ajouter des exemplaires" (clicked)="adding.set(true)" />
+  </div>
+
+  @if (serial(); as searched) {
+    <p class="mb-3 flex flex-wrap items-center gap-2 text-sm" role="status">
+      Exemplaires dont le n° de série contient « {{ searched }} ».
+      <a routerLink="." class="font-semibold underline">Voir tous les exemplaires</a>
+    </p>
+  }
+  <app-data-table
+    caption="Exemplaires"
+    [emptyMessage]="emptyMessage()"
+    [data]="pageRows()"
+    [columns]="columns"
+    [totalItems]="total()"
+    [pageSize]="pageSize"
+    [(page)]="page"
+    [actions]="actions"
+    [editLabel]="editLabel"
+    (edit)="edit($event)"
+    [deleteLabel]="deleteLabel"
+    (delete)="remove($event)"
+  />
+
+  @if (adding() || editing()) {
+    <app-equipment-unit-dialog
+      [equipmentId]="current.id"
+      [unit]="editing()"
+      (saved)="reloadUnits()"
+      (closed)="closeUnitDialog()"
+    />
+  }
+  @if (maintaining(); as unit) {
+    <app-equipment-maintenance-dialog
+      [unit]="unit"
+      (saved)="reloadUnits()"
+      (closed)="maintainingId.set(undefined)"
+    />
+  }
+} @else if (loadFailed()) {
+  <p role="alert" class="text-destructive mt-4 text-sm">Impossible de charger le matériel.</p>
+} @else if (!equipment.isLoading()) {
+  <p class="mt-4">Ce matériel n'existe pas.</p>
+}

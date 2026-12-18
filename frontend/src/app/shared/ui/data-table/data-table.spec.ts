@@ -1,7 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { DataTable, DataTableColumn } from './data-table';
+import { provideIcons } from '@ng-icons/core';
+import { lucideWrench } from '@ng-icons/lucide';
+import { DataTable, DataTableAction, DataTableColumn } from './data-table';
 
 type Row = { name: string; age: number; tags?: string[] };
 
@@ -19,6 +21,7 @@ const COLUMNS: DataTableColumn<Row>[] = [
 
 @Component({
   imports: [DataTable],
+  providers: [provideIcons({ lucideWrench })],
   template: `<app-data-table
     caption="Test"
     [data]="rows()"
@@ -31,6 +34,7 @@ const COLUMNS: DataTableColumn<Row>[] = [
     (edit)="edited.set($event)"
     [deleteLabel]="deleteLabel()"
     (delete)="deleted.set($event)"
+    [actions]="actions()"
   />`,
 })
 class Host {
@@ -42,6 +46,7 @@ class Host {
   readonly edited = signal<Row | undefined>(undefined);
   readonly deleteLabel = signal<((row: Row) => string) | undefined>(undefined);
   readonly deleted = signal<Row | undefined>(undefined);
+  readonly actions = signal<DataTableAction<Row>[]>([]);
 }
 
 describe('DataTable', () => {
@@ -173,5 +178,17 @@ describe('DataTable', () => {
     const link = bodyRows()[0].querySelector('td:first-child a') as HTMLAnchorElement;
     expect(link.textContent?.trim()).toBe('Ada Lovelace');
     expect(link.getAttribute('href')).toBe('/users?query=Ada%20Lovelace');
+  });
+
+  it('shows the other buttons of a row and runs them with the row', async () => {
+    const run = vi.fn();
+    host.actions.set([{ icon: 'lucideWrench', label: (row) => `Maintenance de ${row.name}`, run }]);
+    host.rows.set([{ name: 'Ada', age: 36 }]);
+    await fixture.whenStable();
+
+    expect(el().querySelector('th .sr-only')?.textContent).toBe('Actions');
+    el().querySelector<HTMLButtonElement>('button[aria-label="Maintenance de Ada"]')?.click();
+
+    expect(run).toHaveBeenCalledWith({ name: 'Ada', age: 36 });
   });
 });

@@ -5,6 +5,12 @@ import { ActivityMockService } from './activity/activity-mock.service';
 import { CourseService } from './course/course.service';
 import { CourseApiService } from './course/course-api.service';
 import { CourseSqlService } from './course/course-sql.service';
+import { EquipmentService } from './equipment/equipment.service';
+import { EquipmentSqlService } from './equipment/equipment-sql.service';
+import { EquipmentMaintenanceService } from './equipment/equipment-maintenance.service';
+import { EquipmentMaintenanceSqlService } from './equipment/equipment-maintenance-sql.service';
+import { EquipmentUnitService } from './equipment/equipment-unit.service';
+import { EquipmentUnitSqlService } from './equipment/equipment-unit-sql.service';
 import { PaymentService } from './payment/payment.service';
 import { PaymentApiService } from './payment/payment-api.service';
 import { PaymentSqlService } from './payment/payment-sql.service';
@@ -26,6 +32,9 @@ export function provideSqlData(): Provider[] {
     { provide: CourseService, useExisting: CourseSqlService },
     { provide: PaymentService, useExisting: PaymentSqlService },
     { provide: SessionService, useExisting: SessionSqlService },
+    { provide: EquipmentService, useExisting: EquipmentSqlService },
+    { provide: EquipmentUnitService, useExisting: EquipmentUnitSqlService },
+    { provide: EquipmentMaintenanceService, useExisting: EquipmentMaintenanceSqlService },
     { provide: ActivityService, useExisting: ActivityMockService },
     { provide: OnlineSubscriptionService, useExisting: OnlineSubscriptionSqlService },
   ];
@@ -40,6 +49,10 @@ export function provideApiData(): EnvironmentProviders {
     { provide: PaymentService, useExisting: PaymentApiService },
     // No activities endpoint yet: keep the mock until ActivityApiService exists.
     { provide: ActivityService, useExisting: ActivityMockService },
+    // No equipment endpoints yet: keep the browser database until the API services exist.
+    { provide: EquipmentService, useExisting: EquipmentSqlService },
+    { provide: EquipmentUnitService, useExisting: EquipmentUnitSqlService },
+    { provide: EquipmentMaintenanceService, useExisting: EquipmentMaintenanceSqlService },
     // No payment provider nor mail server yet: keep the simulation until the backend exists.
     { provide: OnlineSubscriptionService, useExisting: OnlineSubscriptionSqlService },
   ]);
