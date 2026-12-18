@@ -2,6 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { EnvironmentProviders, makeEnvironmentProviders, Provider } from '@angular/core';
 import { ActivityService } from './activity/activity.service';
 import { ActivityMockService } from './activity/activity-mock.service';
+import { BookingService } from './booking/booking.service';
+import { BookingSqlService } from './booking/booking-sql.service';
 import { CourseService } from './course/course.service';
 import { CourseApiService } from './course/course-api.service';
 import { CourseSqlService } from './course/course-sql.service';
@@ -27,6 +29,7 @@ export function provideSqlData(): Provider[] {
     { provide: PaymentService, useExisting: PaymentSqlService },
     { provide: SessionService, useExisting: SessionSqlService },
     { provide: ActivityService, useExisting: ActivityMockService },
+    { provide: BookingService, useExisting: BookingSqlService },
     { provide: OnlineSubscriptionService, useExisting: OnlineSubscriptionSqlService },
   ];
 }
@@ -40,6 +43,8 @@ export function provideApiData(): EnvironmentProviders {
     { provide: PaymentService, useExisting: PaymentApiService },
     // No activities endpoint yet: keep the mock until ActivityApiService exists.
     { provide: ActivityService, useExisting: ActivityMockService },
+    // No bookings endpoint yet: keep the local database until BookingApiService exists.
+    { provide: BookingService, useExisting: BookingSqlService },
     // No payment provider nor mail server yet: keep the simulation until the backend exists.
     { provide: OnlineSubscriptionService, useExisting: OnlineSubscriptionSqlService },
   ]);

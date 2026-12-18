@@ -1,0 +1,59 @@
+<app-container-header
+  headerTitle="Séances"
+  headerSubTitle="Cliquez sur une séance pour voir sa description et la réserver."
+>
+  <div role="group" aria-label="Affichage des séances" class="bg-muted flex gap-1 rounded-lg p-1">
+    <button
+      hlmBtn
+      variant="ghost"
+      type="button"
+      [class.bg-card]="view() === 'planning'"
+      [class.shadow-sm]="view() === 'planning'"
+      [attr.aria-pressed]="view() === 'planning'"
+      (click)="view.set('planning')"
+    >
+      Planning
+    </button>
+    <button
+      hlmBtn
+      variant="ghost"
+      type="button"
+      [class.bg-card]="view() === 'agenda'"
+      [class.shadow-sm]="view() === 'agenda'"
+      [attr.aria-pressed]="view() === 'agenda'"
+      (click)="view.set('agenda')"
+    >
+      Mon agenda ({{ upcoming().length }})
+    </button>
+  </div>
+</app-container-header>
+
+<div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
+  @if (view() === 'planning') {
+    <section aria-label="Planning des séances">
+      <app-session-calendar />
+    </section>
+  } @else {
+    <section aria-label="Mon agenda">
+      <p class="text-muted-foreground text-sm">Mon agenda : à venir.</p>
+    </section>
+  }
+
+  <aside hlmCard aria-labelledby="my-bookings-title" class="px-4">
+    <h2 id="my-bookings-title" class="text-lg font-semibold">
+      Mes réservations ({{ upcoming().length }})
+    </h2>
+
+    @if (loadFailed()) {
+      <p role="alert" class="text-destructive text-sm">Impossible de charger vos réservations.</p>
+    } @else if (isLoading()) {
+      <p class="text-muted-foreground text-sm">Chargement...</p>
+    } @else {
+      @for (booking of upcoming(); track booking.id) {
+        <app-booking-card [booking]="booking" (cancelled)="cancel(booking)" />
+      } @empty {
+        <p class="text-muted-foreground text-sm">Aucune réservation à venir.</p>
+      }
+    }
+  </aside>
+</div>

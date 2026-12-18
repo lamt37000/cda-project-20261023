@@ -29,6 +29,15 @@ export const MEMBER_ROUTES: Routes = [
         ],
       },
       {
+        path: 'reservations',
+        title: 'Séances · Kinetik',
+        canMatch: [roleGuard(MEMBER_ROLES)],
+        loadComponent: () =>
+          import('../components/member/reservations/reservations/reservations').then(
+            (m) => m.Reservations,
+          ),
+      },
+      {
         path: 'activities-view',
         canMatch: [roleGuard(MEMBER_ROLES)],
         loadComponent: () =>
