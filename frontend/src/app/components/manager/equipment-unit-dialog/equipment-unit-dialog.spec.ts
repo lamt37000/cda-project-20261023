@@ -210,6 +210,18 @@ describe('EquipmentUnitDialog', () => {
     );
   });
 
+  it('refuses a serial number made only of spaces', async () => {
+    const fixture = await createDialog();
+
+    type(field(fixture, 'unit-serial-number'), '    ');
+    await submit(fixture);
+
+    expect(service.update).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('#unit-serial-number-error')?.textContent).toContain(
+      'Le n° de série est obligatoire.',
+    );
+  });
+
   it('tells when the serial number is already used and stays open', async () => {
     service.update.mockRejectedValue(new DuplicateSerialNumberError('BM300-1904-112'));
     const fixture = await createDialog();

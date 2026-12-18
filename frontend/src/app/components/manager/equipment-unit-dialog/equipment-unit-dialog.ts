@@ -11,7 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { form, FormField, maxLength, required, submit, validate } from '@angular/forms/signals';
+import { applyWhen, form, FormField, submit, validate } from '@angular/forms/signals';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import {
   EquipmentStatus,
@@ -25,6 +25,7 @@ import {
   EquipmentUnitService,
 } from '../../../services/data/equipment/equipment-unit.service';
 import { FORM_CONTROLS } from '../../../shared/ui/form-controls';
+import { trimmedText } from '../../../shared/ui/form-validators';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 
 const BROKEN_IN_ROOM_MESSAGE = 'Un exemplaire Hors service ne peut pas être placé dans une salle.';
@@ -147,14 +148,12 @@ export class EquipmentUnitDialog {
         ? { kind: 'brokenInRoom', message: BROKEN_IN_ROOM_MESSAGE }
         : undefined,
     );
-    // Edition: the serial number of the unit.
-    required(path.serialNumber, {
-      when: () => this.isEdit(),
-      message: 'Le n° de série est obligatoire.',
-    });
-    maxLength(path.serialNumber, MAX_LENGTH, {
-      message: `Le n° de série fait ${MAX_LENGTH} caractères maximum.`,
-    });
+    // Edition: the serial number of the unit. Spaces alone are refused, like an empty field.
+    applyWhen(
+      path.serialNumber,
+      () => this.isEdit(),
+      (serialNumber) => trimmedText(serialNumber, MAX_LENGTH, 'Le n° de série'),
+    );
   });
 
   constructor() {

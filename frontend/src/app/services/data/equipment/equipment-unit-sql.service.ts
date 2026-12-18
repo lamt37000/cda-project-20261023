@@ -51,12 +51,12 @@ export class EquipmentUnitSqlService extends EquipmentUnitService {
   }: EquipmentUnitsInput): Promise<void> {
     return this.database.transaction(async () => {
       const added: string[] = [];
-      for (const serialNumber of serialNumbers) {
+      for (const typed of serialNumbers) {
+        const serialNumber = await this.checkSerialNumber(typed);
         // The same number twice in the list is refused like a number already in the database.
         if (added.some((other) => other.toLowerCase() === serialNumber.toLowerCase())) {
           throw new DuplicateSerialNumberError(serialNumber);
         }
-        await this.assertSerialNumberAvailable(serialNumber);
         added.push(serialNumber);
 
         await this.database.run(
@@ -75,10 +75,10 @@ export class EquipmentUnitSqlService extends EquipmentUnitService {
 
   update(
     unitId: number,
-    { serialNumber, purchaseDate, roomId }: EquipmentUnitInput,
+    { serialNumber: typed, purchaseDate, roomId }: EquipmentUnitInput,
   ): Promise<void> {
     return this.database.transaction(async () => {
-      await this.assertSerialNumberAvailable(serialNumber, unitId);
+      const serialNumber = await this.checkSerialNumber(typed, unitId);
       await this.database.run(
         'UPDATE equipment_units SET serial_number = ?, purchase_date = ?, updated_at = ? WHERE id = ?',
         [serialNumber, purchaseDate, new Date().toISOString(), unitId],
@@ -103,13 +103,14 @@ export class EquipmentUnitSqlService extends EquipmentUnitService {
   }
 
   /**
-   * A serial number is unique among all the units, case ignored (`ab-1` = `AB-1`).
-   * `exceptId`: the unit being edited, which may keep its own number.
+   * Returns the serial number without the spaces around it. Rejects when it is empty, and with
+   * `DuplicateSerialNumberError` when another unit uses it (case ignored).
    */
-  private async assertSerialNumberAvailable(
-    serialNumber: string,
-    exceptId: number | null = null,
-  ): Promise<void> {
+  private async checkSerialNumber(typed: string, exceptId: number | null = null): Promise<string> {
+    const serialNumber = typed.trim();
+    if (serialNumber === '') {
+      throw new Error('The serial number is empty');
+    }
     const [used] = await this.database.query<{ id: number }>(
       `SELECT id FROM equipment_units
         WHERE serial_number = ? COLLATE NOCASE AND id IS NOT ? LIMIT 1`,
@@ -118,5 +119,6 @@ export class EquipmentUnitSqlService extends EquipmentUnitService {
     if (used) {
       throw new DuplicateSerialNumberError(serialNumber);
     }
+    return serialNumber;
   }
 }

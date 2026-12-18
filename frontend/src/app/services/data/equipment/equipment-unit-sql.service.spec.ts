@@ -145,6 +145,38 @@ describe('EquipmentUnitSqlService', () => {
     ]);
   });
 
+  it('saves serial numbers without the spaces around them', async () => {
+    await service.createUnits({
+      equipmentId: 6,
+      serialNumbers: ['  BM300-2207-401  '],
+      status: 'GOOD',
+      purchaseDate: null,
+      roomId: null,
+    });
+    await service.update(25, { ...BENCH, serialNumber: ' BM-1 ' });
+
+    const saved = await serialNumbers(6);
+    expect(saved).toContain('BM300-2207-401');
+    expect(saved).toContain('BM-1');
+  });
+
+  it('refuses a serial number made only of spaces', async () => {
+    await expect(service.update(25, { ...BENCH, serialNumber: '   ' })).rejects.toThrow();
+    await expect(
+      service.createUnits({
+        equipmentId: 6,
+        serialNumbers: ['BM300-2207-401', '   '],
+        status: 'GOOD',
+        purchaseDate: null,
+        roomId: null,
+      }),
+    ).rejects.toThrow();
+
+    // Nothing is saved.
+    expect(await serialNumbers(6)).toContain('BM300-1904-112');
+    expect(await serialNumbers(6)).not.toContain('BM300-2207-401');
+  });
+
   it('changes the serial number and purchase date, not the state nor the room', async () => {
     // The broken bench BM300-1905-061 (28): its state changes only with a maintenance.
     await service.update(28, { serialNumber: 'BM-1', purchaseDate: null, roomId: null });
