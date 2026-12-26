@@ -3,7 +3,8 @@ import { ROLE_PRIORITY, SignedInUser, SignInResult } from '../../models/auth.mod
 import { AccessRole } from '../../models/menu.models';
 import { SqlDatabase } from '../data/sql/sql-database';
 import { UserMock } from '../user-mock';
-import { verifyPassword } from './password-hasher';
+import { RegisterForm } from '../../features/auth/models/register.models';
+import { hashPassword, verifyPassword } from './password-hasher';
 
 export const MAX_FAILED_LOGIN_ATTEMPTS = 5;
 export const LOCK_DURATION_MS = 15 * 60 * 1000;
@@ -120,6 +121,57 @@ export class Auth {
     }
   }
 
+  async register(data: RegisterForm): Promise<boolean> {
+    const passwordHash = await hashPassword(data.password);
+    const now = toSqlDate(new Date());
+    const email = data.email.trim();
+    const created = await this.db.transaction(async () => {
+      const taken = await this.db.query('SELECT id FROM persons WHERE LOWER(email) = LOWER(?)', [
+        email,
+      ]);
+      if (taken.length > 0) {
+        return false;
+      }
+      await this.db.run(
+        `INSERT INTO persons (title_id, last_name, first_name, date_of_birth, email, phone, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [
+          Number(data.titleId) || null,
+          data.lastName.trim(),
+          data.firstName.trim(),
+          data.dateOfBirth,
+          email,
+          data.phone || null,
+          now,
+        ],
+      );
+      const personId = await this.lastId();
+      const { line2, line4, postalCode, city, country } = data.address;
+      if (line2 || line4 || postalCode || city) {
+        await this.db.run(
+          `INSERT INTO addresses (person_id, address_type_id, address_line_2, address_line_4,
+             postal_code, city, country)
+           VALUES (?, (SELECT id FROM address_types WHERE code = 'MAIN'), ?, ?, ?, ?, ?)`,
+          [personId, line2, line4, postalCode, city, country],
+        );
+      }
+      await this.db.run(
+        'INSERT INTO users (person_id, password_hash, gdpr_accepted_at, created_at) VALUES (?, ?, ?, ?)',
+        [personId, passwordHash, now, now],
+      );
+      await this.db.run(
+        `INSERT INTO user_security_roles (user_id, security_role_id, assigned_at)
+         SELECT ?, id, ? FROM security_roles WHERE code = 'MEMBER'`,
+        [await this.lastId(), now],
+      );
+      return true;
+    });
+    if (created) {
+      await this.signIn(email, data.password);
+    }
+    return created;
+  }
+
   signOut(): void {
     localStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_KEY);
@@ -128,6 +180,11 @@ export class Auth {
 
   hasAnyRole(roles: readonly AccessRole[]): boolean {
     return this._user()?.roles.some((role) => roles.includes(role)) ?? false;
+  }
+
+  private async lastId(): Promise<number> {
+    const [{ id }] = await this.db.query<{ id: number }>('SELECT last_insert_rowid() AS id');
+    return id;
   }
 
   private open(user: SignedInUser): void {

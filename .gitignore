@@ -4,3 +4,4 @@
 # IDEs and editors
 .idea/
 /identifier.sqlite
+.claude

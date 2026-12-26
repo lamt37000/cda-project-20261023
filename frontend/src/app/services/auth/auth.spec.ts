@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { TestBed } from '@angular/core/testing';
+import { EMPTY_REGISTER_FORM } from '../../features/auth/models/register.models';
 import { SQL_DATABASE_CONFIG, SqlDatabase } from '../data/sql/sql-database';
 import { UserMock } from '../user-mock';
 import { Auth, MAX_FAILED_LOGIN_ATTEMPTS } from './auth';
@@ -45,6 +46,20 @@ describe('Auth', () => {
   });
 
   afterEach(() => vi.unstubAllGlobals());
+
+  it('registers a member and opens the session', async () => {
+    const form = { ...EMPTY_REGISTER_FORM, firstName: 'Lea', lastName: 'Martin' };
+    const data = {
+      ...form,
+      email: 'lea@example.test',
+      dateOfBirth: '1990-05-14',
+      password: PASSWORD,
+    };
+
+    expect(await auth.register(data)).toBe(true);
+    expect(auth.user()?.roles).toEqual(['MEMBER']);
+    expect(await auth.register(data)).toBe(false);
+  });
 
   it('opens the session of a valid account with its roles', async () => {
     const result = await auth.signIn(' Thomas.Petit@mail.fr ', PASSWORD);
