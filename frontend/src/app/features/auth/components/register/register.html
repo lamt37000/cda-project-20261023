@@ -1,0 +1,115 @@
+<app-public-page>
+  <h1 class="text-3xl font-bold text-foreground">Créer mon compte</h1>
+  <p class="mt-2 text-sm text-muted-foreground">Les champs avec * sont obligatoires.</p>
+
+  <form class="mt-6 flex flex-col gap-4" novalidate [formRoot]="registerForm">
+    <div class="flex flex-col gap-2">
+      <label for="title" class="text-sm font-medium">Civilité</label>
+      <select
+        id="title"
+        class="border-input h-9 rounded-md border bg-transparent px-2.5 text-sm"
+        [formField]="registerForm.titleId"
+      >
+        <option value="">Non renseignée</option>
+        @for (title of titles.value(); track title.id) {
+          <option [value]="title.id">{{ title.label }}</option>
+        }
+      </select>
+    </div>
+    <app-input-field
+      inputId="last-name"
+      label="Nom"
+      autocomplete="family-name"
+      [formField]="registerForm.lastName"
+    />
+    <app-input-field
+      inputId="first-name"
+      label="Prénom"
+      autocomplete="given-name"
+      [formField]="registerForm.firstName"
+    />
+    <app-input-field
+      inputId="birth-date"
+      label="Date de naissance"
+      type="date"
+      autocomplete="bday"
+      [formField]="registerForm.dateOfBirth"
+    />
+    <app-input-field
+      inputId="email"
+      label="E-mail"
+      type="email"
+      autocomplete="email"
+      [formField]="registerForm.email"
+    />
+    <app-input-field
+      inputId="phone"
+      label="Téléphone"
+      type="tel"
+      autocomplete="tel"
+      [formField]="registerForm.phone"
+    />
+    <app-input-field
+      inputId="street"
+      label="Adresse"
+      autocomplete="address-line1"
+      [formField]="registerForm.address.line4"
+    />
+    <app-input-field
+      inputId="complement"
+      label="Complément d’adresse"
+      autocomplete="address-line2"
+      [formField]="registerForm.address.line2"
+    />
+    <app-input-field
+      inputId="postal-code"
+      label="Code postal"
+      autocomplete="postal-code"
+      [formField]="registerForm.address.postalCode"
+    />
+    <app-input-field
+      inputId="city"
+      label="Ville"
+      autocomplete="address-level2"
+      [formField]="registerForm.address.city"
+    />
+    <app-input-field
+      inputId="password"
+      label="Mot de passe (8 caractères minimum)"
+      type="password"
+      autocomplete="new-password"
+      [formField]="registerForm.password"
+    />
+    <app-input-field
+      inputId="password-confirmation"
+      label="Confirmer le mot de passe"
+      type="password"
+      autocomplete="new-password"
+      [formField]="registerForm.passwordConfirmation"
+    />
+
+    <label class="flex gap-2 text-sm">
+      <input type="checkbox" [formField]="registerForm.gdprAccepted" />
+      J’accepte que mes données soient utilisées pour gérer mon compte adhérent (RGPD). *
+    </label>
+    @if (registerForm.gdprAccepted().touched() && registerForm.gdprAccepted().invalid()) {
+      <p role="alert" class="text-sm text-destructive">Votre accord est obligatoire.</p>
+    }
+
+    @if (errorMessage()) {
+      <p role="alert" class="text-sm text-destructive">{{ errorMessage() }}</p>
+    }
+
+    <app-save-button
+      label="S’inscrire"
+      type="submit"
+      size="lg"
+      [fullWidth]="true"
+      [loading]="registerForm().submitting()"
+    />
+  </form>
+
+  <p class="mt-4 text-sm">
+    <a routerLink="/sign-in" class="underline">Vous avez déjà un compte ?</a>
+  </p>
+</app-public-page>

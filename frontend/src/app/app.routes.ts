@@ -8,7 +8,6 @@ import {
 } from './guards/role.guard';
 
 export const routes: Routes = [
-  // Vitrine publique : seulement sans session, sinon '' tombe sur l'espace du profil
   {
     path: '',
     pathMatch: 'full',
@@ -16,12 +15,17 @@ export const routes: Routes = [
     canMatch: [anonymousGuard],
     loadComponent: () => import('./components/public/landing/landing').then((m) => m.Landing),
   },
-  // Pages sans mise en page : AVANT les profils, sinon le '**' d'un profil les attrape
   {
     path: 'sign-in',
     title: 'Connexion · Kinetik',
     canMatch: [guestGuard],
     loadComponent: () => import('./components/auth/sign-in/sign-in').then((m) => m.SignIn),
+  },
+  {
+    path: 'register',
+    title: 'Inscription · Kinetik',
+    canMatch: [guestGuard],
+    loadComponent: () => import('./features/auth/components/register/register').then((m) => m.Register),
   },
   {
     path: 'forgot-password',
