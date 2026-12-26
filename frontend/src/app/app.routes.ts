@@ -4,6 +4,7 @@ import {
   guestGuard,
   MEMBER_ROLES,
   roleGuard,
+  signInRequiredGuard,
   STAFF_ROLES,
 } from './guards/role.guard';
 
@@ -30,6 +31,7 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./components/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
   },
+  { path: 'subscriptions', canMatch: [signInRequiredGuard], children: [] },
   // Abonnement en ligne depuis la vitrine, puis lien d'inscription reçu par e-mail
   {
     path: 'subscribe/:subscriptionId',

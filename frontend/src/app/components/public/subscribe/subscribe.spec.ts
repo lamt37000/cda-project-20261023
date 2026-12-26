@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { Subscription } from '../../../models/subscription.models';
 import { OnlineSubscriptionService } from '../../../services/data/online-subscription/online-subscription.service';
 import { SubscriptionService } from '../../../services/data/subscription/subscription.service';
+import { Auth } from '../../../services/auth/auth';
 import { Subscribe } from './subscribe';
 
 const PLAN: Subscription = {
@@ -77,6 +78,19 @@ describe('Subscribe', () => {
     }
     return found;
   }
+
+  it('takes a signed-in member straight to the payment with their e-mail', async () => {
+    TestBed.overrideProvider(Auth, { useValue: { user: () => ({ email: 'jean@mail.fr' }) } });
+    const fixture = await render();
+
+    expect(fixture.nativeElement.querySelector('#subscribe-email')).toBeNull();
+    button(fixture, 'Payer').click();
+    await fixture.whenStable();
+
+    expect(checkout).toHaveBeenCalledWith({ subscriptionId: 1, email: 'jean@mail.fr' });
+    expect(text(fixture)).toContain('Votre abonnement est actif');
+    expect(fixture.nativeElement.querySelector('app-simulated-mailbox')).toBeNull();
+  });
 
   it('shows the chosen plan', async () => {
     const fixture = await render();

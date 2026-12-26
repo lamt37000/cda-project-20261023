@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Route, UrlTree } from '@angular/router';
 import { Auth } from '../services/auth/auth';
-import { anonymousGuard, guestGuard, roleGuard } from './role.guard';
+import { anonymousGuard, guestGuard, roleGuard, signInRequiredGuard } from './role.guard';
 
 describe('role guards', () => {
   let finishCheck: () => void;
@@ -48,6 +48,13 @@ describe('role guards', () => {
     auth.user = () => null;
     finishCheck();
     expect(await run(anonymousGuard)).toBe(true);
+  });
+
+  it('sends a visitor to the sign-in page and lets a signed-in user fall through', async () => {
+    finishCheck();
+    expect(await run(signInRequiredGuard)).toBe(false);
+    auth.user = () => null;
+    expect(String(await run(signInRequiredGuard))).toBe('/sign-in');
   });
 
   it('sends a signed-in user away from the guest pages once the session is checked', async () => {

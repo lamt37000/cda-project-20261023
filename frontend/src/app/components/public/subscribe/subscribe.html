@@ -8,7 +8,13 @@
     <p role="alert" class="mt-6 rounded-lg bg-destructive-light p-3 text-destructive">
       Cette formule n’est pas disponible en ligne.
     </p>
-    <a hlmBtn variant="outline" class="mt-4" routerLink="/" fragment="formules">
+    <a
+      hlmBtn
+      variant="outline"
+      class="mt-4"
+      [routerLink]="user ? '/subscriptions' : '/'"
+      [fragment]="user ? undefined : 'formules'"
+    >
       Voir les formules
     </a>
   } @else {
@@ -114,8 +120,8 @@
         </dl>
         @if (step() !== 'done') {
           <a
-            routerLink="/"
-            fragment="formules"
+            [routerLink]="user ? '/subscriptions' : '/'"
+            [fragment]="user ? undefined : 'formules'"
             class="mt-4 inline-block rounded-sm text-sm text-white/85 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-brand-lime"
           >
             Changer de formule
@@ -277,18 +283,20 @@
                   <dd class="min-w-0 font-medium break-all text-foreground">
                     {{ details().email }}
                   </dd>
-                  <dd>
-                    <button
-                      hlmBtn
-                      variant="ghost"
-                      size="sm"
-                      type="button"
-                      aria-label="Modifier l’adresse e-mail"
-                      (click)="editEmail()"
-                    >
-                      Modifier
-                    </button>
-                  </dd>
+                  @if (!user) {
+                    <dd>
+                      <button
+                        hlmBtn
+                        variant="ghost"
+                        size="sm"
+                        type="button"
+                        aria-label="Modifier l’adresse e-mail"
+                        (click)="editEmail()"
+                      >
+                        Modifier
+                      </button>
+                    </dd>
+                  }
                 </dl>
                 <p class="mt-4 text-sm text-muted-foreground">
                   Sur le site réel, vous saisirez votre carte sur la page du prestataire de
@@ -315,15 +323,21 @@
                       Payer {{ price }}
                     }
                   </button>
-                  <button
-                    hlmBtn
-                    variant="ghost"
-                    type="button"
-                    class="w-full"
-                    (click)="cancelPayment()"
-                  >
-                    Annuler le paiement
-                  </button>
+                  @if (user) {
+                    <a hlmBtn variant="ghost" class="w-full" routerLink="/subscriptions">
+                      Annuler le paiement
+                    </a>
+                  } @else {
+                    <button
+                      hlmBtn
+                      variant="ghost"
+                      type="button"
+                      class="w-full"
+                      (click)="cancelPayment()"
+                    >
+                      Annuler le paiement
+                    </button>
+                  }
                 </div>
                 <p class="sr-only" aria-live="polite">{{ paying() ? 'Paiement en cours…' : '' }}</p>
               </div>
@@ -347,17 +361,22 @@
               >
                 Paiement confirmé
               </h2>
-              <p class="mt-2 text-foreground">
-                Merci ! Un e-mail vient d’être envoyé à
-                <strong class="break-all">{{ done.email }}</strong>.
-              </p>
+              @if (user) {
+                <p class="mt-2 text-foreground">Merci ! Votre abonnement est actif.</p>
+                <a hlmBtn class="mt-6" routerLink="/home">Retour à l’accueil</a>
+              } @else {
+                <p class="mt-2 text-foreground">
+                  Merci ! Un e-mail vient d’être envoyé à
+                  <strong class="break-all">{{ done.email }}</strong>.
+                </p>
 
-              <h3 class="mt-6 font-semibold text-foreground">Et maintenant ?</h3>
-              <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-foreground">
-                <li>Ouvrez l’e-mail reçu.</li>
-                <li>Créez votre compte : nom, prénom, date de naissance, mot de passe.</li>
-                <li>Réservez vos séances depuis votre espace membre.</li>
-              </ol>
+                <h3 class="mt-6 font-semibold text-foreground">Et maintenant ?</h3>
+                <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-foreground">
+                  <li>Ouvrez l’e-mail reçu.</li>
+                  <li>Créez votre compte : nom, prénom, date de naissance, mot de passe.</li>
+                  <li>Réservez vos séances depuis votre espace membre.</li>
+                </ol>
+              }
 
               <dl class="mt-6 rounded-lg bg-muted px-4 py-3 text-sm">
                 <dt class="text-muted-foreground">Référence du paiement</dt>
@@ -366,28 +385,32 @@
                 </dd>
               </dl>
 
-              <div class="mt-6 flex flex-wrap items-center gap-3" aria-live="polite">
-                <button hlmBtn variant="outline" size="sm" type="button" (click)="resend(done)">
-                  Renvoyer l’e-mail
-                </button>
-                @if (resent()) {
-                  <p class="text-sm text-foreground">
-                    Si une inscription est en attente pour cette adresse, un nouveau lien vient
-                    d’être envoyé. Le précédent ne fonctionne plus.
-                  </p>
-                }
-              </div>
-              <p class="mt-3 text-sm text-muted-foreground">
-                Erreur dans l’adresse ? Contactez l’accueil de la salle avec la référence du
-                paiement.
-              </p>
+              @if (!user) {
+                <div class="mt-6 flex flex-wrap items-center gap-3" aria-live="polite">
+                  <button hlmBtn variant="outline" size="sm" type="button" (click)="resend(done)">
+                    Renvoyer l’e-mail
+                  </button>
+                  @if (resent()) {
+                    <p class="text-sm text-foreground">
+                      Si une inscription est en attente pour cette adresse, un nouveau lien vient
+                      d’être envoyé. Le précédent ne fonctionne plus.
+                    </p>
+                  }
+                </div>
+                <p class="mt-3 text-sm text-muted-foreground">
+                  Erreur dans l’adresse ? Contactez l’accueil de la salle avec la référence du
+                  paiement.
+                </p>
+              }
             </section>
 
-            <app-simulated-mailbox
-              class="mt-8"
-              [email]="done.simulatedEmail"
-              [address]="done.email"
-            />
+            @if (!user) {
+              <app-simulated-mailbox
+                class="mt-8"
+                [email]="done.simulatedEmail"
+                [address]="done.email"
+              />
+            }
           }
         }
       </div>

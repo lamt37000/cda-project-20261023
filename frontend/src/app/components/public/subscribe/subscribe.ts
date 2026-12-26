@@ -25,6 +25,7 @@ import {
 } from '../../../models/subscription.models';
 import { OnlineSubscriptionService } from '../../../services/data/online-subscription/online-subscription.service';
 import { SubscriptionService } from '../../../services/data/subscription/subscription.service';
+import { Auth } from '../../../services/auth/auth';
 import { SaveButton } from '../../../shared/ui/button/save-button/save-button';
 import { InputField } from '../../../shared/ui/input-field/input-field';
 import { PublicPage } from '../public-page/public-page';
@@ -121,11 +122,16 @@ export class Subscribe {
       : null;
   });
 
-  protected readonly steps = STEPS;
+  protected readonly user = inject(Auth).user();
+  protected readonly steps = this.user ? STEPS.slice(1) : STEPS;
   protected readonly stepBadge = STEP_BADGE;
   protected readonly noticeClass = NOTICE_CLASS;
 
-  protected readonly details = signal({ email: '', adult: false, terms: false });
+  protected readonly details = signal({
+    email: this.user?.email ?? '',
+    adult: false,
+    terms: false,
+  });
   protected readonly subscribeForm = form(this.details, (path) => {
     required(path.email, { message: 'Saisissez votre adresse e-mail.' });
     email(path.email, { message: 'Saisissez une adresse e-mail valide.' });
@@ -144,7 +150,7 @@ export class Subscribe {
     );
   });
 
-  protected readonly step = signal<Step>('form');
+  protected readonly step = signal<Step>(this.user ? 'payment' : 'form');
   protected readonly notice = signal<Notice | null>(null);
   protected readonly paying = signal(false);
   protected readonly result = signal<CheckoutResult | null>(null);

@@ -1,5 +1,6 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Auth } from '../../../services/auth/auth';
 import { LogoKinetik } from '../../../shared/logo-kinetik/logo-kinetik';
 
 /** Full class strings, so that Tailwind finds them in the source. */
@@ -22,8 +23,8 @@ const WIDTHS = {
         <app-logo-kinetik />
       </a>
       <a
-        routerLink="/"
-        fragment="formules"
+        [routerLink]="user() ? '/subscriptions' : '/'"
+        [fragment]="user() ? undefined : 'formules'"
         class="-my-2 rounded-sm py-2 text-sm font-medium text-white/80 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-brand-lime"
       >
         Voir les formules
@@ -42,4 +43,5 @@ export class PublicPage {
   readonly width = input<keyof typeof WIDTHS>('narrow');
 
   protected readonly widths = WIDTHS;
+  protected readonly user = inject(Auth).user;
 }
