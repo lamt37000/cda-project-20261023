@@ -13,14 +13,27 @@
       aria-label="Formules d’abonnement"
     >
       @for (plan of offers(); track plan.id) {
-        @let featured = plan.id === bestValueId();
-        <li [class]="featured ? card.featured : card.regular">
+        @let featured = plan.id === featuredId();
+        @let active = plan.id === currentId();
+        <li [class]="active ? card.current : featured ? card.featured : card.regular">
           <h3 class="text-lg font-semibold">{{ plan.name }}</h3>
+          @if (member()) {
+            <p class="text-sm" [class]="featured ? 'text-white/75' : 'text-muted-foreground'">
+              Code : {{ plan.code }}
+            </p>
+          }
           @if (featured) {
             <p
               class="absolute -top-3 left-6 rounded-full bg-brand-lime px-3 py-1 text-xs font-semibold tracking-wide text-brand-night uppercase"
             >
-              Meilleur prix au mois
+              {{ current() ? 'Conseillé pour vous' : 'Meilleur prix au mois' }}
+            </p>
+          }
+          @if (active) {
+            <p
+              class="absolute -top-3 left-6 rounded-full bg-success px-3 py-1 text-xs font-semibold tracking-wide text-white uppercase"
+            >
+              Votre formule actuelle
             </p>
           }
           <!-- Same height on every card from md, with or without the price per month and the saving, so the
@@ -107,15 +120,21 @@
             </li>
           </ul>
           <div class="mt-auto pt-8">
-            @if (featured) {
+            @if (active) {
+              <p class="rounded-md bg-success-light p-3 text-center font-semibold text-success">
+                Actif jusqu’au {{ current()!.endDate | date: 'd MMMM y' }}
+              </p>
+            } @else if (featured) {
               <a
                 hlmBtn
                 size="lg"
                 class="h-12 w-full text-base font-semibold hover:bg-brand-lime-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-brand-lime"
                 [routerLink]="['/subscribe', plan.id]"
-                [attr.aria-label]="'S’abonner à la formule ' + plan.name"
+                [attr.aria-label]="
+                  (current() ? 'Passer à la formule ' : 'S’abonner à la formule ') + plan.name
+                "
               >
-                S’abonner
+                {{ current() ? 'Passer à cette formule' : 'S’abonner' }}
               </a>
             } @else {
               <a
@@ -136,7 +155,9 @@
   }
 </div>
 
-<p class="mt-10 text-center text-sm text-muted-foreground">
-  Paiement en ligne avec votre seul e-mail : vous créez votre compte ensuite. Vous pouvez aussi vous
-  abonner à l’accueil de la salle.
-</p>
+@if (!member()) {
+  <p class="mt-10 text-center text-sm text-muted-foreground">
+    Paiement en ligne avec votre seul e-mail : vous créez votre compte ensuite. Vous pouvez aussi
+    vous abonner à l’accueil de la salle.
+  </p>
+}

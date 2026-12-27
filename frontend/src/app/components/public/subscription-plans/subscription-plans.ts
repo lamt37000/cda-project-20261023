@@ -1,10 +1,11 @@
-import { CurrencyPipe, PercentPipe } from '@angular/common';
-import { Component, computed, inject, resource } from '@angular/core';
+import { CurrencyPipe, DatePipe, PercentPipe } from '@angular/common';
+import { Component, computed, inject, input, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { PlanOffer, priceDigits, savingOf, toPlanOffer } from '../../../models/subscription.models';
+import { UserSubscription } from '../../../models/user-list.models';
 import { SubscriptionService } from '../../../services/data/subscription/subscription.service';
 
 /** Enough for every plan offered: the gym has a handful of them. */
@@ -15,6 +16,8 @@ const CARD = {
   regular: 'relative flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm md:p-8',
   featured:
     'relative flex flex-col rounded-2xl bg-brand-night p-6 text-white shadow-xl ring-2 ring-brand-lime md:p-8 lg:-my-4 lg:py-12',
+  current:
+    'relative flex flex-col rounded-2xl border-2 border-success bg-card p-6 shadow-md md:p-8',
 } as const;
 
 /**
@@ -24,13 +27,16 @@ const CARD = {
  */
 @Component({
   selector: 'app-subscription-plans',
-  imports: [CurrencyPipe, PercentPipe, RouterLink, HlmButton, NgIcon],
+  imports: [CurrencyPipe, DatePipe, PercentPipe, RouterLink, HlmButton, NgIcon],
   providers: [provideIcons({ lucideCheck })],
   templateUrl: './subscription-plans.html',
   host: { class: 'block' },
 })
 export class SubscriptionPlans {
   private readonly subscriptionService = inject(SubscriptionService);
+
+  readonly member = input(false);
+  readonly subscriptions = input<UserSubscription[]>([]);
 
   protected readonly card = CARD;
 
@@ -55,5 +61,27 @@ export class SubscriptionPlans {
     return first && second && first.monthlyPrice < second.monthlyPrice ? first.id : null;
   });
 
+  protected readonly current = computed(
+    () => [...this.subscriptions()].sort((a, b) => days(b) - days(a))[0],
+  );
+
+  protected readonly currentId = computed(
+    () => this.offers().find((offer) => offer.name === this.current()?.name)?.id,
+  );
+
+  protected readonly featuredId = computed(() => {
+    const current = this.current();
+    if (!current) {
+      return this.bestValueId();
+    }
+    return this.offers()
+      .filter((offer) => offer.durationDays > days(current) && this.savings().get(offer.id))
+      .sort((a, b) => a.monthlyPrice - b.monthlyPrice)[0]?.id;
+  });
+
   protected readonly digits = priceDigits;
+}
+
+function days({ startDate, endDate }: UserSubscription): number {
+  return (Date.parse(endDate) - Date.parse(startDate)) / 86_400_000;
 }

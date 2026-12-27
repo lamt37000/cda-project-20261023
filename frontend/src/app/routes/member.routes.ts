@@ -29,6 +29,14 @@ export const MEMBER_ROUTES: Routes = [
         ],
       },
       {
+        path: 'subscriptions',
+        canMatch: [roleGuard(MEMBER_ROLES)],
+        loadComponent: () =>
+          import('../components/member/subscriptions/subscriptions').then(
+            (m) => m.MemberSubscriptions,
+          ),
+      },
+      {
         path: 'activities-view',
         canMatch: [roleGuard(MEMBER_ROLES)],
         loadComponent: () =>

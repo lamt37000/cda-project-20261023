@@ -139,6 +139,16 @@ describe('SubscriptionPlans', () => {
     expect(fixture.nativeElement.textContent).not.toContain('sécurisé');
   });
 
+  it('shows the codes and keeps the subscribe links for a member', async () => {
+    const fixture = await render();
+    fixture.componentRef.setInput('member', true);
+    await fixture.whenStable();
+
+    expect(cards(fixture)[0]).toContain('Code : ABO-Mois');
+    expect(fixture.nativeElement.querySelectorAll('li a')).toHaveLength(2);
+    expect(fixture.nativeElement.textContent).not.toContain('Paiement en ligne');
+  });
+
   it('says when no plan is offered', async () => {
     search.mockResolvedValue({ items: [], total: 0 });
 

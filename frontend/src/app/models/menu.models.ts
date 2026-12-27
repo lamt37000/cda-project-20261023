@@ -11,7 +11,7 @@ export const MENU_ENTRIES: readonly MenuEntry[] = [
   { label: 'Accueil', icon: 'lucideHome', link: '/home', accessRoles: ['MEMBER'] },
   { label: 'Séances', icon: 'lucideCalendarCheck', link: '/reservations', accessRoles: ['MEMBER'] },
   { label: 'Suivi', icon: 'lucideActivity', link: '/activities-view', accessRoles: ['MEMBER'] },
-  { label: 'formules', icon: 'lucideCreditCard', link: '/subscriptions', accessRoles: ['MEMBER'] },
+  { label: 'Formules', icon: 'lucideCreditCard', link: '/subscriptions', accessRoles: ['MEMBER'] },
   {
     label: 'Tableau de bord',
     icon: 'lucideLayoutDashboard',

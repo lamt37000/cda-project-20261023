@@ -37,3 +37,10 @@ export const guestGuard: CanMatchFn = async () => {
   await auth.ready;
   return auth.user() ? router.parseUrl('/') : true;
 };
+
+export const signInRequiredGuard: CanMatchFn = async () => {
+  const auth = inject(Auth);
+  const router = inject(Router);
+  await auth.ready;
+  return auth.user() ? false : router.parseUrl('/sign-in');
+};
