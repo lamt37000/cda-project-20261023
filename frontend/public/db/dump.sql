@@ -259,6 +259,7 @@ CREATE TABLE session_history (
   duration INTEGER NOT NULL,
   heart_rate INTEGER DEFAULT NULL,
   calories_burned INTEGER DEFAULT NULL,
+  effort INTEGER NOT NULL,
   created_at datetime NOT NULL,
   CONSTRAINT fk_session_history_equipment FOREIGN KEY (equipment_id) REFERENCES equipment (id),
   CONSTRAINT fk_session_history_person FOREIGN KEY (person_id) REFERENCES persons (id),
@@ -667,17 +668,16 @@ INSERT INTO bookings (id, person_id, session_id, status_id, cancellation_date, c
   (9, 5, 15, 4, '2026-11-06 09:00:00', '2026-11-02 14:00:00');
 
 -- One equipment per row: when a mock activity used several, the first one is kept.
--- The mock "effort" and "title" have no column in the schema.
-INSERT INTO session_history (id, person_id, session_id, equipment_id, activity_date, duration, heart_rate, calories_burned, created_at) VALUES
-  (1, 1, 1, 3, '2026-10-30 09:00:00', 60, NULL, NULL, '2026-10-30 10:00:00'),
-  (2, 1, NULL, 1, '2026-10-29 18:00:00', 45, NULL, NULL, '2026-10-29 18:45:00'),
-  (3, 1, NULL, 2, '2026-10-27 18:00:00', 45, NULL, NULL, '2026-10-27 18:45:00'),
-  (4, 1, 3, 5, '2026-10-30 17:00:00', 60, NULL, NULL, '2026-10-30 18:00:00'),
-  (5, 1, NULL, 4, '2026-10-23 18:00:00', 45, NULL, NULL, '2026-10-23 18:45:00'),
-  (6, 1, NULL, 3, '2026-10-21 18:00:00', 60, NULL, NULL, '2026-10-21 19:00:00'),
-  (7, 1, NULL, NULL, '2026-10-19 18:00:00', 45, NULL, NULL, '2026-10-19 18:45:00'),
-  (8, 1, NULL, 2, '2026-10-16 18:00:00', 60, NULL, NULL, '2026-10-16 19:00:00'),
-  (9, 1, NULL, NULL, '2026-10-14 18:00:00', 30, NULL, NULL, '2026-10-14 18:30:00');
+INSERT INTO session_history (id, person_id, session_id, equipment_id, activity_date, duration, heart_rate, calories_burned, effort, created_at) VALUES
+  (1, 1, 1, 3, '2026-10-30 09:00:00', 60, NULL, NULL, 4, '2026-10-30 10:00:00'),
+  (2, 1, NULL, 1, '2026-10-29 18:00:00', 45, NULL, NULL, 3, '2026-10-29 18:45:00'),
+  (3, 1, NULL, 2, '2026-10-27 18:00:00', 45, NULL, NULL, 3, '2026-10-27 18:45:00'),
+  (4, 1, 3, 5, '2026-10-30 17:00:00', 60, NULL, NULL, 2, '2026-10-30 18:00:00'),
+  (5, 1, NULL, 4, '2026-10-23 18:00:00', 45, NULL, NULL, 4, '2026-10-23 18:45:00'),
+  (6, 1, NULL, 3, '2026-10-21 18:00:00', 60, NULL, NULL, 5, '2026-10-21 19:00:00'),
+  (7, 1, NULL, NULL, '2026-10-19 18:00:00', 45, NULL, NULL, 3, '2026-10-19 18:45:00'),
+  (8, 1, NULL, 2, '2026-10-16 18:00:00', 60, NULL, NULL, 4, '2026-10-16 19:00:00'),
+  (9, 1, NULL, NULL, '2026-10-14 18:00:00', 30, NULL, NULL, 2, '2026-10-14 18:30:00');
 
 -- Totals follow the mock history above (9 activities, 450 minutes); calories and heart rate are invented.
 INSERT INTO analysis_results (id, person_id, period_start, period_end, activity_count, total_duration, total_calories, average_heart_rate, goal_label, goal_unit, goal_target, goal_weekly_actual, progress_percent, trend, recommendations, created_at) VALUES

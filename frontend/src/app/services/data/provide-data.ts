@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { EnvironmentProviders, makeEnvironmentProviders, Provider } from '@angular/core';
 import { ActivityService } from './activity/activity.service';
-import { ActivityMockService } from './activity/activity-mock.service';
+import { ActivitySqlService } from './activity/activity-sql.service';
 import { CourseService } from './course/course.service';
 import { CourseApiService } from './course/course-api.service';
 import { CourseSqlService } from './course/course-sql.service';
@@ -35,7 +35,7 @@ export function provideSqlData(): Provider[] {
     { provide: EquipmentService, useExisting: EquipmentSqlService },
     { provide: EquipmentUnitService, useExisting: EquipmentUnitSqlService },
     { provide: EquipmentMaintenanceService, useExisting: EquipmentMaintenanceSqlService },
-    { provide: ActivityService, useExisting: ActivityMockService },
+    { provide: ActivityService, useExisting: ActivitySqlService },
     { provide: OnlineSubscriptionService, useExisting: OnlineSubscriptionSqlService },
   ];
 }
@@ -47,8 +47,8 @@ export function provideApiData(): EnvironmentProviders {
     { provide: SubscriptionService, useExisting: SubscriptionApiService },
     { provide: CourseService, useExisting: CourseApiService },
     { provide: PaymentService, useExisting: PaymentApiService },
-    // No activities endpoint yet: keep the mock until ActivityApiService exists.
-    { provide: ActivityService, useExisting: ActivityMockService },
+    // No activities endpoint yet: keep the browser database until ActivityApiService exists.
+    { provide: ActivityService, useExisting: ActivitySqlService },
     // No equipment endpoints yet: keep the browser database until the API services exist.
     { provide: EquipmentService, useExisting: EquipmentSqlService },
     { provide: EquipmentUnitService, useExisting: EquipmentUnitSqlService },

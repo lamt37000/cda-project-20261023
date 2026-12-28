@@ -1,9 +1,7 @@
-import { Activity } from '../../../models/activity.models';
-import { CrudService } from '../crud.service';
+import { Activity, ActivityFormOptions, ActivityInput } from '../../../models/activity.models';
 
-type ActivityOperations = Pick<CrudService<Activity>, 'getAll'>;
-
-export abstract class ActivityService implements ActivityOperations {
-  abstract getAll(): Promise<Activity[]>;
+export abstract class ActivityService {
   abstract getByPersonId(personId: number): Promise<Activity[]>;
+  abstract getFormOptions(personId: number): Promise<ActivityFormOptions>;
+  abstract create(data: ActivityInput): Promise<void>;
 }

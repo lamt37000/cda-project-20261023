@@ -9,7 +9,16 @@ export type Activity = {
   date: string;
   durationMinutes: number;
   effort: number;
-  equipmentIds: number[];
+  equipmentId: number | null;
+  heartRate: number | null;
+  caloriesBurned: number | null;
+};
+
+export type ActivityInput = Omit<Activity, 'id' | 'kind' | 'title'>;
+
+export type ActivityFormOptions = {
+  sessions: { id: number; title: string; start: string; durationMinutes: number }[];
+  equipment: { id: number; name: string }[];
 };
 
 export type ActivitySummary = {
