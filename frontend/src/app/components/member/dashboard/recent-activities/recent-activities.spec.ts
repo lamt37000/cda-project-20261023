@@ -1,5 +1,7 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Auth } from '../../../../services/auth/auth';
+import { ActivityService } from '../../../../services/data/activity/activity.service';
 import { RecentActivities } from './recent-activities';
 
 describe('RecentActivities', () => {
@@ -8,7 +10,13 @@ describe('RecentActivities', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RecentActivities],
-      providers: [provideRouter([])],
+      providers: [
+        {
+          provide: ActivityService,
+          useValue: { getFormOptions: async () => ({ sessions: [], equipment: [] }) },
+        },
+        { provide: Auth, useValue: { user: signal({ personId: 4 }) } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RecentActivities);
@@ -25,12 +33,21 @@ describe('RecentActivities', () => {
     expect(items[0].textContent).toContain('lun. 2 nov. · 60 min');
   });
 
-  it('shows an empty state and keeps the record link', async () => {
+  it('shows an empty state and opens then closes the dialog', async () => {
     fixture.componentRef.setInput('rows', []);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
 
     expect(element.textContent).toContain('Aucune activité enregistrée.');
-    expect(element.querySelector('a')?.textContent).toContain('Enregistrer une activité');
+
+    HTMLDialogElement.prototype.showModal = vi.fn();
+    element.querySelector('button')!.click();
+    await fixture.whenStable();
+    const dialog = element.querySelector('dialog')!;
+    expect(dialog.textContent).toContain('Enregistrer une activité');
+
+    dialog.dispatchEvent(new Event('close'));
+    await fixture.whenStable();
+    expect(element.querySelector('dialog')).toBeNull();
   });
 });

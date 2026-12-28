@@ -1,0 +1,120 @@
+<dialog
+  #dialog
+  class="bg-card m-auto max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl p-6 shadow-xl backdrop:bg-black/50"
+  aria-labelledby="activity-dialog-title"
+  (close)="closed.emit()"
+>
+  <h2 id="activity-dialog-title" class="mb-4 text-xl font-bold">Enregistrer une activité</h2>
+
+  <form novalidate class="flex flex-col gap-4" (submit)="save($event)">
+    <div class="flex flex-col gap-2">
+      <label hlmLabel for="activity-session">Activité</label>
+      <select
+        id="activity-session"
+        class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
+        [formField]="activityForm.sessionId"
+        (change)="fillFromSession()"
+      >
+        <option value="">Entraînement libre</option>
+        @for (session of sessions(); track session.id) {
+          <option [value]="session.id">
+            {{ session.title }} · {{ session.start | date: 'EEE d MMM · HH:mm' }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="grid items-start gap-4 sm:grid-cols-2">
+      @if (!model().sessionId) {
+        <app-input-field
+          inputId="activity-date"
+          label="Date"
+          type="date"
+          [formField]="activityForm.date"
+        />
+      }
+
+      @for (item of numberFields; track item.id) {
+        @let state = item.field();
+        @let invalid = state.invalid() && state.touched();
+        <div class="flex flex-col gap-2">
+          <label hlmLabel [for]="item.id">
+            {{ item.label }}
+            @if (item.required) {
+              <span aria-hidden="true">*</span>
+            }
+          </label>
+          <input
+            hlmInput
+            type="number"
+            [id]="item.id"
+            [formField]="item.field"
+            [forceInvalid]="invalid"
+            [attr.aria-describedby]="invalid ? item.id + '-error' : null"
+          />
+          @if (invalid) {
+            <p [id]="item.id + '-error'" role="alert" class="text-destructive text-sm">
+              {{ state.errors()[0].message }}
+            </p>
+          }
+        </div>
+      }
+
+      @let effort = activityForm.effort();
+      @let effortInvalid = effort.invalid() && effort.touched();
+      <div class="flex flex-col gap-2">
+        <label hlmLabel for="activity-effort">Ressenti <span aria-hidden="true">*</span></label>
+        <select
+          id="activity-effort"
+          class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
+          [formField]="activityForm.effort"
+          [attr.aria-invalid]="effortInvalid"
+          [attr.aria-describedby]="effortInvalid ? 'activity-effort-error' : null"
+        >
+          <option value="">Choisir</option>
+          @for (label of efforts; track label) {
+            <option [value]="$index + 1">{{ $index + 1 }} / 5 · {{ label }}</option>
+          }
+        </select>
+        @if (effortInvalid) {
+          <p id="activity-effort-error" role="alert" class="text-destructive text-sm">
+            {{ effort.errors()[0].message }}
+          </p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label hlmLabel for="activity-equipment">Matériel</label>
+        <select
+          id="activity-equipment"
+          class="border-input h-9 w-full rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
+          [formField]="activityForm.equipmentId"
+        >
+          <option value="">Aucun</option>
+          @for (item of equipment(); track item.id) {
+            <option [value]="item.id">{{ item.name }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (optionsFailed()) {
+      <p role="alert" class="text-destructive text-sm">
+        Impossible de charger vos séances et le matériel.
+      </p>
+    }
+    @if (error()) {
+      <p role="alert" class="text-destructive text-sm">{{ error() }}</p>
+    }
+
+    <div class="mt-2 grid grid-cols-2 gap-2">
+      <app-cancel-button [fullWidth]="true" (clicked)="close()" />
+      <app-save-button
+        type="submit"
+        label="Enregistrer"
+        [fullWidth]="true"
+        [loading]="activityForm().submitting()"
+      />
+    </div>
+  </form>
+</dialog>

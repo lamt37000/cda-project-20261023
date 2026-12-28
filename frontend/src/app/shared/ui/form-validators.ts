@@ -34,3 +34,12 @@ export function wholeNumber(
       : { kind: 'integer', message: `${label} doit être un nombre entier.` },
   );
 }
+
+export function optionalWholeNumber(path: SchemaPath<number | null>, label: string): void {
+  validate(path, ({ value }) => {
+    const number = value();
+    return number === null || (Number.isInteger(number) && number >= 0)
+      ? undefined
+      : { kind: 'integer', message: `${label} : saisissez un nombre entier positif.` };
+  });
+}

@@ -1,13 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, input, signal } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
+import { ActivityDialog } from '../../activities-view/activity-dialog/activity-dialog';
 import { ActivityRow } from '../member-dashboard.models';
 
-/** "Activité récente" list with the link to record a new activity. */
+/** "Activité récente" list with the button to record a new activity. */
 @Component({
-  imports: [DatePipe, RouterLink, HlmButtonImports, HlmCardImports],
+  imports: [ActivityDialog, DatePipe, HlmButtonImports, HlmCardImports],
   selector: 'app-recent-activities',
   host: { class: 'block' },
   template: `
@@ -32,13 +32,23 @@ import { ActivityRow } from '../member-dashboard.models';
         }
       </div>
       <div hlmCardFooter>
-        <a hlmBtn routerLink="/activities-view" class="h-11 w-full text-[15px] font-semibold"
-          >Enregistrer une activité</a
+        <button
+          hlmBtn
+          type="button"
+          class="h-11 w-full text-[15px] font-semibold"
+          (click)="adding.set(true)"
         >
+          Enregistrer une activité
+        </button>
       </div>
     </section>
+
+    @if (adding()) {
+      <app-activity-dialog (closed)="adding.set(false)" />
+    }
   `,
 })
 export class RecentActivities {
   readonly rows = input.required<readonly ActivityRow[]>();
+  protected readonly adding = signal(false);
 }

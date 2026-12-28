@@ -1,7 +1,10 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Activity } from '../../../../models/activity.models';
-import { CURRENT_MEMBER_ID } from '../../../../models/person.models';
+import { Auth } from '../../../../services/auth/auth';
 import { ActivityService } from '../../../../services/data/activity/activity.service';
+import { ActivityDialog } from '../activity-dialog/activity-dialog';
 import { PageActivitiesView } from './page-activities-view';
 
 const ACTIVITIES: Activity[] = [
@@ -14,7 +17,9 @@ const ACTIVITIES: Activity[] = [
     date: '2026-10-27',
     durationMinutes: 60,
     effort: 2,
-    equipmentIds: [],
+    equipmentId: null,
+    heartRate: null,
+    caloriesBurned: null,
   },
   {
     id: 2,
@@ -25,7 +30,9 @@ const ACTIVITIES: Activity[] = [
     date: '2026-10-30',
     durationMinutes: 45,
     effort: 4,
-    equipmentIds: [],
+    equipmentId: null,
+    heartRate: null,
+    caloriesBurned: null,
   },
 ];
 
@@ -40,7 +47,16 @@ describe('PageActivitiesView', () => {
 
     await TestBed.configureTestingModule({
       imports: [PageActivitiesView],
-      providers: [{ provide: ActivityService, useValue: { getByPersonId } }],
+      providers: [
+        {
+          provide: ActivityService,
+          useValue: {
+            getByPersonId,
+            getFormOptions: async () => ({ sessions: [], equipment: [] }),
+          },
+        },
+        { provide: Auth, useValue: { user: signal({ personId: 4 }) } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PageActivitiesView);
@@ -66,7 +82,7 @@ describe('PageActivitiesView', () => {
   });
 
   it('should display the activities from the service, latest first', () => {
-    expect(getByPersonId).toHaveBeenCalledWith(CURRENT_MEMBER_ID);
+    expect(getByPersonId).toHaveBeenCalledWith(4);
     const rows = element.querySelectorAll('app-data-table tbody tr');
     expect(rows.length).toBe(2);
     expect(rows[0].textContent).toContain('Cross training');
@@ -82,6 +98,18 @@ describe('PageActivitiesView', () => {
     expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
       'Impossible de charger les activités',
     );
+  });
+
+  it('should open the dialog, then reload the activities once saved', async () => {
+    HTMLDialogElement.prototype.showModal = vi.fn();
+    element.querySelector<HTMLButtonElement>('app-container-header button')!.click();
+    await fixture.whenStable();
+
+    const dialog = fixture.debugElement.query(By.directive(ActivityDialog));
+    dialog.componentInstance.saved.emit();
+    await fixture.whenStable();
+
+    expect(getByPersonId).toHaveBeenCalledTimes(2);
   });
 
   it('should display the goal card in the sidebar', () => {

@@ -2,6 +2,7 @@
   headerTitle="Mon suivi"
   [headerSubTitle]="data.subtitle()"
   headerButtonLabel="+ Enregistrer une activité"
+  (headerButtonClick)="adding.set(true)"
 />
 
 <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
@@ -23,9 +24,11 @@
       }
       <app-data-table
         caption="Historique de mes activités"
-        [data]="rows()"
+        [data]="pageRows()"
         [columns]="data.columns"
         [totalItems]="rows().length"
+        [pageSize]="pageSize"
+        [(page)]="page"
         [emptyMessage]="emptyMessage()"
       />
     </section>
@@ -39,3 +42,7 @@
     />
   </aside>
 </div>
+
+@if (adding()) {
+  <app-activity-dialog (saved)="onSaved()" (closed)="adding.set(false)" />
+}
