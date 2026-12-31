@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -9,6 +9,7 @@ import {
 } from '../../../models/equipment.models';
 import { Page } from '../../../models/page.models';
 import { API_BASE_URL } from '../api/api-config';
+import { throwOnConflict } from '../api/api-error.interceptor';
 import {
   DuplicateEquipmentCodeError,
   EquipmentInUseError,
@@ -28,45 +29,22 @@ export class EquipmentApiService extends EquipmentService {
     return firstValueFrom(this.http.get<Page<EquipmentListItem>>(this.url, { params }));
   }
 
-  async getById(id: number): Promise<Equipment | undefined> {
-    try {
-      return await firstValueFrom(this.http.get<Equipment>(`${this.url}/${id}`));
-    } catch (error) {
-      if (error instanceof HttpErrorResponse && error.status === 404) {
-        return undefined;
-      }
-      throw error;
-    }
+  getById(id: number): Promise<Equipment> {
+    return firstValueFrom(this.http.get<Equipment>(`${this.url}/${id}`));
   }
 
-  async create(data: EquipmentInput): Promise<Equipment> {
-    try {
-      return await firstValueFrom(this.http.post<Equipment>(this.url, data));
-    } catch (error) {
-      throw toEquipmentError(error, () => new DuplicateEquipmentCodeError(data.code));
-    }
+  create(data: EquipmentInput): Promise<Equipment> {
+    const context = throwOnConflict(new DuplicateEquipmentCodeError(data.code));
+    return firstValueFrom(this.http.post<Equipment>(this.url, data, { context }));
   }
 
-  async update(id: number, data: EquipmentInput): Promise<Equipment> {
-    try {
-      return await firstValueFrom(this.http.patch<Equipment>(`${this.url}/${id}`, data));
-    } catch (error) {
-      throw toEquipmentError(error, () => new DuplicateEquipmentCodeError(data.code));
-    }
+  update(id: number, data: EquipmentInput): Promise<Equipment> {
+    const context = throwOnConflict(new DuplicateEquipmentCodeError(data.code));
+    return firstValueFrom(this.http.patch<Equipment>(`${this.url}/${id}`, data, { context }));
   }
 
-  async delete(id: number): Promise<void> {
-    try {
-      await firstValueFrom(this.http.delete<void>(`${this.url}/${id}`));
-    } catch (error) {
-      throw toEquipmentError(error, () => new EquipmentInUseError(id));
-    }
+  delete(id: number): Promise<void> {
+    const context = throwOnConflict(new EquipmentInUseError(id));
+    return firstValueFrom(this.http.delete<void>(`${this.url}/${id}`, { context }));
   }
-}
-
-function toEquipmentError(error: unknown, conflictError: () => Error): unknown {
-  if (error instanceof HttpErrorResponse && error.status === 409) {
-    return conflictError();
-  }
-  return error;
 }

@@ -1,7 +1,8 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { EquipmentInput } from '../../../models/equipment.models';
+import { apiErrorInterceptor } from '../api/api-error.interceptor';
 import { EquipmentApiService } from './equipment-api.service';
 import { DuplicateEquipmentCodeError, EquipmentInUseError } from './equipment.service';
 
@@ -20,7 +21,10 @@ describe('EquipmentApiService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(withInterceptors([apiErrorInterceptor])),
+        provideHttpClientTesting(),
+      ],
     });
     service = TestBed.inject(EquipmentApiService);
     http = TestBed.inject(HttpTestingController);
@@ -38,12 +42,12 @@ describe('EquipmentApiService', () => {
     expect(await result).toEqual({ items: [], total: 0 });
   });
 
-  it('resolves undefined on a 404', async () => {
-    const result = service.getById(99);
+  it('gets one equipment with GET', async () => {
+    const result = service.getById(1);
 
-    http.expectOne('/api/equipment/99').flush(null, { status: 404, statusText: 'Not Found' });
+    http.expectOne({ method: 'GET', url: '/api/equipment/1' }).flush({ id: 1, ...INPUT });
 
-    expect(await result).toBeUndefined();
+    expect(await result).toEqual({ id: 1, ...INPUT });
   });
 
   it('creates with POST', async () => {
