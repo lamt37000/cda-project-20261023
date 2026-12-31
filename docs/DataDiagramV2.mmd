@@ -81,11 +81,20 @@ erDiagram
         TEXT description "À définir"
         VARCHAR(50) reference "À définir"
         JSON tags "À définir"
-        INT equipment_status_id FK "À définir"
         INT equipment_type_id FK "À définir"
-        INT quantity "À définir"
-        DATE purchase_date "À définir"
+        BOOLEAN is_active "NOT NULL"
         DATETIME created_at "À définir"
+        DATETIME updated_at "NULL"
+    }
+
+    EQUIPMENT_UNITS {
+        INT id PK "NOT NULL"
+        INT equipment_id FK "NOT NULL"
+        VARCHAR(50) serial_number "NOT NULL UNIQUE"
+        INT equipment_status_id FK "NOT NULL"
+        DATE purchase_date "NULL"
+        DATETIME created_at "NOT NULL"
+        DATETIME updated_at "NULL"
     }
 
     BOOKINGS {
@@ -122,8 +131,7 @@ erDiagram
     ROOM_EQUIPMENT {
         INT id PK "NOT NULL"
         INT room_id FK "À définir"
-        INT equipment_id FK "À définir"
-        INT quantity "À définir"
+        INT equipment_unit_id FK "NOT NULL"
         DATE start_date "À définir"
         DATE end_date "À définir"
         DATETIME created_at "À définir"
@@ -183,12 +191,12 @@ erDiagram
 
     EQUIPMENT_MAINTENANCE {
         INT id PK "NOT NULL"
-        INT equipment_id FK "À définir"
+        INT equipment_unit_id FK "NOT NULL"
         DATE maintenance_date "À définir"
-        VARCHAR(50) machine_serial_number "À définir"
         TEXT description "À définir"
         INT person_id FK "À définir"
         DECIMAL cost "À définir"
+        INT equipment_status_id FK "NOT NULL (état après intervention)"
         DATETIME created_at "À définir"
     }
 
@@ -297,16 +305,18 @@ erDiagram
     PAYMENT_METHODS ||--o{ PAYMENTS : "is used for"
 
     ROOMS ||--o{ ROOM_EQUIPMENT : "contains"
-    EQUIPMENT ||--o{ ROOM_EQUIPMENT : "is assigned"
+    EQUIPMENT_UNITS ||--o{ ROOM_EQUIPMENT : "is assigned"
 
     BUSINESS_ROLES ||--o{ PERSON_BUSINESS_ROLES : "is assigned"
     PERSONS ||--o{ PERSON_BUSINESS_ROLES : "has"
     PERSONS o|--o{ PERSON_BUSINESS_ROLES : "assigns"
 
     EQUIPMENT_TYPES ||--o{ EQUIPMENT : "classifies"
-    EQUIPMENT_STATUSES ||--o{ EQUIPMENT : "defines"
+    EQUIPMENT ||--o{ EQUIPMENT_UNITS : "has"
+    EQUIPMENT_STATUSES ||--o{ EQUIPMENT_UNITS : "defines"
 
-    EQUIPMENT ||--o{ EQUIPMENT_MAINTENANCE : "has"
+    EQUIPMENT_UNITS ||--o{ EQUIPMENT_MAINTENANCE : "has"
+    EQUIPMENT_STATUSES ||--o{ EQUIPMENT_MAINTENANCE : "results in"
     PERSONS ||--o{ EQUIPMENT_MAINTENANCE : "performs"
 
     PERSONS ||--o{ SESSION_HISTORY : "records"
